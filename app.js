@@ -1,0 +1,1274 @@
+(function () {
+  "use strict";
+
+  let catalog = structuredClone(window.PRUEBAS_CATALOG);
+
+  const AGE_LABELS = {
+    ninos: { label: "Niños (5–12 años)", desc: "Infancia y primaria" },
+    adolescentes: { label: "Adolescentes (12–17 años)", desc: "Secundaria / pubertad" },
+    jovenes: { label: "Jóvenes / Universitarios (18–25 años)", desc: "Educación superior / adultez temprana" },
+    adultos: { label: "Adultos (26–59 años)", desc: "Población adulta general o laboral" },
+    adultos_mayores: { label: "Adultos mayores (60+ años)", desc: "Evaluación geriátrica o cognitiva" }
+  };
+
+  const DOMAIN_META = {
+    "Emocional/Clínico": "Depresión, ansiedad, estrés, regulación emocional, afrontamiento, trauma, sueño, suicidio, autoestima o IE",
+    "Bienestar psicológico": "Salud mental positiva, bienestar, satisfacción con la vida y resiliencia (BIEPS, MHC-SF, WHO-5, SWLS, CD-RISC-10)",
+    "Pareja / Amor e infidelidad": "Amor romántico, mitos, estilos de amor, infidelidad, celos, apego adulto, dependencia emocional y violencia en noviazgo",
+    "Familia": "Funcionalidad familiar, APGAR familiar y clima social familiar (FACES-III, APGAR-F, FES)",
+    "Organizacional / Académico": "Clima y satisfacción laboral, engagement, burnout y estrés académico (CL-SPC, SL-SPC, UWES, MBI, SISCO)",
+    "Adicciones / Conductas de riesgo": "Consumo de alcohol, adicción a internet y trastorno por videojuegos (AUDIT, IAT, IGDS9-SF)",
+    "Diversidad sexual y LGBTIQ+": "Estudios en población LGBTIQ+ (EAH, Florecimiento, Discriminación) y actitudes sociales hacia diversidad (EAH-10, EANT)",
+    "Tecnología / IA": "Uso, aceptación, actitudes y dependencia hacia la inteligencia artificial y ChatGPT",
+    "Personalidad": "Rasgos normales, estilos de personalidad o psicopatología de la personalidad",
+    "Cognitiva": "Tamizaje cognitivo (MMSE, MoCA, RUDAS, T@M, Reloj) o atención (CARAS-R, d2)",
+    "Inteligencia": "Capacidad intelectual general, factor g o aptitudes mentales (Raven, PMA, TONI-2, BARSIT)",
+    "Neuropsicológica": "Evaluación neuropsicológica breve multifunción (NEUROPSI)"
+  };
+
+  const USO_META = {
+    "Tamizaje / Cribado clínico": "Detección rápida de sospecha clínica o riesgo en pocos minutos",
+    "Diagnóstico / Apoyo clínico": "Evaluación profunda para formulación diagnóstica o seguimiento",
+    "Evaluación normal (rasgos/adaptación)": "Caracterización de rasgos, aptitudes, bienestar, inteligencia emocional o adaptación",
+    "Solo investigación / Tamizaje grupal": "Estudios académicos o muestreo grupal (con reserva para diagnóstico individual)"
+  };
+
+  const TIME_META = {
+    breve: { label: "Breve (hasta 10 minutos)", desc: "Aplicación ágil, ideal para tamizaje o encuestas" },
+    moderado: { label: "Moderado (11 a 25 minutos)", desc: "Equilibrio entre extensión y detalle" },
+    extenso: { label: "Extenso (26+ minutos)", desc: "Evaluación amplia o multifacética" }
+  };
+
+  function isAppliedSuitable(inst) {
+    return inst.uso !== "Solo investigación / Tamizaje grupal";
+  }
+
+  function levelAllows(instNivel, chosen) {
+    const n = (instNivel || "").toUpperCase();
+    if (chosen === "C") return true;
+    if (chosen === "B") return n.includes("A") || n.includes("B");
+    if (chosen === "A") return n.includes("A");
+    return true;
+  }
+
+  function getSemaphore(inst, track) {
+    switch (inst.vigenciaBucket) {
+      case "vigente":
+        return {
+          level: "verde",
+          shortLabel: "Vigente Perú",
+          pillClass: "sem-pill sem-verde",
+          bannerClass: "semaphore-banner sem-verde",
+          explanation:
+            track === "investigacion"
+              ? `Semáforo VERDE (${inst.vigencia}): cuenta con evidencia psicométrica peruana vigente apta para investigación.`
+              : `Semáforo normativo VERDE (${inst.vigencia}): cuenta con estudios o baremos peruanos vigentes.`
+        };
+      case "local_tesis":
+      case "por_actualizar":
+        return {
+          level: "ambar",
+          shortLabel: inst.vigenciaBucket === "local_tesis" ? "Tesis local" : "Por actualizar",
+          pillClass: "sem-pill sem-ambar",
+          bannerClass: "semaphore-banner sem-ambar",
+          explanation:
+            track === "investigacion"
+              ? `Semáforo ÁMBAR (${inst.vigencia}): antecedente en tesis regionales o con antigüedad moderada; reporta esta limitación en el método de tu estudio.`
+              : `Semáforo normativo ÁMBAR (${inst.vigencia}): normas provenientes de tesis regionales o con antigüedad moderada; verifica que tu muestra coincida.`
+        };
+      default:
+        return {
+          level: "rojo",
+          shortLabel: inst.vigenciaBucket === "desactualizado" ? "Desactualizado" : "Sin baremos Perú",
+          pillClass: "sem-pill sem-rojo",
+          bannerClass: "semaphore-banner sem-rojo",
+          explanation:
+            track === "investigacion"
+              ? `Modo investigación (${inst.vigencia}): aunque no tenga baremos nacionales vigentes, puede ser útil para análisis cuantitativo/estructural (AFC, correlaciones, SEM) si declaras la reserva normativa.`
+              : `Semáforo normativo ALERTA (${inst.vigencia}): baremos antiguos o extranjeros; úsala con mucha cautela en evaluación individual.`
+        };
+    }
+  }
+
+  // --- PASOS COMPARTIDOS Y DIFERENCIADOS POR ENFOQUE ---
+  const ENTRY_STEP = {
+    id: "enfoque",
+    context: "Pregunta inicial · Propósito",
+    question: "¿Para qué fines vas a utilizar el instrumento?",
+    help: "Las preguntas siguientes y el criterio de la ficha se adaptarán automáticamente a tu objetivo.",
+    getOptions(candidates) {
+      const aplCount = candidates.filter(isAppliedSuitable).length;
+      return [
+        {
+          value: "investigacion",
+          label: "Fines de investigación (tesis / artículos)",
+          description: "Prioriza validez estructural (AFC/invarianza), confiabilidad (α/ω), acceso abierto y revisiones/metaanálisis.",
+          count: candidates.length,
+          track: "investigacion",
+          predicate: () => true
+        },
+        {
+          value: "aplicativo",
+          label: "Fines aplicativos (clínica / escolar / organizacional)",
+          description: "Excluye pruebas de 'Solo investigación', prioriza baremos vigentes, nivel A/B/C y criterios éticos de aplicación.",
+          count: aplCount,
+          track: "aplicativo",
+          predicate: isAppliedSuitable
+        }
+      ];
+    }
+  };
+
+  function makeDomainStep(contextLabel, questionText) {
+    return {
+      id: "dominio",
+      context: contextLabel,
+      question: questionText,
+      help: "Solo se muestran dominios con pruebas compatibles en tu catálogo.",
+      getOptions(candidates) {
+        const counts = countBy(candidates, (p) => p.dominio);
+        return Object.keys(counts)
+          .sort((a, b) => counts[b] - counts[a])
+          .map((dom) => ({
+            value: dom,
+            label: dom,
+            description: DOMAIN_META[dom] || "Instrumentos registrados en esta categoría",
+            count: counts[dom],
+            predicate: (p) => p.dominio === dom
+          }));
+      }
+    };
+  }
+
+  const USO_STEP = {
+    id: "uso",
+    context: "Finalidad aplicada",
+    question: "¿Qué tipo de intervención o evaluación aplicada necesitas?",
+    help: "Distingue entre cribado breve, apoyo diagnóstico o evaluación de rasgos normales.",
+    getOptions(candidates) {
+      const counts = countBy(candidates, (p) => p.uso);
+      return Object.keys(counts).map((uso) => ({
+        value: uso,
+        label: uso,
+        description: USO_META[uso] || "",
+        count: counts[uso],
+        predicate: (p) => p.uso === uso
+      }));
+    }
+  };
+
+  const AGE_STEP = {
+    id: "edad",
+    context: "Población objetivo",
+    question: "¿A qué grupo etario está dirigida la evaluación?",
+    help: "Solo aparecen rangos etarios cubiertos por las pruebas restantes.",
+    getOptions(candidates) {
+      return Object.keys(AGE_LABELS)
+        .map((ageKey) => {
+          const matching = candidates.filter((p) => (p.edades || []).includes(ageKey));
+          return {
+            value: ageKey,
+            label: AGE_LABELS[ageKey].label,
+            description: AGE_LABELS[ageKey].desc,
+            count: matching.length,
+            predicate: (p) => (p.edades || []).includes(ageKey)
+          };
+        })
+        .filter((o) => o.count > 0);
+    }
+  };
+
+  const ACCESS_STEP = {
+    id: "acceso",
+    context: "Permisos y autorización",
+    question: "¿Qué tipo de permiso o autorización puedes gestionar?",
+    help: "Los comités de ética y jurados de tesis suelen pedir autorización cuando la prueba no es de uso libre directo.",
+    getOptions(candidates) {
+      const directos = candidates.filter((p) => p.tipoPermiso === "libre_directo");
+      const hastaAutor = candidates.filter(
+        (p) => p.tipoPermiso === "libre_directo" || p.tipoPermiso === "solicitud_autor"
+      );
+      const todos = candidates;
+      if (directos.length === todos.length) return [];
+      const opts = [];
+      if (directos.length > 0) {
+        opts.push({
+          value: "solo_directo",
+          label: "Solo uso libre directo (sin trámite ni licencia)",
+          description: "Dominio público o acceso abierto; basta citar al autor y la validación peruana.",
+          count: directos.length,
+          predicate: (p) => p.tipoPermiso === "libre_directo"
+        });
+      }
+      if (hastaAutor.length > directos.length) {
+        opts.push({
+          value: "hasta_autor",
+          label: "Libre directo + puedo solicitar autorización al autor",
+          description: "Incluye pruebas que piden correo o formulario al autor/creador.",
+          count: hastaAutor.length,
+          predicate: (p) => p.tipoPermiso === "libre_directo" || p.tipoPermiso === "solicitud_autor"
+        });
+      }
+      opts.push({
+        value: "cualquiera",
+        label: "Cualquier prueba (incluye licencias editoriales/comerciales)",
+        description: "Incluye editoriales como Giunti/Pearson, Hogrefe TEA, MHS, PAR o Mind Garden.",
+        count: todos.length,
+        predicate: () => true
+      });
+      return opts.length >= 2 ? opts : [];
+    }
+  };
+
+  const REVIEWS_STEP = {
+    id: "revisiones",
+    context: "Síntesis de evidencia",
+    question: "¿Priorizas instrumentos con revisiones sistemáticas o metaanálisis vinculados?",
+    help: "En investigación, contar con una revisión o metaanálisis fortalece la justificación del marco metodológico.",
+    getOptions(candidates) {
+      const conRev = candidates.filter(
+        (p) => p.revisionesMeta && p.revisionesMeta.estado === "con_evidencia"
+      );
+      const sinRev = candidates.filter(
+        (p) => !p.revisionesMeta || p.revisionesMeta.estado !== "con_evidencia"
+      );
+      if (conRev.length === 0 || sinRev.length === 0) return [];
+      return [
+        {
+          value: "solo_con_revision",
+          label: "Sí, mostrar solo con revisión sistemática o metaanálisis",
+          description: "Respaldo de síntesis previa en Perú o RG global.",
+          count: conRev.length,
+          predicate: (p) => p.revisionesMeta && p.revisionesMeta.estado === "con_evidencia"
+        },
+        {
+          value: "todas_investigacion",
+          label: "Incluir también pruebas con validaciones primarias",
+          description: "Mantiene instrumentos válidos aunque aún no tengan revisión sistemática.",
+          count: candidates.length,
+          predicate: () => true
+        }
+      ];
+    }
+  };
+
+  const LEVEL_STEP = {
+    id: "nivel",
+    context: "Cualificación del aplicador",
+    question: "¿Qué nivel de aplicador (A/B/C) tienes habilitado para la evaluación?",
+    help: "Según estándares APA/ITC: Nivel A (básico), Nivel B (psicólogo capacitado), Nivel C (especialista clínico).",
+    getOptions(candidates) {
+      const aOnly = candidates.filter((p) => levelAllows(p.nivel, "A"));
+      const bMax = candidates.filter((p) => levelAllows(p.nivel, "B"));
+      const cAll = candidates.filter((p) => levelAllows(p.nivel, "C"));
+      if (aOnly.length === bMax.length && bMax.length === cAll.length) return [];
+      const opts = [];
+      if (aOnly.length > 0 && aOnly.length < cAll.length) {
+        opts.push({
+          value: "A",
+          label: "Nivel A (tamizaje básico / sin restricción clínica)",
+          description: "Solo pruebas de menor restricción de aplicación.",
+          count: aOnly.length,
+          predicate: (p) => levelAllows(p.nivel, "A")
+        });
+      }
+      if (bMax.length > 0 && bMax.length < cAll.length) {
+        opts.push({
+          value: "B",
+          label: "Nivel A o B (psicólogo general)",
+          description: "Excluye pruebas estrictamente reservadas a Nivel C.",
+          count: bMax.length,
+          predicate: (p) => levelAllows(p.nivel, "B")
+        });
+      }
+      opts.push({
+        value: "C",
+        label: "Nivel A, B o C (especialista clínico / sin restricción)",
+        description: "Incluye baterías diagnósticas de mayor especialización.",
+        count: cAll.length,
+        predicate: () => true
+      });
+      return opts.length >= 2 ? opts : [];
+    }
+  };
+
+  const VIGENCIA_STEP = {
+    id: "vigencia",
+    context: "Semáforo normativo peruano",
+    question: "¿Qué nivel de respaldo normativo peruano requieres?",
+    help: "Para uso aplicado se recomienda priorizar baremos peruanos vigentes o puntos de corte locales.",
+    getOptions(candidates) {
+      const vigentes = candidates.filter(
+        (p) => p.vigenciaBucket === "vigente" || p.vigenciaBucket === "local_tesis"
+      );
+      const otros = candidates.filter(
+        (p) => p.vigenciaBucket !== "vigente" && p.vigenciaBucket !== "local_tesis"
+      );
+      if (vigentes.length === 0 || otros.length === 0) return [];
+      return [
+        {
+          value: "priorizar_vigentes",
+          label: "Solo semáforo Verde o Ámbar (vigentes o tesis locales)",
+          description: "Descarta baremos desactualizados o únicamente extranjeros.",
+          count: vigentes.length,
+          predicate: (p) => p.vigenciaBucket === "vigente" || p.vigenciaBucket === "local_tesis"
+        },
+        {
+          value: "incluir_todos",
+          label: "Incluir todos (revisando advertencias normativas)",
+          description: "Mantiene pruebas con validación peruana aunque sus baremos requieran cautela.",
+          count: candidates.length,
+          predicate: () => true
+        }
+      ];
+    }
+  };
+
+  const TIME_STEP = {
+    id: "tiempo",
+    context: "Tiempo disponible",
+    question: "¿De cuánto tiempo dispones para administrar el instrumento?",
+    help: "Ayuda a separar escalas breves de inventarios o baterías más extensas.",
+    getOptions(candidates) {
+      const counts = countBy(candidates, (p) => p.tiempoBucket);
+      if (Object.keys(counts).length <= 1) return [];
+      return ["breve", "moderado", "extenso"]
+        .filter((k) => counts[k] > 0)
+        .map((k) => ({
+          value: k,
+          label: TIME_META[k].label,
+          description: TIME_META[k].desc,
+          count: counts[k],
+          predicate: (p) => p.tiempoBucket === k
+        }));
+    }
+  };
+
+  function makeFinalStep(track) {
+    return {
+      id: "seleccion_final",
+      context: "Paso final · Constructo específico",
+      question: "Estas pruebas cumplen tus criterios. ¿Cuál se ajusta mejor?",
+      help:
+        track === "investigacion"
+          ? "Elige según el constructo exacto, tiempo y presencia de revisiones/metaanálisis."
+          : "Revisa el constructo, tiempo, nivel A/B/C y semáforo normativo.",
+      getOptions(candidates) {
+        if (candidates.length <= 1) return [];
+        return candidates.map((p) => ({
+          value: p.id,
+          label: `${p.sigla} — ${p.nombre}`,
+          description: `${p.constructo} · ${p.tiempo} min · Nivel ${p.nivel} · ${p.vigencia}`,
+          semaphore: getSemaphore(p, track),
+          predicate: (cand) => cand.id === p.id
+        }));
+      }
+    };
+  }
+
+  function getStepsForTrack(track) {
+    if (track === "investigacion") {
+      return [
+        ENTRY_STEP,
+        makeDomainStep("Investigación · Dominio", "¿Qué área o dominio psicológico vas a investigar?"),
+        AGE_STEP,
+        ACCESS_STEP,
+        REVIEWS_STEP,
+        TIME_STEP,
+        makeFinalStep("investigacion")
+      ];
+    }
+    if (track === "aplicativo") {
+      return [
+        ENTRY_STEP,
+        makeDomainStep("Aplicativo · Dominio", "¿Qué área o dominio necesitas evaluar en tu caso?"),
+        USO_STEP,
+        AGE_STEP,
+        LEVEL_STEP,
+        VIGENCIA_STEP,
+        ACCESS_STEP,
+        TIME_STEP,
+        makeFinalStep("aplicativo")
+      ];
+    }
+    return [ENTRY_STEP];
+  }
+
+  let state = {
+    mode: "wizard", // "wizard" | "catalog"
+    resultOrigin: "wizard",
+    track: null, // "investigacion" | "aplicativo" | null
+    history: [],
+    selectedResultId: null,
+    catalogFilters: {
+      search: "",
+      dominio: "",
+      uso: "",
+      edad: "",
+      permiso: "",
+      estado: "",
+      semaforo: "",
+      perfil: "",
+      revision: ""
+    }
+  };
+
+  const els = {
+    catalogNotice: document.getElementById("catalogNotice"),
+    tabWizard: document.getElementById("tabWizard"),
+    tabCatalog: document.getElementById("tabCatalog"),
+    wizardView: document.getElementById("wizardView"),
+    catalogView: document.getElementById("catalogView"),
+
+    stepCounter: document.getElementById("stepCounter"),
+    candidateBadge: document.getElementById("candidateBadge"),
+    progressFill: document.getElementById("progressFill"),
+    historyChips: document.getElementById("historyChips"),
+
+    questionView: document.getElementById("questionView"),
+    questionContext: document.getElementById("questionContext"),
+    questionTitle: document.getElementById("questionTitle"),
+    questionHelp: document.getElementById("questionHelp"),
+    optionsContainer: document.getElementById("optionsContainer"),
+    backBtn: document.getElementById("backBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+
+    searchInput: document.getElementById("searchInput"),
+    clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+    filterDominio: document.getElementById("filterDominio"),
+    filterUso: document.getElementById("filterUso"),
+    filterEdad: document.getElementById("filterEdad"),
+    filterPermiso: document.getElementById("filterPermiso"),
+    filterEstado: document.getElementById("filterEstado"),
+    filterSemaforo: document.getElementById("filterSemaforo"),
+    filterPerfil: document.getElementById("filterPerfil"),
+    filterRevision: document.getElementById("filterRevision"),
+    catalogCountLabel: document.getElementById("catalogCountLabel"),
+    catalogGrid: document.getElementById("catalogGrid"),
+
+    resultView: document.getElementById("resultView"),
+    recBadges: document.getElementById("recBadges"),
+    recTitle: document.getElementById("recTitle"),
+    recMeta: document.getElementById("recMeta"),
+    recSemaphoreBanner: document.getElementById("recSemaphoreBanner"),
+    recSpecs: document.getElementById("recSpecs"),
+    reasonsHeading: document.getElementById("reasonsHeading"),
+    recReasons: document.getElementById("recReasons"),
+    evidenceHeading: document.getElementById("evidenceHeading"),
+    recEvidenceList: document.getElementById("recEvidenceList"),
+    recReviewsBlock: document.getElementById("recReviewsBlock"),
+    recReviewsSummary: document.getElementById("recReviewsSummary"),
+    recReviewsList: document.getElementById("recReviewsList"),
+    recPermissionBox: document.getElementById("recPermissionBox"),
+    recPermissionBadge: document.getElementById("recPermissionBadge"),
+    recPermissionContact: document.getElementById("recPermissionContact"),
+    copyRequestEmailBtn: document.getElementById("copyRequestEmailBtn"),
+    recLocationRow: document.getElementById("recLocationRow"),
+    alternativesBlock: document.getElementById("alternativesBlock"),
+    alternativesList: document.getElementById("alternativesList"),
+
+    resultBackBtn: document.getElementById("resultBackBtn"),
+    restartResultBtn: document.getElementById("restartResultBtn"),
+    copyCitationBtn: document.getElementById("copyCitationBtn"),
+    copySummaryBtn: document.getElementById("copySummaryBtn"),
+    jsonUpload: document.getElementById("jsonUpload")
+  };
+
+  function allInstruments() {
+    return Object.values(catalog.instruments);
+  }
+
+  function countBy(items, fn) {
+    return items.reduce((acc, item) => {
+      const key = fn(item) || "Otro";
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+  }
+
+  function switchMode(newMode) {
+    state.mode = newMode;
+    els.resultView.hidden = true;
+
+    const isWizard = newMode === "wizard";
+    els.tabWizard.classList.toggle("active", isWizard);
+    els.tabCatalog.classList.toggle("active", !isWizard);
+    els.tabWizard.setAttribute("aria-selected", String(isWizard));
+    els.tabCatalog.setAttribute("aria-selected", String(!isWizard));
+
+    els.wizardView.hidden = !isWizard;
+    els.catalogView.hidden = isWizard;
+
+    if (isWizard) {
+      renderWizardStep();
+    } else {
+      els.resetBtn.hidden = true;
+      renderCatalogGrid();
+    }
+  }
+
+  function renderNotice() {
+    const count = allInstruments().length;
+    els.catalogNotice.replaceChildren();
+    const strong = document.createElement("strong");
+    strong.textContent = "Catálogo activo:";
+    els.catalogNotice.append(
+      strong,
+      ` ${catalog.source || "Catálogo local"} (${count} instrumentos indexados).`
+    );
+  }
+
+  // --- MODO 1: ASISTENTE GUIADO CON DOBLE RUTA (INVESTIGACIÓN / APLICATIVO) ---
+  function getWizardCandidates() {
+    return state.history.reduce(
+      (list, entry) => list.filter(entry.option.predicate),
+      allInstruments()
+    );
+  }
+
+  function getNextQuestion(candidates) {
+    const askedIds = new Set(state.history.map((h) => h.stepId));
+    const steps = getStepsForTrack(state.track);
+    for (const step of steps) {
+      if (askedIds.has(step.id)) continue;
+      const opts = step.getOptions(candidates);
+      if (opts.length >= 2) {
+        return { step, options: opts };
+      }
+    }
+    return null;
+  }
+
+  function renderHistoryChips() {
+    els.historyChips.innerHTML = "";
+    state.history.forEach((entry) => {
+      const chip = document.createElement("span");
+      chip.className = "history-chip";
+      chip.textContent = entry.option.label;
+      els.historyChips.appendChild(chip);
+    });
+  }
+
+  function renderWizardStep() {
+    const candidates = getWizardCandidates();
+
+    if (candidates.length <= 1 && state.history.length > 0) {
+      showResult(candidates[0] || allInstruments()[0], candidates, "wizard");
+      return;
+    }
+
+    const next = getNextQuestion(candidates);
+    if (!next) {
+      showResult(candidates[0], candidates, "wizard");
+      return;
+    }
+
+    const { step, options } = next;
+    const stepNum = state.history.length + 1;
+    const estTotal = state.track === "aplicativo" ? 7 : 6;
+    const pct = Math.min(92, Math.round((stepNum / estTotal) * 100));
+
+    els.wizardView.hidden = false;
+    els.questionView.hidden = false;
+    els.resultView.hidden = true;
+
+    const trackLabel =
+      state.track === "investigacion"
+        ? " · Investigación"
+        : state.track === "aplicativo"
+        ? " · Aplicativo"
+        : "";
+    els.stepCounter.textContent = `Pregunta ${stepNum}${trackLabel}`;
+    els.candidateBadge.textContent = `${candidates.length} pruebas compatibles`;
+    els.progressFill.style.width = `${pct}%`;
+
+    els.questionContext.textContent = step.context;
+    els.questionTitle.textContent = step.question;
+    els.questionHelp.textContent = step.help;
+
+    els.optionsContainer.innerHTML = "";
+    options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+
+      const keySpan = document.createElement("span");
+      keySpan.className = "option-key";
+      keySpan.textContent = String(idx + 1);
+
+      const content = document.createElement("span");
+      content.className = "option-content";
+
+      const top = document.createElement("span");
+      top.className = "option-top";
+
+      const label = document.createElement("span");
+      label.className = "option-label";
+      label.textContent = opt.label;
+      top.appendChild(label);
+
+      const metaRight = document.createElement("span");
+      metaRight.className = "option-meta-right";
+
+      if (opt.semaphore) {
+        const sem = document.createElement("span");
+        sem.className = opt.semaphore.pillClass;
+        sem.textContent = opt.semaphore.shortLabel;
+        metaRight.appendChild(sem);
+      }
+
+      if (typeof opt.count === "number" && step.id !== "seleccion_final") {
+        const countBadge = document.createElement("span");
+        countBadge.className = "option-count";
+        countBadge.textContent = `${opt.count} ${opt.count === 1 ? "prueba" : "pruebas"}`;
+        metaRight.appendChild(countBadge);
+      }
+
+      top.appendChild(metaRight);
+      content.appendChild(top);
+
+      if (opt.description) {
+        const desc = document.createElement("span");
+        desc.className = "option-desc";
+        desc.textContent = opt.description;
+        content.appendChild(desc);
+      }
+
+      btn.appendChild(keySpan);
+      btn.appendChild(content);
+      btn.addEventListener("click", () => {
+        if (opt.track) state.track = opt.track;
+        state.history.push({
+          stepId: step.id,
+          question: step.question,
+          option: opt
+        });
+        state.selectedResultId = null;
+        renderWizardStep();
+      });
+      els.optionsContainer.appendChild(btn);
+    });
+
+    const hasHistory = state.history.length > 0;
+    els.backBtn.hidden = !hasHistory;
+    els.resetBtn.hidden = !hasHistory;
+    renderHistoryChips();
+  }
+
+  // --- MODO 2: EXPLORADOR DIRECTO DEL CATÁLOGO ---
+  function populateCatalogFilters() {
+    const items = allInstruments();
+    const dominios = [...new Set(items.map((p) => p.dominio).filter(Boolean))].sort();
+    const usos = [...new Set(items.map((p) => p.uso).filter(Boolean))].sort();
+
+    fillSelect(els.filterDominio, "Todos", dominios.map((v) => [v, v]));
+    fillSelect(els.filterUso, "Todos", usos.map((v) => [v, v]));
+    fillSelect(
+      els.filterEdad,
+      "Todas las edades",
+      Object.entries(AGE_LABELS).map(([k, v]) => [k, v.label])
+    );
+  }
+
+  function fillSelect(selectEl, defaultLabel, pairs) {
+    selectEl.innerHTML = "";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.textContent = defaultLabel;
+    selectEl.appendChild(defOpt);
+    pairs.forEach(([val, label]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = label;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function getCatalogFiltered() {
+    const f = state.catalogFilters;
+    const q = f.search.trim().toLowerCase();
+
+    return allInstruments().filter((p) => {
+      if (f.dominio && p.dominio !== f.dominio) return false;
+      if (f.uso && p.uso !== f.uso) return false;
+      if (f.edad && !(p.edades || []).includes(f.edad)) return false;
+      if (f.permiso && p.tipoPermiso !== f.permiso) return false;
+      if (f.estado && p.estado !== f.estado) return false;
+      if (f.semaforo && getSemaphore(p, "aplicativo").level !== f.semaforo) return false;
+      if (f.perfil === "aplicativo" && !isAppliedSuitable(p)) return false;
+      if (f.perfil === "solo_inv" && isAppliedSuitable(p)) return false;
+      if (f.revision) {
+        const revEstado = (p.revisionesMeta && p.revisionesMeta.estado) || "sin_sintesis_peru";
+        if (revEstado !== f.revision) return false;
+      }
+
+      if (q) {
+        const revText = p.revisionesMeta
+          ? [
+              p.revisionesMeta.resumen,
+              ...(p.revisionesMeta.referencias || []).map((r) => `${r.tipo} ${r.cita}`)
+            ].join(" ")
+          : "";
+        const haystack = [
+          p.id,
+          p.sigla,
+          p.nombre,
+          p.constructo,
+          p.autores,
+          p.adaptacionPeru,
+          p.baremos,
+          p.observaciones,
+          revText
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCatalogGrid() {
+    const all = allInstruments();
+    const filtered = getCatalogFiltered();
+
+    els.catalogCountLabel.textContent = `Mostrando ${filtered.length} de ${all.length} instrumentos`;
+    els.catalogGrid.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "Ningún instrumento coincide con los filtros actuales. Prueba limpiar los filtros o cambiar el texto de búsqueda.";
+      els.catalogGrid.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((inst) => {
+      const sem = getSemaphore(inst, "aplicativo");
+      const card = document.createElement("article");
+      card.className = "catalog-card";
+
+      const body = document.createElement("div");
+
+      const top = document.createElement("div");
+      top.className = "catalog-card-top";
+
+      const idSpan = document.createElement("span");
+      idSpan.className = "catalog-id";
+      idSpan.textContent = `${inst.id} · ${inst.dominio}`;
+
+      const semPill = document.createElement("span");
+      semPill.className = sem.pillClass;
+      semPill.textContent = sem.shortLabel;
+
+      top.append(idSpan, semPill);
+
+      const title = document.createElement("h3");
+      title.textContent = `${inst.sigla} — ${inst.nombre}`;
+
+      const construct = document.createElement("p");
+      construct.className = "catalog-construct";
+      construct.textContent = inst.constructo;
+
+      const tags = document.createElement("div");
+      tags.className = "catalog-tags";
+      [
+        inst.estado === "libre" ? "Acceso libre" : "Comercial/Pend.",
+        `${inst.tiempo} min`,
+        `Edad: ${inst.rangoEdad}`,
+        `Nivel ${inst.nivel}`
+      ].forEach((tagText) => {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag";
+        tag.textContent = tagText;
+        tags.appendChild(tag);
+      });
+
+      if (inst.tipoPermiso === "solicitud_autor") {
+        const pTag = document.createElement("span");
+        pTag.className = "mini-tag mini-tag-accent";
+        pTag.textContent = "Permiso autor";
+        tags.appendChild(pTag);
+      }
+
+      if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
+        const revTag = document.createElement("span");
+        revTag.className = "mini-tag mini-tag-accent";
+        revTag.textContent = `${(inst.revisionesMeta.referencias || []).length} revisión/meta`;
+        tags.appendChild(revTag);
+      }
+
+      body.append(top, title, construct, tags);
+
+      const footer = document.createElement("div");
+      footer.className = "catalog-card-footer";
+
+      const usoSpan = document.createElement("span");
+      usoSpan.className = "catalog-id";
+      usoSpan.textContent = inst.uso;
+
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn btn-outline btn-sm";
+      viewBtn.textContent = "Ver ficha";
+      viewBtn.addEventListener("click", () => {
+        showResult(inst, filtered, "catalog");
+      });
+
+      footer.append(usoSpan, viewBtn);
+      card.append(body, footer);
+      els.catalogGrid.appendChild(card);
+    });
+  }
+
+  // --- VISTA DE FICHA / RECOMENDACIÓN COMPARTIDA ---
+  function appendSpecs(container, rows) {
+    container.innerHTML = "";
+    rows.forEach(([dtText, ddText]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = dtText;
+      const dd = document.createElement("dd");
+      dd.textContent = ddText || "No especificado";
+      container.appendChild(dt);
+      container.appendChild(dd);
+    });
+  }
+
+  function showResult(primary, pool, origin) {
+    state.resultOrigin = origin || state.mode;
+    const activeTrack =
+      state.resultOrigin === "wizard" && state.track ? state.track : "aplicativo";
+    const inst = state.selectedResultId
+      ? catalog.instruments[state.selectedResultId] || primary
+      : primary;
+    if (!inst) return;
+
+    els.wizardView.hidden = state.resultOrigin !== "wizard";
+    els.questionView.hidden = true;
+    els.catalogView.hidden = true;
+    els.resultView.hidden = false;
+
+    if (state.resultOrigin === "wizard") {
+      els.resetBtn.hidden = false;
+      const trackSuffix = activeTrack === "investigacion" ? " · Investigación" : " · Aplicativo";
+      els.stepCounter.textContent = `Completado en ${state.history.length} ${state.history.length === 1 ? "pregunta" : "preguntas"}${trackSuffix}`;
+      els.candidateBadge.textContent = "Recomendación lista";
+      els.progressFill.style.width = "100%";
+      renderHistoryChips();
+      els.resultBackBtn.textContent = "← Cambiar última respuesta";
+      els.restartResultBtn.hidden = false;
+    } else {
+      els.resultBackBtn.textContent = "← Volver al catálogo";
+      els.restartResultBtn.hidden = true;
+    }
+
+    const sem = getSemaphore(inst, activeTrack);
+    els.recBadges.innerHTML = "";
+    const badges = [
+      { text: `${inst.id} · ${inst.dominio}`, cls: "result-tag" },
+      {
+        text: inst.estado === "libre" ? "Acceso libre" : "Comercial / Pendiente",
+        cls: inst.estado === "libre" ? "result-tag" : "result-tag tag-warn"
+      },
+      { text: `Nivel ${inst.nivel}`, cls: "result-tag tag-neutral" }
+    ];
+    if (activeTrack === "investigacion") {
+      badges.push({ text: "Vista: Investigación", cls: "result-tag" });
+    } else if (!isAppliedSuitable(inst)) {
+      badges.push({ text: "Solo investigación / reserva clínica", cls: "result-tag tag-warn" });
+    }
+    if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
+      badges.push({ text: "Con revisión / metaanálisis", cls: "result-tag" });
+    }
+    badges.forEach((b) => {
+      const span = document.createElement("span");
+      span.className = b.cls;
+      span.textContent = b.text;
+      els.recBadges.appendChild(span);
+    });
+
+    els.recTitle.textContent = `${inst.nombre} (${inst.sigla})`;
+    els.recMeta.textContent = `Constructo: ${inst.constructo}`;
+
+    els.recSemaphoreBanner.className = sem.bannerClass;
+    els.recSemaphoreBanner.textContent = sem.explanation;
+
+    appendSpecs(els.recSpecs, [
+      ["Autores / Año", `${inst.autores} (${inst.anioOriginal})`],
+      ["Uso recomendado", inst.uso],
+      ["Rango de edad", inst.rangoEdad],
+      ["N.º ítems", inst.numItems],
+      ["Duración (min)", inst.tiempo],
+      ["Aplicación", inst.aplicacion],
+      ["Tipo de licencia", inst.licencia]
+    ]);
+
+    els.recReasons.innerHTML = "";
+    let reasons;
+    if (state.resultOrigin === "wizard" && state.history.length > 0) {
+      els.reasonsHeading.textContent =
+        activeTrack === "investigacion"
+          ? "¿Por qué encaja en tu investigación?"
+          : "¿Por qué es adecuado para tu caso aplicado?";
+      reasons = [
+        ...state.history.map((h) => `Coincide con "${h.question}" → ${h.option.label}.`),
+        `Uso catalogado en tu índice: ${inst.uso}.`,
+        activeTrack === "investigacion"
+          ? `Confiabilidad/validez reportadas: ${inst.confiabilidad}`
+          : `Nivel de aplicador: ${inst.nivel} · Baremos: ${inst.vigencia}.`
+      ];
+    } else {
+      els.reasonsHeading.textContent = "Puntos clave para decidir su uso";
+      reasons = [
+        `Finalidad recomendada: ${inst.uso}.`,
+        `Población objetivo: ${inst.rangoEdad} (${inst.tiempo} min aprox.).`,
+        `Disponibilidad: ${inst.licencia} (${inst.estado}).`
+      ];
+    }
+    if (inst.observaciones) {
+      reasons.push(`Advertencia / nota técnica: ${inst.observaciones}`);
+    }
+    reasons.forEach((r) => {
+      const li = document.createElement("li");
+      li.textContent = r;
+      els.recReasons.appendChild(li);
+    });
+
+    // En modo investigación, las revisiones/metaanálisis van arriba del bloque de evidencia
+    els.evidenceHeading.textContent =
+      activeTrack === "investigacion"
+        ? "Evidencia psicométrica y síntesis para tu estudio"
+        : "Evidencia psicométrica y baremos en Perú";
+    els.recReviewsBlock.classList.toggle("reviews-top", activeTrack === "investigacion");
+    if (activeTrack === "investigacion") {
+      els.evidenceHeading.after(els.recReviewsBlock);
+    } else {
+      els.recEvidenceList.after(els.recReviewsBlock);
+    }
+
+    appendSpecs(els.recEvidenceList, [
+      ["Adaptación Perú", inst.adaptacionPeru],
+      ["Confiabilidad", inst.confiabilidad],
+      ["Validez", inst.validez],
+      ["Baremos locales", inst.baremos],
+      ["Vigencia", inst.vigencia],
+      ["Observaciones", inst.observaciones]
+    ]);
+
+    const rev = inst.revisionesMeta || {
+      estado: "sin_sintesis_peru",
+      resumen: "Sin metaanálisis ni revisión sistemática específica registrada.",
+      referencias: []
+    };
+    els.recReviewsSummary.textContent = rev.resumen;
+    els.recReviewsList.innerHTML = "";
+    (rev.referencias || []).forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "review-item";
+
+      const body = document.createElement("div");
+      body.className = "review-item-body";
+
+      const typePill = document.createElement("span");
+      typePill.className = "review-type-pill";
+      typePill.textContent = ref.tipo;
+
+      const citeSpan = document.createElement("span");
+      citeSpan.textContent = ref.cita;
+
+      body.append(typePill, citeSpan);
+      li.appendChild(body);
+
+      if (ref.enlace) {
+        const a = document.createElement("a");
+        a.href = ref.enlace;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "btn btn-ghost btn-sm";
+        a.textContent = "Ver ↗";
+        li.appendChild(a);
+      }
+
+      els.recReviewsList.appendChild(li);
+    });
+
+    // Bloque de permisos y contacto del titular
+    const tipoPerm = inst.tipoPermiso || (inst.estado === "libre" ? "libre_directo" : "licencia_editorial");
+    if (tipoPerm === "libre_directo") {
+      els.recPermissionBadge.className = "sem-pill sem-verde";
+      els.recPermissionBadge.textContent = "Libre directo";
+      els.copyRequestEmailBtn.hidden = true;
+    } else if (tipoPerm === "solicitud_autor") {
+      els.recPermissionBadge.className = "sem-pill sem-ambar";
+      els.recPermissionBadge.textContent = "Solicitud al autor";
+      els.copyRequestEmailBtn.hidden = false;
+    } else {
+      els.recPermissionBadge.className = "sem-pill sem-rojo";
+      els.recPermissionBadge.textContent = "Licencia editorial";
+      els.copyRequestEmailBtn.hidden = false;
+    }
+    els.recPermissionContact.textContent =
+      inst.contactoPermiso || "Sin datos de contacto registrados aún.";
+    els.copyRequestEmailBtn.dataset.instrumentId = inst.id;
+
+    els.recLocationRow.replaceChildren();
+    const locSpan = document.createElement("span");
+    locSpan.textContent = `Ubicación: ${inst.carpeta || "Sin carpeta registrada"}`;
+    els.recLocationRow.appendChild(locSpan);
+
+    if (inst.enlace) {
+      const link = document.createElement("a");
+      link.href = inst.enlace;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "btn btn-outline btn-sm";
+      link.textContent = inst.enlace.includes("drive.google.com")
+        ? "Abrir carpeta en Drive ↗"
+        : "Abrir enlace / estudio ↗";
+      els.recLocationRow.appendChild(link);
+    }
+
+    const others = (pool || []).filter((p) => p.id !== inst.id).slice(0, 6);
+    if (others.length > 0) {
+      els.alternativesBlock.hidden = false;
+      els.alternativesList.innerHTML = "";
+      others.forEach((alt) => {
+        const altSem = getSemaphore(alt, activeTrack);
+        const card = document.createElement("div");
+        card.className = "alt-card";
+
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${alt.id} · ${alt.nombre} (${alt.sigla})`;
+        const sub = document.createElement("span");
+        sub.textContent = `${alt.constructo} · ${alt.tiempo} min · ${altSem.shortLabel}`;
+        info.append(title, sub);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary btn-sm";
+        btn.textContent = "Ver ficha";
+        btn.addEventListener("click", () => {
+          state.selectedResultId = alt.id;
+          showResult(alt, pool, state.resultOrigin);
+        });
+
+        card.append(info, btn);
+        els.alternativesList.appendChild(card);
+      });
+    } else {
+      els.alternativesBlock.hidden = true;
+    }
+
+    els.copyCitationBtn.textContent =
+      activeTrack === "investigacion"
+        ? "Copiar justificación (tesis/artículo)"
+        : "Copiar justificación (informe)";
+    els.copyCitationBtn.dataset.instrumentId = inst.id;
+    els.copySummaryBtn.dataset.instrumentId = inst.id;
+  }
+
+  function buildPermissionEmail(inst) {
+    return [
+      `Asunto: Solicitud de autorización para uso académico del instrumento ${inst.sigla} (${inst.nombre})`,
+      "",
+      `Estimado/a ${inst.autores || "titular de derechos"} / equipo responsable:`,
+      "",
+      `Le saludo cordialmente. Mi nombre es [TU NOMBRE], estudiante/investigador(a) de [UNIVERSIDAD / INSTITUCIÓN] en Perú. Actualmente me encuentro desarrollando el estudio titulado "[TÍTULO DE TU INVESTIGACIÓN O TESIS]".`,
+      "",
+      `Por medio de la presente solicito su autorización para utilizar el instrumento "${inst.nombre}" (${inst.sigla}) con fines estrictamente académicos y sin fines de lucro, en una muestra estimada de [N.º DE PARTICIPANTES] participantes (${inst.rangoEdad}).`,
+      "",
+      `Me comprometo a respetar íntegramente los derechos de autor, no difundir ni comercializar el cuadernillo completo, aplicar el instrumento bajo criterios éticos y citar adecuadamente la fuente original y las validaciones correspondientes en Perú.`,
+      "",
+      `Quedo atento(a) a las indicaciones, condiciones o formularios necesarios para formalizar la autorización.`,
+      "",
+      `Atentamente,`,
+      `[TU NOMBRE]`,
+      `[CARRERA / PROGRAMA — UNIVERSIDAD]`,
+      `[CORREO INSTITUCIONAL] | [TELÉFONO]`
+    ].join("\n");
+  }
+
+  function buildThesisParagraph(inst) {
+    const revNote =
+      inst.revisionesMeta &&
+      inst.revisionesMeta.estado === "con_evidencia" &&
+      (inst.revisionesMeta.referencias || []).length > 0
+        ? `Síntesis vinculadas: ${inst.revisionesMeta.referencias.map((r) => r.cita).join(" ")}`
+        : "";
+    return [
+      `Para evaluar ${inst.constructo.toLowerCase()}, se seleccionó el ${inst.nombre} (${inst.sigla}), desarrollado originalmente por ${inst.autores} (${inst.anioOriginal}) y compuesto por ${inst.numItems} ítems (${inst.tiempo} min aprox., aplicación ${inst.aplicacion.toLowerCase()}).`,
+      `En el contexto peruano, el instrumento cuenta con antecedentes psicométricos reportados por ${inst.adaptacionPeru}.`,
+      `En dichas muestras se informaron evidencias de confiabilidad (${inst.confiabilidad}) y de validez (${inst.validez}), con referencias normativas basadas en ${inst.baremos} [estado: ${inst.vigencia}].`,
+      revNote,
+      inst.observaciones ? `Consideración metodológica: ${inst.observaciones}` : ""
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  async function copyTextWithFeedback(buttonEl, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const original = buttonEl.textContent;
+      buttonEl.textContent = "Copiado";
+      setTimeout(() => {
+        buttonEl.textContent = original;
+      }, 1600);
+    } catch {
+      alert("No se pudo copiar automáticamente.");
+    }
+  }
+
+  function goBack() {
+    if (state.resultOrigin === "catalog") {
+      state.selectedResultId = null;
+      els.resultView.hidden = true;
+      els.catalogView.hidden = false;
+      renderCatalogGrid();
+      return;
+    }
+
+    if (state.history.length === 0) return;
+    const popped = state.history.pop();
+    if (popped.stepId === "enfoque") {
+      state.track = null;
+    }
+    state.selectedResultId = null;
+    renderWizardStep();
+  }
+
+  function resetAll() {
+    state.history = [];
+    state.track = null;
+    state.selectedResultId = null;
+    switchMode("wizard");
+  }
+
+  function handleJsonUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed.instruments || typeof parsed.instruments !== "object") {
+          throw new Error("El JSON debe incluir la propiedad 'instruments'.");
+        }
+        catalog = parsed;
+        catalog.source = file.name;
+        renderNotice();
+        populateCatalogFilters();
+        resetAll();
+      } catch (err) {
+        alert(`Error al leer JSON: ${err.message}`);
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Listeners
+  els.tabWizard.addEventListener("click", () => switchMode("wizard"));
+  els.tabCatalog.addEventListener("click", () => switchMode("catalog"));
+
+  els.searchInput.addEventListener("input", (e) => {
+    state.catalogFilters.search = e.target.value;
+    renderCatalogGrid();
+  });
+
+  [
+    ["filterDominio", "dominio"],
+    ["filterUso", "uso"],
+    ["filterEdad", "edad"],
+    ["filterPermiso", "permiso"],
+    ["filterEstado", "estado"],
+    ["filterSemaforo", "semaforo"],
+    ["filterPerfil", "perfil"],
+    ["filterRevision", "revision"]
+  ].forEach(([elKey, filterKey]) => {
+    els[elKey].addEventListener("change", (e) => {
+      state.catalogFilters[filterKey] = e.target.value;
+      renderCatalogGrid();
+    });
+  });
+
+  els.clearFiltersBtn.addEventListener("click", () => {
+    state.catalogFilters = {
+      search: "",
+      dominio: "",
+      uso: "",
+      edad: "",
+      permiso: "",
+      estado: "",
+      semaforo: "",
+      perfil: "",
+      revision: ""
+    };
+    els.searchInput.value = "";
+    els.filterDominio.value = "";
+    els.filterUso.value = "";
+    els.filterEdad.value = "";
+    els.filterPermiso.value = "";
+    els.filterEstado.value = "";
+    els.filterSemaforo.value = "";
+    els.filterPerfil.value = "";
+    els.filterRevision.value = "";
+    renderCatalogGrid();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (state.mode === "wizard" && !els.questionView.hidden) {
+      const idx = Number(e.key) - 1;
+      if (Number.isInteger(idx) && idx >= 0 && idx < 9) {
+        const btn = els.optionsContainer.querySelectorAll(".option-btn")[idx];
+        if (btn) btn.click();
+      }
+    }
+  });
+
+  els.backBtn.addEventListener("click", goBack);
+  els.resultBackBtn.addEventListener("click", goBack);
+  els.resetBtn.addEventListener("click", resetAll);
+  els.restartResultBtn.addEventListener("click", resetAll);
+
+  els.copyCitationBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.copyCitationBtn.dataset.instrumentId];
+    if (inst) copyTextWithFeedback(els.copyCitationBtn, buildThesisParagraph(inst));
+  });
+
+  els.copyRequestEmailBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.copyRequestEmailBtn.dataset.instrumentId];
+    if (inst) copyTextWithFeedback(els.copyRequestEmailBtn, buildPermissionEmail(inst));
+  });
+
+  els.copySummaryBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.copySummaryBtn.dataset.instrumentId];
+    if (!inst) return;
+    const pathLines = state.history.map((h, i) => `${i + 1}. ${h.question} -> ${h.option.label}`);
+    const text = [
+      `RECOMENDACIÓN (${inst.id}): ${inst.nombre} (${inst.sigla})`,
+      `Dominio: ${inst.dominio} | Uso: ${inst.uso}`,
+      `Constructo: ${inst.constructo}`,
+      `Edad: ${inst.rangoEdad} | Ítems: ${inst.numItems} | Tiempo: ${inst.tiempo} min | Nivel: ${inst.nivel}`,
+      `Licencia: ${inst.licencia} (${inst.estado})`,
+      `Adaptación Perú: ${inst.adaptacionPeru}`,
+      `Confiabilidad: ${inst.confiabilidad}`,
+      `Validez: ${inst.validez}`,
+      `Baremos: ${inst.baremos} [${inst.vigencia}]`,
+      `Revisiones / Metaanálisis: ${inst.revisionesMeta ? inst.revisionesMeta.resumen : "No especificado"}`,
+      `Observaciones: ${inst.observaciones}`,
+      ...(pathLines.length ? ["", "Criterios seleccionados:", ...pathLines] : [])
+    ].join("\n");
+    copyTextWithFeedback(els.copySummaryBtn, text);
+  });
+
+  els.jsonUpload.addEventListener("change", handleJsonUpload);
+
+  // Init
+  renderNotice();
+  populateCatalogFilters();
+  renderWizardStep();
+})();
