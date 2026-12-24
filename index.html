@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Selector de Instrumentos Psicológicos — Perú (MVP)</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <title>Repositorio de Pruebas Psicológicas — Perú</title>
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-badge">MVP</span>
+        <span class="brand-badge">v1.0</span>
         <div>
           <h1>Selector de Pruebas Psicológicas</h1>
-          <p class="subtitle">Basado en tu catálogo <strong>00 Indice General de Pruebas</strong> (evidencia en Perú)</p>
+          <p class="subtitle">Instrumentos con evidencia psicométrica en población peruana (131 pruebas)</p>
         </div>
       </div>
       <div class="header-actions">
@@ -30,10 +30,6 @@
         >
           + Sugerir prueba
         </a>
-        <label class="btn btn-ghost btn-sm" title="Cargar otro JSON de catálogo">
-          Cargar JSON
-          <input type="file" id="jsonUpload" accept=".json,application/json" hidden />
-        </label>
         <button type="button" id="resetBtn" class="btn btn-ghost btn-sm" hidden>Reiniciar</button>
       </div>
     </header>
@@ -161,6 +157,13 @@
                 <option value="">Todos</option>
                 <option value="con_evidencia">Con revisión o metaanálisis</option>
                 <option value="sin_sintesis_peru">Sin síntesis específica en Perú</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Contexto / Idioma</span>
+              <select id="filterContexto">
+                <option value="">Todos</option>
+                <option value="quechua">Con adaptación en quechua / lenguas originarias</option>
               </select>
             </label>
           </div>
@@ -372,6 +375,10 @@
         <div class="footer-links">
           <a href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas" target="_blank" rel="noopener noreferrer">Repositorio GitHub ↗</a>
           <a href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues" target="_blank" rel="noopener noreferrer">Reportar / Sugerir ↗</a>
+          <label class="footer-cite-btn" title="Cargar un archivo JSON de catálogo personalizado">
+            Cargar JSON
+            <input type="file" id="jsonUpload" accept=".json,application/json" hidden />
+          </label>
           <button type="button" id="copyRepoCitationBtn" class="footer-cite-btn">Copiar cita del repositorio</button>
         </div>
       </div>
@@ -394,7 +401,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
