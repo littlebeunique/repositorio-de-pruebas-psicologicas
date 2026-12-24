@@ -397,9 +397,11 @@
   let state = {
     mode: "wizard", // "wizard" | "catalog"
     resultOrigin: "wizard",
+    compareOrigin: "catalog",
     track: null, // "investigacion" | "aplicativo" | null
     history: [],
     selectedResultId: null,
+    compareIds: [],
     catalogFilters: {
       search: "",
       dominio: "",
@@ -469,9 +471,25 @@
 
     resultBackBtn: document.getElementById("resultBackBtn"),
     restartResultBtn: document.getElementById("restartResultBtn"),
+    compareResultBtn: document.getElementById("compareResultBtn"),
+    copyLinkBtn: document.getElementById("copyLinkBtn"),
     copyCitationBtn: document.getElementById("copyCitationBtn"),
     copySummaryBtn: document.getElementById("copySummaryBtn"),
-    jsonUpload: document.getElementById("jsonUpload")
+    jsonUpload: document.getElementById("jsonUpload"),
+
+    compareView: document.getElementById("compareView"),
+    compareMeta: document.getElementById("compareMeta"),
+    compareTable: document.getElementById("compareTable"),
+    compareBackBtn: document.getElementById("compareBackBtn"),
+    copyCompareLinkBtn: document.getElementById("copyCompareLinkBtn"),
+    copyCompareTextBtn: document.getElementById("copyCompareTextBtn"),
+    clearCompareViewBtn: document.getElementById("clearCompareViewBtn"),
+
+    compareTray: document.getElementById("compareTray"),
+    compareTrayLabel: document.getElementById("compareTrayLabel"),
+    compareChips: document.getElementById("compareChips"),
+    compareClearBtn: document.getElementById("compareClearBtn"),
+    compareOpenBtn: document.getElementById("compareOpenBtn")
   };
 
   function allInstruments() {
@@ -486,9 +504,35 @@
     }, {});
   }
 
+  function setUrlParam(params) {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("id");
+      url.searchParams.delete("compare");
+      Object.entries(params || {}).forEach(([k, v]) => {
+        if (v) url.searchParams.set(k, v);
+      });
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore in restricted environments
+    }
+  }
+
+  function buildShareUrl(params) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("id");
+    url.searchParams.delete("compare");
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v) url.searchParams.set(k, v);
+    });
+    return url.toString();
+  }
+
   function switchMode(newMode) {
     state.mode = newMode;
     els.resultView.hidden = true;
+    els.compareView.hidden = true;
+    setUrlParam(null);
 
     const isWizard = newMode === "wizard";
     els.tabWizard.classList.toggle("active", isWizard);
@@ -807,6 +851,18 @@
       usoSpan.className = "catalog-id";
       usoSpan.textContent = inst.uso;
 
+      const actions = document.createElement("div");
+      actions.className = "catalog-card-actions";
+
+      const isCompared = state.compareIds.includes(inst.id);
+      const cmpBtn = document.createElement("button");
+      cmpBtn.type = "button";
+      cmpBtn.className = isCompared
+        ? "btn btn-secondary btn-sm btn-compare-active"
+        : "btn btn-ghost btn-sm";
+      cmpBtn.textContent = isCompared ? "✓ Comparar" : "+ Comparar";
+      cmpBtn.addEventListener("click", () => toggleCompare(inst.id));
+
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
       viewBtn.className = "btn btn-outline btn-sm";
@@ -815,7 +871,8 @@
         showResult(inst, filtered, "catalog");
       });
 
-      footer.append(usoSpan, viewBtn);
+      actions.append(cmpBtn, viewBtn);
+      footer.append(usoSpan, actions);
       card.append(body, footer);
       els.catalogGrid.appendChild(card);
     });
@@ -846,7 +903,9 @@
     els.wizardView.hidden = state.resultOrigin !== "wizard";
     els.questionView.hidden = true;
     els.catalogView.hidden = true;
+    els.compareView.hidden = true;
     els.resultView.hidden = false;
+    setUrlParam({ id: inst.id });
 
     if (state.resultOrigin === "wizard") {
       els.resetBtn.hidden = false;
@@ -1044,6 +1103,25 @@
         sub.textContent = `${alt.constructo} · ${alt.tiempo} min · ${altSem.shortLabel}`;
         info.append(title, sub);
 
+        const altActions = document.createElement("div");
+        altActions.className = "alt-card-actions";
+
+        const isAltCompared = state.compareIds.includes(alt.id);
+        const cmpAltBtn = document.createElement("button");
+        cmpAltBtn.type = "button";
+        cmpAltBtn.className = isAltCompared
+          ? "btn btn-secondary btn-sm btn-compare-active"
+          : "btn btn-ghost btn-sm";
+        cmpAltBtn.textContent = isAltCompared ? "✓ Comparar" : "+ Comparar";
+        cmpAltBtn.addEventListener("click", () => {
+          toggleCompare(alt.id);
+          const nowIn = state.compareIds.includes(alt.id);
+          cmpAltBtn.className = nowIn
+            ? "btn btn-secondary btn-sm btn-compare-active"
+            : "btn btn-ghost btn-sm";
+          cmpAltBtn.textContent = nowIn ? "✓ Comparar" : "+ Comparar";
+        });
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn btn-secondary btn-sm";
@@ -1053,19 +1131,301 @@
           showResult(alt, pool, state.resultOrigin);
         });
 
-        card.append(info, btn);
+        altActions.append(cmpAltBtn, btn);
+        card.append(info, altActions);
         els.alternativesList.appendChild(card);
       });
     } else {
       els.alternativesBlock.hidden = true;
     }
 
+    els.compareResultBtn.dataset.instrumentId = inst.id;
+    syncCompareResultButton(inst.id);
+    els.copyLinkBtn.dataset.instrumentId = inst.id;
     els.copyCitationBtn.textContent =
       activeTrack === "investigacion"
         ? "Copiar justificación (tesis/artículo)"
         : "Copiar justificación (informe)";
     els.copyCitationBtn.dataset.instrumentId = inst.id;
     els.copySummaryBtn.dataset.instrumentId = inst.id;
+  }
+
+  // --- COMPARADOR LADO A LADO (2 A 3 PRUEBAS) ---
+  function syncCompareResultButton(instId) {
+    if (!instId) return;
+    const active = state.compareIds.includes(instId);
+    els.compareResultBtn.textContent = active ? "✓ En comparador" : "+ Comparar";
+    els.compareResultBtn.classList.toggle("btn-compare-active", active);
+  }
+
+  function renderCompareTray() {
+    const validIds = state.compareIds.filter((id) => Boolean(catalog.instruments[id]));
+    state.compareIds = validIds;
+    const hasAny = validIds.length > 0;
+    els.compareTray.hidden = !hasAny;
+    document.body.classList.toggle("has-compare-tray", hasAny);
+
+    els.compareTrayLabel.textContent = `Comparar (${validIds.length}/3)`;
+    els.compareChips.innerHTML = "";
+    validIds.forEach((id) => {
+      const inst = catalog.instruments[id];
+      const chip = document.createElement("span");
+      chip.className = "compare-chip";
+      chip.textContent = inst.sigla;
+
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.setAttribute("aria-label", `Quitar ${inst.sigla}`);
+      rmBtn.textContent = "×";
+      rmBtn.addEventListener("click", () => toggleCompare(id));
+      chip.appendChild(rmBtn);
+      els.compareChips.appendChild(chip);
+    });
+
+    els.compareOpenBtn.disabled = validIds.length < 2;
+    if (els.compareResultBtn.dataset.instrumentId) {
+      syncCompareResultButton(els.compareResultBtn.dataset.instrumentId);
+    }
+  }
+
+  function toggleCompare(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx >= 0) {
+      state.compareIds.splice(idx, 1);
+    } else {
+      if (state.compareIds.length >= 3) {
+        alert("Puedes comparar hasta 3 pruebas a la vez. Quita una para agregar otra.");
+        return;
+      }
+      state.compareIds.push(id);
+    }
+    renderCompareTray();
+    if (!els.catalogView.hidden) {
+      renderCatalogGrid();
+    }
+    if (!els.compareView.hidden) {
+      if (state.compareIds.length < 2) {
+        closeCompareView();
+      } else {
+        renderCompareTable();
+      }
+    }
+  }
+
+  function clearCompare() {
+    state.compareIds = [];
+    renderCompareTray();
+    if (!els.compareView.hidden) {
+      closeCompareView();
+    } else if (!els.catalogView.hidden) {
+      renderCatalogGrid();
+    }
+  }
+
+  function getPermisoMeta(inst) {
+    const tipoPerm = inst.tipoPermiso || (inst.estado === "libre" ? "libre_directo" : "licencia_editorial");
+    if (tipoPerm === "libre_directo") {
+      return { label: "Libre directo", pillClass: "sem-pill sem-verde" };
+    }
+    if (tipoPerm === "solicitud_autor") {
+      return { label: "Solicitud al autor", pillClass: "sem-pill sem-ambar" };
+    }
+    return { label: "Licencia editorial", pillClass: "sem-pill sem-rojo" };
+  }
+
+  function openCompareView(origin) {
+    const valid = state.compareIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    if (valid.length < 2) {
+      alert("Selecciona al menos 2 pruebas para comparar.");
+      return;
+    }
+    if (origin) {
+      state.compareOrigin = origin;
+    } else if (!els.resultView.hidden) {
+      state.compareOrigin = "result";
+    } else if (!els.catalogView.hidden) {
+      state.compareOrigin = "catalog";
+    } else {
+      state.compareOrigin = "wizard";
+    }
+
+    els.wizardView.hidden = true;
+    els.catalogView.hidden = true;
+    els.resultView.hidden = true;
+    els.compareView.hidden = false;
+    setUrlParam({ compare: valid.map((p) => p.id).join(",") });
+    renderCompareTable();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeCompareView() {
+    els.compareView.hidden = true;
+    setUrlParam(null);
+    if (state.compareOrigin === "result" && els.copyLinkBtn.dataset.instrumentId) {
+      const inst = catalog.instruments[els.copyLinkBtn.dataset.instrumentId];
+      if (inst) {
+        showResult(inst, allInstruments(), state.resultOrigin);
+        return;
+      }
+    }
+    if (state.compareOrigin === "wizard") {
+      els.wizardView.hidden = false;
+      renderWizardStep();
+      return;
+    }
+    switchMode("catalog");
+  }
+
+  function renderCompareTable() {
+    const items = state.compareIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    els.compareMeta.textContent = `Comparando ${items.length} instrumentos: ${items.map((i) => i.sigla).join(" vs. ")}.`;
+    els.compareTable.innerHTML = "";
+
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    const cornerTh = document.createElement("th");
+    cornerTh.className = "compare-row-label";
+    cornerTh.textContent = "Criterio";
+    headRow.appendChild(cornerTh);
+
+    items.forEach((inst) => {
+      const th = document.createElement("th");
+      const wrap = document.createElement("div");
+      wrap.className = "compare-col-head";
+
+      const title = document.createElement("span");
+      title.className = "compare-col-title";
+      title.textContent = `${inst.sigla} (${inst.id})`;
+
+      const sub = document.createElement("span");
+      sub.className = "compare-col-sub";
+      sub.textContent = inst.nombre;
+
+      const actions = document.createElement("div");
+      actions.className = "compare-col-actions";
+
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn btn-outline btn-sm";
+      viewBtn.textContent = "Ver ficha";
+      viewBtn.addEventListener("click", () => {
+        showResult(inst, items, "catalog");
+      });
+
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "btn btn-ghost btn-sm";
+      rmBtn.textContent = "Quitar";
+      rmBtn.addEventListener("click", () => toggleCompare(inst.id));
+
+      actions.append(viewBtn, rmBtn);
+      wrap.append(title, sub, actions);
+      th.appendChild(wrap);
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    els.compareTable.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    const rows = [
+      { label: "Dominio", render: (p) => document.createTextNode(p.dominio || "—") },
+      { label: "Uso recomendado", render: (p) => document.createTextNode(p.uso || "—") },
+      { label: "Constructo", render: (p) => document.createTextNode(p.constructo || "—") },
+      { label: "Rango de edad", render: (p) => document.createTextNode(p.rangoEdad || "—") },
+      { label: "Ítems / Tiempo", render: (p) => document.createTextNode(`${p.numItems} ítems · ${p.tiempo} min`) },
+      { label: "Aplicación / Nivel", render: (p) => document.createTextNode(`${p.aplicacion} · Nivel ${p.nivel}`) },
+      {
+        label: "Permiso / Licencia",
+        render: (p) => {
+          const frag = document.createDocumentFragment();
+          const pm = getPermisoMeta(p);
+          const pill = document.createElement("span");
+          pill.className = pm.pillClass;
+          pill.textContent = pm.label;
+          frag.appendChild(pill);
+          if (p.licencia) {
+            const br = document.createElement("div");
+            br.style.marginTop = "4px";
+            br.textContent = p.licencia;
+            frag.appendChild(br);
+          }
+          return frag;
+        }
+      },
+      {
+        label: "Semáforo Perú",
+        render: (p) => {
+          const frag = document.createDocumentFragment();
+          const sem = getSemaphore(p, "aplicativo");
+          const pill = document.createElement("span");
+          pill.className = sem.pillClass;
+          pill.textContent = sem.shortLabel;
+          frag.appendChild(pill);
+          if (p.vigencia) {
+            const note = document.createElement("div");
+            note.style.marginTop = "4px";
+            note.textContent = p.vigencia;
+            frag.appendChild(note);
+          }
+          return frag;
+        }
+      },
+      { label: "Adaptación Perú", render: (p) => document.createTextNode(p.adaptacionPeru || "No especificado") },
+      { label: "Confiabilidad (α/ω)", render: (p) => document.createTextNode(p.confiabilidad || "No especificado") },
+      { label: "Validez", render: (p) => document.createTextNode(p.validez || "No especificado") },
+      { label: "Baremos locales", render: (p) => document.createTextNode(p.baremos || "No especificado") },
+      {
+        label: "Revisiones / Meta",
+        render: (p) =>
+          document.createTextNode(
+            p.revisionesMeta && p.revisionesMeta.resumen
+              ? p.revisionesMeta.resumen
+              : "Sin síntesis registrada en Perú"
+          )
+      }
+    ];
+
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.className = "compare-row-label";
+      th.textContent = row.label;
+      tr.appendChild(th);
+
+      items.forEach((inst) => {
+        const td = document.createElement("td");
+        td.appendChild(row.render(inst));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    els.compareTable.appendChild(tbody);
+  }
+
+  function buildCompareText(items) {
+    const header = `COMPARACIÓN DE INSTRUMENTOS (${items.map((i) => i.sigla).join(" vs. ")})`;
+    const sections = [
+      ["Dominio", (p) => p.dominio],
+      ["Uso recomendado", (p) => p.uso],
+      ["Constructo", (p) => p.constructo],
+      ["Rango de edad", (p) => p.rangoEdad],
+      ["Ítems / Tiempo", (p) => `${p.numItems} ítems · ${p.tiempo} min`],
+      ["Aplicación / Nivel", (p) => `${p.aplicacion} · Nivel ${p.nivel}`],
+      ["Permiso / Licencia", (p) => `${getPermisoMeta(p).label} — ${p.licencia}`],
+      ["Vigencia baremos", (p) => p.vigencia],
+      ["Adaptación Perú", (p) => p.adaptacionPeru],
+      ["Confiabilidad", (p) => p.confiabilidad],
+      ["Validez", (p) => p.validez],
+      ["Baremos locales", (p) => p.baremos],
+      ["Revisiones / Meta", (p) => (p.revisionesMeta ? p.revisionesMeta.resumen : "Sin síntesis registrada")]
+    ];
+    const lines = [header, `Enlace directo: ${buildShareUrl({ compare: items.map((i) => i.id).join(",") })}`, ""];
+    sections.forEach(([label, getter]) => {
+      lines.push(`▸ ${label}`);
+      items.forEach((p) => lines.push(`  - ${p.sigla}: ${getter(p) || "No especificado"}`));
+    });
+    return lines.join("\n");
   }
 
   function buildPermissionEmail(inst) {
@@ -1125,16 +1485,21 @@
       state.selectedResultId = null;
       els.resultView.hidden = true;
       els.catalogView.hidden = false;
+      setUrlParam(null);
       renderCatalogGrid();
       return;
     }
 
-    if (state.history.length === 0) return;
+    if (state.history.length === 0) {
+      resetAll();
+      return;
+    }
     const popped = state.history.pop();
     if (popped.stepId === "enfoque") {
       state.track = null;
     }
     state.selectedResultId = null;
+    setUrlParam(null);
     renderWizardStep();
   }
 
@@ -1265,10 +1630,73 @@
     copyTextWithFeedback(els.copySummaryBtn, text);
   });
 
+  els.compareResultBtn.addEventListener("click", () => {
+    const id = els.compareResultBtn.dataset.instrumentId;
+    if (id) toggleCompare(id);
+  });
+
+  els.copyLinkBtn.addEventListener("click", () => {
+    const id = els.copyLinkBtn.dataset.instrumentId;
+    if (id) copyTextWithFeedback(els.copyLinkBtn, buildShareUrl({ id }));
+  });
+
+  els.compareOpenBtn.addEventListener("click", () => openCompareView());
+  els.compareClearBtn.addEventListener("click", clearCompare);
+  els.clearCompareViewBtn.addEventListener("click", clearCompare);
+  els.compareBackBtn.addEventListener("click", closeCompareView);
+
+  els.copyCompareLinkBtn.addEventListener("click", () => {
+    if (state.compareIds.length >= 2) {
+      copyTextWithFeedback(
+        els.copyCompareLinkBtn,
+        buildShareUrl({ compare: state.compareIds.join(",") })
+      );
+    }
+  });
+
+  els.copyCompareTextBtn.addEventListener("click", () => {
+    const items = state.compareIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    if (items.length >= 2) {
+      copyTextWithFeedback(els.copyCompareTextBtn, buildCompareText(items));
+    }
+  });
+
   els.jsonUpload.addEventListener("change", handleJsonUpload);
 
   // Init
   renderNotice();
   populateCatalogFilters();
-  renderWizardStep();
+  renderCompareTray();
+
+  const initParams = new URLSearchParams(window.location.search);
+  const initId = initParams.get("id");
+  const initCompare = initParams.get("compare");
+  if (initId && catalog.instruments[initId]) {
+    state.mode = "catalog";
+    els.tabWizard.classList.remove("active");
+    els.tabCatalog.classList.add("active");
+    els.tabWizard.setAttribute("aria-selected", "false");
+    els.tabCatalog.setAttribute("aria-selected", "true");
+    showResult(catalog.instruments[initId], allInstruments(), "catalog");
+  } else if (initCompare) {
+    const ids = initCompare
+      .split(",")
+      .map((s) => s.trim())
+      .filter((id) => Boolean(catalog.instruments[id]))
+      .slice(0, 3);
+    if (ids.length >= 2) {
+      state.compareIds = ids;
+      renderCompareTray();
+      state.mode = "catalog";
+      els.tabWizard.classList.remove("active");
+      els.tabCatalog.classList.add("active");
+      els.tabWizard.setAttribute("aria-selected", "false");
+      els.tabCatalog.setAttribute("aria-selected", "true");
+      openCompareView("catalog");
+    } else {
+      renderWizardStep();
+    }
+  } else {
+    renderWizardStep();
+  }
 })();
