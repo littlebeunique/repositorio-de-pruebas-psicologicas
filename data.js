@@ -4650,6 +4650,428 @@ window.PRUEBAS_CATALOG = {
                                      "tipoPermiso":  "licencia_editorial",
                                      "permisoEtiqueta":  "Licencia editorial",
                                      "contactoPermiso":  "Manual Moderno (distribuidor autorizado Perú: Librería EYA, info@libreriaeya.com)."
+                                 },
+                        "P110":  {
+                                     "id":  "P110",
+                                     "nombre":  "Modified Checklist for Autism in Toddlers – Revised/Follow-Up",
+                                     "sigla":  "M-CHAT-R/F",
+                                     "constructo":  "Tamizaje temprano de signos de Trastorno del Espectro Autista (TEA)",
+                                     "rangoEdad":  "Infantes (16-30 meses)",
+                                     "edades":  [
+                                                    "ninos"
+                                                ],
+                                     "autores":  "Diana L. Robins, Deborah Fein y Marianne Barton",
+                                     "anioOriginal":  "2014",
+                                     "adaptacionPeru":  "Estudios instrumentales y de validación en población infantil peruana (controles CRED / atención primaria)",
+                                     "numItems":  "20",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Individual",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre para uso clínico/investigación (cita oficial, no modificar ítems)",
+                                     "confiabilidad":  "Consistencia interna moderada a aceptable en estudios peruanos",
+                                     "validez":  "Validez de contenido por expertos; sensibilidad aprox. 0.88 y especificidad aprox. 0.83 en estudios locales",
+                                     "baremos":  "Puntos de corte de riesgo (bajo/medio/alto) referenciales internacionales",
+                                     "vigencia":  "Baremos locales en tesis",
+                                     "vigenciaBucket":  "local_tesis",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Cuestionario dirigido a padres para detección precoz; no sustituye evaluación diagnóstica (ej. ADOS-2/ADI-R).",
+                                     "dominio":  "Neuropsicológica",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P111":  {
+                                     "id":  "P111",
+                                     "nombre":  "Strengths and Difficulties Questionnaire",
+                                     "sigla":  "SDQ",
+                                     "constructo":  "Tamizaje de salud mental infanto-juvenil (emocional, conducta, hiperactividad, pares, prosocial)",
+                                     "rangoEdad":  "Niños y adolescentes (4-16 años)",
+                                     "edades":  [
+                                                    "ninos",
+                                                    "adolescentes"
+                                                ],
+                                     "autores":  "Robert Goodman",
+                                     "anioOriginal":  "1997",
+                                     "adaptacionPeru":  "Empleado en estudios epidemiológicos y longitudinales en Perú (Niños del Milenio / PUCP)",
+                                     "numItems":  "25",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre para uso clínico/investigación no comercial (YouthinMind)",
+                                     "confiabilidad":  "Consistencia interna adecuada en estudios peruanos con escala total de dificultades",
+                                     "validez":  "Respaldo de la estructura de 5 factores originales y escala total de dificultades en Perú",
+                                     "baremos":  "Puntos de corte referenciales internacionales (YouthinMind); sin baremos nacionales clínicos cerrados",
+                                     "vigencia":  "Vigente (evidencia longitudinal Perú)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Disponible en versiones para padres, docentes y autorreporte (11-16 años).",
+                                     "dominio":  "Emocional/Clínico",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P112":  {
+                                     "id":  "P112",
+                                     "nombre":  "Children\u0027s Depression Inventory (y versión abreviada CDI-S)",
+                                     "sigla":  "CDI / CDI-S",
+                                     "constructo":  "Sintomatología depresiva en niños y adolescentes",
+                                     "rangoEdad":  "Niños y adolescentes (7-17 años)",
+                                     "edades":  [
+                                                    "ninos",
+                                                    "adolescentes"
+                                                ],
+                                     "autores":  "Maria Kovacs",
+                                     "anioOriginal":  "1992",
+                                     "adaptacionPeru":  "Estudios psicométricos y adaptaciones formales en escolares peruanos (CDI y CDI-S)",
+                                     "numItems":  "27 (CDI) / 10 (CDI-S)",
+                                     "tiempo":  "10-15",
+                                     "tiempoBucket":  "moderado",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "B/C",
+                                     "licencia":  "Comercial (MHS / TEA Ediciones); verificar versión académica",
+                                     "confiabilidad":  "α y ω \u003e .80 en escolares peruanos",
+                                     "validez":  "AFC replica estructura bifactorial (Disforia y Autoestima negativa) con CFI ≥ .97 y RMSEA ≤ .04",
+                                     "baremos":  "Sin baremos nacionales estandarizados oficiales; referencias locales en estudios escolares",
+                                     "vigencia":  "Vigente (validación publicada Perú)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "pendiente",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Versión completa (CDI) sujeta a derechos comerciales MHS/TEA; verificar autorización antes de uso clínico o institucional.",
+                                     "dominio":  "Emocional/Clínico",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "licencia_editorial",
+                                     "permisoEtiqueta":  "Licencia editorial",
+                                     "contactoPermiso":  "Multi-Health Systems (MHS): customerservice@mhs.com | Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C., info@nexusvitalis.pe)."
+                                 },
+                        "P113":  {
+                                     "id":  "P113",
+                                     "nombre":  "Escala de Inteligencia de Wechsler para Niños – V",
+                                     "sigla":  "WISC-V",
+                                     "constructo":  "Capacidad intelectual total e índices cognitivos (ICV, IVE, IRF, IMT, IVP)",
+                                     "rangoEdad":  "Niños y adolescentes (6-16 años)",
+                                     "edades":  [
+                                                    "ninos",
+                                                    "adolescentes"
+                                                ],
+                                     "autores":  "David Wechsler (Pearson Clinical)",
+                                     "anioOriginal":  "2014",
+                                     "adaptacionPeru":  "Sin baremación nacional exclusiva de Perú; en la práctica clínica suelen emplearse normas chilenas o españolas",
+                                     "numItems":  "15 subpruebas (10 principales)",
+                                     "tiempo":  "60-90",
+                                     "tiempoBucket":  "extenso",
+                                     "aplicacion":  "Individual",
+                                     "nivel":  "C",
+                                     "licencia":  "Comercial (Pearson Clinical / Giunti Psychometrics)",
+                                     "confiabilidad":  "Reportada en manual de estandarización hispanohablante (Chile/España)",
+                                     "validez":  "Estructura de 5 índices primarios respaldada en manuales internacionales",
+                                     "baremos":  "Sin baremos nacionales peruanos; normas chilenas/españolas con cautela cultural",
+                                     "vigencia":  "Sin baremos nacionales Perú",
+                                     "vigenciaBucket":  "sin_baremos",
+                                     "estado":  "pendiente",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Exige cautela en subpruebas verbales ante bilingüismo o diferencias socioculturales/educativas en Perú.",
+                                     "dominio":  "Inteligencia",
+                                     "uso":  "Diagnóstico / Apoyo clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "licencia_editorial",
+                                     "permisoEtiqueta":  "Licencia editorial",
+                                     "contactoPermiso":  "Giunti Psychometrics Perú (Pearson Clinical): https://www.giuntipsy.com"
+                                 },
+                        "P114":  {
+                                     "id":  "P114",
+                                     "nombre":  "Escala de Inteligencia de Wechsler para Adultos – IV",
+                                     "sigla":  "WAIS-IV",
+                                     "constructo":  "Capacidad intelectual total e índices (ICV, IRP, IMT, IVP)",
+                                     "rangoEdad":  "Jóvenes, adultos y adultos mayores (16-89 años)",
+                                     "edades":  [
+                                                    "jovenes",
+                                                    "adultos",
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "David Wechsler (Pearson Clinical)",
+                                     "anioOriginal":  "2008",
+                                     "adaptacionPeru":  "Sin baremación nacional exclusiva de Perú; uso clínico con adaptaciones hispanohablantes",
+                                     "numItems":  "15 subpruebas (10 principales)",
+                                     "tiempo":  "60-90",
+                                     "tiempoBucket":  "extenso",
+                                     "aplicacion":  "Individual",
+                                     "nivel":  "C",
+                                     "licencia":  "Comercial (Pearson Clinical / Giunti Psychometrics)",
+                                     "confiabilidad":  "Reportada en manual de estandarización hispanohablante",
+                                     "validez":  "Estructura factorial de 4 índices respaldada en manuales internacionales",
+                                     "baremos":  "Sin baremos nacionales peruanos; normas extranjeras de referencia",
+                                     "vigencia":  "Sin baremos nacionales Perú",
+                                     "vigenciaBucket":  "sin_baremos",
+                                     "estado":  "pendiente",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Instrumento estándar de referencia clínica (Nivel C); declarar claramente la norma extranjera utilizada.",
+                                     "dominio":  "Inteligencia",
+                                     "uso":  "Diagnóstico / Apoyo clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "licencia_editorial",
+                                     "permisoEtiqueta":  "Licencia editorial",
+                                     "contactoPermiso":  "Giunti Psychometrics Perú (Pearson Clinical): https://www.giuntipsy.com"
+                                 },
+                        "P115":  {
+                                     "id":  "P115",
+                                     "nombre":  "Escala de Homofobia Moderna",
+                                     "sigla":  "MHS",
+                                     "constructo":  "Actitudes y prejuicio moderno hacia hombres gais y lesbianas (población general)",
+                                     "rangoEdad":  "Adolescentes y jóvenes/universitarios",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes",
+                                                    "adultos"
+                                                ],
+                                     "autores":  "Melanie A. Morrison y Todd G. Morrison",
+                                     "anioOriginal":  "2002",
+                                     "adaptacionPeru":  "Tesis instrumentales en adolescentes y universitarios de Lima, Callao, Huaraz y La Libertad",
+                                     "numItems":  "12-24 (según subescala)",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "B",
+                                     "licencia":  "Libre / Acceso abierto académico",
+                                     "confiabilidad":  "α y ω ≈ .85–.90 en estudios instrumentales peruanos",
+                                     "validez":  "V de Aiken \u003e .80–.90; AFE/AFC respaldan estructura bifactorial/multidimensional",
+                                     "baremos":  "Baremos locales en tesis; sin baremos nacionales",
+                                     "vigencia":  "Baremos locales en tesis",
+                                     "vigenciaBucket":  "local_tesis",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "OJO: se aplica a POBLACIÓN GENERAL para evaluar prejuicio/homonegatividad moderna.",
+                                     "dominio":  "Diversidad sexual y LGBTIQ+",
+                                     "uso":  "Solo investigación / Tamizaje grupal",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P116":  {
+                                     "id":  "P116",
+                                     "nombre":  "Phubbing Scale (Escala de Phubbing)",
+                                     "sigla":  "Phubbing Scale",
+                                     "constructo":  "Conducta de ignorar a otras personas por usar el teléfono móvil",
+                                     "rangoEdad":  "Adolescentes y universitarios",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes",
+                                                    "adultos"
+                                                ],
+                                     "autores":  "Engin Karadağ et al.",
+                                     "anioOriginal":  "2015",
+                                     "adaptacionPeru":  "Estudios instrumentales y tesis en universitarios y adolescentes de Lima, Chiclayo y Huaraz",
+                                     "numItems":  "10",
+                                     "tiempo":  "3-5",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre / Acceso abierto académico",
+                                     "confiabilidad":  "α y ω ≈ .85–.92 en muestras peruanas",
+                                     "validez":  "Estructura bifactorial (trastorno de la comunicación y obsesión por el teléfono) e invarianza por género",
+                                     "baremos":  "Sin baremos nacionales; percentiles locales en tesis",
+                                     "vigencia":  "Vigente (estudios publicados Perú)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Escala breve muy utilizada en investigaciones sobre relaciones sociales y uso del smartphone.",
+                                     "dominio":  "Adicciones / Conductas de riesgo",
+                                     "uso":  "Solo investigación / Tamizaje grupal",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P117":  {
+                                     "id":  "P117",
+                                     "nombre":  "Escala Grit (Original Grit-O y Abreviada Grit-S)",
+                                     "sigla":  "Grit-O / Grit-S",
+                                     "constructo":  "Pasión y perseverancia hacia metas a largo plazo (consistencia e interés)",
+                                     "rangoEdad":  "Adolescentes y universitarios",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes"
+                                                ],
+                                     "autores":  "Angela L. Duckworth et al.",
+                                     "anioOriginal":  "2007 / 2009",
+                                     "adaptacionPeru":  "Tesis e investigaciones instrumentales en escolares y universitarios de Lima Metropolitana, Piura y Trujillo",
+                                     "numItems":  "12 (Grit-O) / 8 (Grit-S)",
+                                     "tiempo":  "3-5",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre para investigación y educación (cita oficial Duckworth)",
+                                     "confiabilidad":  "Consistencia interna adecuada (α/ω) en muestras peruanas",
+                                     "validez":  "V de Aiken \u003e .80; AFE/AFC con ajuste adecuado en modelos unidimensionales o bifactoriales",
+                                     "baremos":  "Baremos locales en tesis; sin baremos nacionales",
+                                     "vigencia":  "Baremos locales en tesis",
+                                     "vigenciaBucket":  "local_tesis",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Constructo no cognitivo frecuentemente vinculado a rendimiento y permanencia académica.",
+                                     "dominio":  "Organizacional / Académico",
+                                     "uso":  "Evaluación normal (rasgos/adaptación)",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P118":  {
+                                     "id":  "P118",
+                                     "nombre":  "System Usability Scale",
+                                     "sigla":  "SUS",
+                                     "constructo":  "Usabilidad percibida de sistemas digitales, plataformas web, apps y chatbots/IA",
+                                     "rangoEdad":  "Jóvenes y adultos",
+                                     "edades":  [
+                                                    "jovenes",
+                                                    "adultos"
+                                                ],
+                                     "autores":  "John Brooke",
+                                     "anioOriginal":  "1986",
+                                     "adaptacionPeru":  "Uso extendido en tesis peruanas de sistemas/HCI para evaluar apps, plataformas y chatbots",
+                                     "numItems":  "10",
+                                     "tiempo":  "2-4",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A",
+                                     "licencia":  "Libre / Acceso abierto (cita oficial)",
+                                     "confiabilidad":  "Uso aplicado estándar internacional (puntuación 0-100); escasos estudios factoriales propios en Perú",
+                                     "validez":  "Instrumento estándar unidimensional orientado a rendimiento práctico y satisfacción de interfaz",
+                                     "baremos":  "Referencia interpretativa internacional (puntuación ≥ 68 aceptable); sin baremos nacionales",
+                                     "vigencia":  "Sin baremos nacionales Perú",
+                                     "vigenciaBucket":  "sin_baremos",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Ideal para evaluar herramientas digitales, apps de salud mental o chatbots de IA.",
+                                     "dominio":  "Tecnología / IA",
+                                     "uso":  "Solo investigación / Tamizaje grupal",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P119":  {
+                                     "id":  "P119",
+                                     "nombre":  "Screen for Child Anxiety Related Disorders",
+                                     "sigla":  "SCARED",
+                                     "constructo":  "Síntomas de ansiedad infantil (generalizada, separación, pánico, fobia social y escolar)",
+                                     "rangoEdad":  "Niños y adolescentes (8-18 años)",
+                                     "edades":  [
+                                                    "ninos",
+                                                    "adolescentes"
+                                                ],
+                                     "autores":  "Boris Birmaher et al.",
+                                     "anioOriginal":  "1997",
+                                     "adaptacionPeru":  "Estudios instrumentales y tesis de posgrado sobre prevalencia de ansiedad y comorbilidad en Perú",
+                                     "numItems":  "41",
+                                     "tiempo":  "10-15",
+                                     "tiempoBucket":  "moderado",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "B",
+                                     "licencia":  "Libre para investigación y uso clínico no comercial (cita oficial)",
+                                     "confiabilidad":  "Consistencia interna reportada en estudios internacionales/tesis locales",
+                                     "validez":  "Referente clínico DSM; validación AFC e invarianza multicéntrica en Perú aún en desarrollo",
+                                     "baremos":  "Puntos de corte internacionales (≥ 25 sugiere presencia de ansiedad); baremos locales pendientes",
+                                     "vigencia":  "Baremos locales en tesis",
+                                     "vigenciaBucket":  "local_tesis",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Cuenta con versión para niño/adolescente y versión para padres.",
+                                     "dominio":  "Emocional/Clínico",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
                                  }
                     }
 };
