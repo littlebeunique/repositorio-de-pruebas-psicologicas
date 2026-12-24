@@ -46,7 +46,7 @@
         <section class="progress-section" id="progressSection" aria-label="Progreso">
           <div class="progress-meta">
             <span id="stepCounter">Pregunta 1</span>
-            <span id="candidateBadge" class="branch-pill">47 instrumentos disponibles</span>
+            <span id="candidateBadge" class="branch-pill">94 instrumentos disponibles</span>
           </div>
           <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15">
             <div class="progress-fill" id="progressFill"></div>
@@ -150,7 +150,7 @@
           </div>
 
           <div class="catalog-summary-bar">
-            <span id="catalogCountLabel">Mostrando 47 de 47 instrumentos</span>
+            <span id="catalogCountLabel">Mostrando 94 de 94 instrumentos</span>
             <div class="semaphore-legend" aria-label="Leyenda de semáforo normativo">
               <span class="sem-pill sem-verde">Vigente Perú</span>
               <span class="sem-pill sem-ambar">Tesis local / Por actualizar</span>
@@ -218,6 +218,12 @@
             ← Volver
           </button>
           <div class="right-actions">
+            <button type="button" id="compareResultBtn" class="btn btn-secondary">
+              + Comparar
+            </button>
+            <button type="button" id="copyLinkBtn" class="btn btn-secondary">
+              Copiar enlace
+            </button>
             <button type="button" id="copyCitationBtn" class="btn btn-outline">
               Copiar justificación (tesis/informe)
             </button>
@@ -230,7 +236,50 @@
           </div>
         </div>
       </section>
+
+      <!-- VISTA COMPARADOR LADO A LADO (2 A 3 PRUEBAS) -->
+      <section class="card compare-card" id="compareView" hidden aria-live="polite" aria-label="Comparador de instrumentos">
+        <div class="compare-header">
+          <div>
+            <span class="result-tag">Comparador</span>
+            <h2>Comparación lado a lado</h2>
+            <p class="rec-meta" id="compareMeta">Contrasta hasta 3 pruebas según criterios técnicos, evidencia peruana y permisos.</p>
+          </div>
+          <div class="compare-header-actions">
+            <button type="button" id="copyCompareLinkBtn" class="btn btn-secondary btn-sm">Copiar enlace</button>
+            <button type="button" id="copyCompareTextBtn" class="btn btn-outline btn-sm">Copiar tabla</button>
+            <button type="button" id="clearCompareViewBtn" class="btn btn-ghost btn-sm">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table" id="compareTable"></table>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" id="compareBackBtn" class="btn btn-secondary">
+            ← Volver
+          </button>
+          <span class="keyboard-hint">Puedes comparar hasta 3 pruebas a la vez</span>
+        </div>
+      </section>
     </main>
+
+    <!-- BANDEJA FLOTANTE DE COMPARACIÓN -->
+    <div class="compare-tray" id="compareTray" hidden role="region" aria-label="Pruebas seleccionadas para comparar">
+      <div class="compare-tray-inner">
+        <div class="compare-tray-left">
+          <span class="compare-tray-label" id="compareTrayLabel">Comparar (0/3)</span>
+          <div class="compare-chips" id="compareChips"></div>
+        </div>
+        <div class="compare-tray-actions">
+          <button type="button" id="compareClearBtn" class="btn btn-ghost btn-sm">Limpiar</button>
+          <button type="button" id="compareOpenBtn" class="btn btn-primary btn-sm" disabled>
+            Comparar ahora
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="data.js"></script>
