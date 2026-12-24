@@ -22,8 +22,9 @@
     "Tecnología / IA": "Uso, aceptación, actitudes y dependencia hacia la inteligencia artificial y ChatGPT",
     "Personalidad": "Rasgos normales, estilos de personalidad o psicopatología de la personalidad",
     "Cognitiva": "Tamizaje cognitivo (MMSE, MoCA, RUDAS, T@M, Reloj) o atención (CARAS-R, d2)",
-    "Inteligencia": "Capacidad intelectual general, factor g o aptitudes mentales (Raven, PMA, TONI-2, BARSIT)",
-    "Neuropsicológica": "Evaluación neuropsicológica breve multifunción (NEUROPSI)"
+    "Inteligencia": "Capacidad intelectual general, factor g o aptitudes mentales (Raven, PMA, TONI-2, BARSIT, WISC-V, WAIS-IV)",
+    "Neuropsicológica": "Evaluación neuropsicológica, funciones ejecutivas y visomotricidad (NEUROPSI, Stroop, BANFE, Bender-II, ROCF, WCST, TMT, M-CHAT-R/F)",
+    "Forense / Riesgo de violencia": "Valoración estructurada de riesgo de violencia y psicopatía en contextos forenses/penales (PCL-R, HCR-20, SARA)"
   };
 
   const USO_META = {
