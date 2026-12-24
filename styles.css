@@ -619,6 +619,20 @@ body.has-compare-tray .app-shell {
   display: inline-flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.compare-add-select {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid #bfe3de;
+  border-radius: 8px;
+  padding: 6px 10px;
+  max-width: 240px;
+  cursor: pointer;
 }
 
 .compare-table-wrap {
