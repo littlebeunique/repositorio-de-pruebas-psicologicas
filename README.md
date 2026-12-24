@@ -1,6 +1,6 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
-Selector web interactivo de **131 instrumentos psicológicos** (`P002`–`P132`) con evidencia psicométrica en población peruana, organizado en 12 dominios.
+Selector web interactivo de **139 instrumentos psicológicos** (`P002`–`P140`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, `Discapacidad / Calidad de vida` y adaptaciones en quechua).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 
@@ -17,6 +17,16 @@ Selector web interactivo de **131 instrumentos psicológicos** (`P002`–`P132`)
 ## Nota ética y metodológica
 
 Esta herramienta es un apoyo técnico y académico. Diferencia entre artículos revisados por pares, tesis locales y pruebas con baremos extranjeros o desactualizados. Verifica siempre la fuente original, la cualificación del aplicador (Nivel A/B/C) y los derechos de autor.
+
+## Sincronizar cambios desde Google Sheets
+
+Exporta la pestaña `00_Indice_General_de_Pruebas` como CSV (`Archivo → Descargar → Valores separados por comas (.csv)`) y ejecuta:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync_sheet_to_data.ps1 -CsvPath "00_Indice_General_de_Pruebas.csv"
+```
+
+Esto regenera `data.js` automáticamente con todos los campos, edades inferidas, semáforo normativo y permisos.
 
 ## Sugerir una prueba o reportar un error
 
