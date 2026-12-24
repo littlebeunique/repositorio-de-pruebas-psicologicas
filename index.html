@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Selector de Instrumentos Psicológicos — Perú (MVP)</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -49,6 +49,9 @@
         </button>
         <button type="button" id="tabCatalog" class="mode-tab" role="tab" aria-selected="false">
           Explorar catálogo
+        </button>
+        <button type="button" id="tabStats" class="mode-tab" role="tab" aria-selected="false">
+          Estadísticas
         </button>
       </nav>
     </div>
@@ -164,15 +167,59 @@
 
           <div class="catalog-summary-bar">
             <span id="catalogCountLabel">Mostrando 94 de 94 instrumentos</span>
-            <div class="semaphore-legend" aria-label="Leyenda de semáforo normativo">
-              <span class="sem-pill sem-verde">Vigente Perú</span>
-              <span class="sem-pill sem-ambar">Tesis local / Por actualizar</span>
-              <span class="sem-pill sem-rojo">Desactualizado / Sin baremos</span>
+            <div class="catalog-summary-right">
+              <button type="button" id="exportCatalogCsvBtn" class="btn btn-secondary btn-sm">
+                Exportar CSV
+              </button>
+              <div class="semaphore-legend" aria-label="Leyenda de semáforo normativo">
+                <span class="sem-pill sem-verde">Vigente Perú</span>
+                <span class="sem-pill sem-ambar">Tesis local / Por actualizar</span>
+                <span class="sem-pill sem-rojo">Desactualizado / Sin baremos</span>
+              </div>
             </div>
           </div>
         </div>
 
         <div id="catalogGrid" class="catalog-grid"></div>
+      </section>
+
+      <!-- MODO 3: MAPA / ESTADÍSTICAS DEL CATÁLOGO -->
+      <section id="statsView" class="stats-view" hidden aria-label="Estadísticas del catálogo">
+        <div class="card">
+          <div class="compare-header">
+            <div>
+              <span class="result-tag">Mapa del catálogo</span>
+              <h2>Estadísticas y brechas en Perú</h2>
+              <p class="rec-meta" id="statsMeta">Resumen visual de cobertura, vigencia normativa y permisos del catálogo.</p>
+            </div>
+          </div>
+
+          <div class="battery-stats" id="statsSummaryCards"></div>
+
+          <div class="stats-grid">
+            <div class="info-block">
+              <h3>Instrumentos por dominio <span class="stats-subhint">(clic para filtrar)</span></h3>
+              <div class="bar-chart" id="statsDomainChart"></div>
+            </div>
+
+            <div class="stats-side-col">
+              <div class="info-block">
+                <h3>Semáforo normativo en Perú</h3>
+                <div class="bar-chart" id="statsSemaphoreChart"></div>
+              </div>
+              <div class="info-block">
+                <h3>Tipo de permiso</h3>
+                <div class="bar-chart" id="statsPermissionChart"></div>
+              </div>
+              <div class="info-block">
+                <h3>Grupo etario cubierto</h3>
+                <div class="bar-chart" id="statsAgeChart"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-gaps-box" id="statsGapsBox"></div>
+        </div>
       </section>
 
       <!-- VISTA COMPARTIDA DE FICHA / RECOMENDACIÓN -->
@@ -295,6 +342,7 @@
             <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
           </div>
           <div class="compare-header-actions">
+            <button type="button" id="exportBatteryCsvBtn" class="btn btn-secondary btn-sm">Exportar CSV</button>
             <button type="button" id="copyBatteryBtn" class="btn btn-outline btn-sm">Copiar resumen</button>
             <button type="button" id="printBatteryBtn" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
             <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Limpiar</button>
@@ -312,6 +360,22 @@
         </div>
       </section>
     </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>Selector de Pruebas Psicológicas — Perú (MVP)</strong>
+          <p class="footer-note">
+            Herramienta de apoyo para estudiantes e investigadores en psicología. Diferencia entre artículos revisados por pares, tesis locales y pruebas con reserva normativa; verifica siempre la fuente original, el nivel de cualificación (A/B/C) y los derechos de autor.
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas" target="_blank" rel="noopener noreferrer">Repositorio GitHub ↗</a>
+          <a href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues" target="_blank" rel="noopener noreferrer">Reportar / Sugerir ↗</a>
+          <button type="button" id="copyRepoCitationBtn" class="footer-cite-btn">Copiar cita del repositorio</button>
+        </div>
+      </div>
+    </footer>
 
     <!-- BANDEJA FLOTANTE DE COMPARACIÓN -->
     <div class="compare-tray" id="compareTray" hidden role="region" aria-label="Pruebas seleccionadas para comparar">
@@ -331,6 +395,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
