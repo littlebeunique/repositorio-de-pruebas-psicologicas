@@ -1121,20 +1121,18 @@
     els.copyRequestEmailBtn.dataset.instrumentId = inst.id;
 
     els.recLocationRow.replaceChildren();
-    const locSpan = document.createElement("span");
-    locSpan.textContent = `Ubicación: ${inst.carpeta || "Sin carpeta registrada"}`;
-    els.recLocationRow.appendChild(locSpan);
-
-    if (inst.enlace) {
+    const hasPublicLink = inst.enlace && !inst.enlace.includes("drive.google.com");
+    if (hasPublicLink) {
+      els.recLocationRow.hidden = false;
       const link = document.createElement("a");
       link.href = inst.enlace;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.className = "btn btn-outline btn-sm";
-      link.textContent = inst.enlace.includes("drive.google.com")
-        ? "Abrir carpeta en Drive ↗"
-        : "Abrir enlace / estudio ↗";
+      link.textContent = "Abrir enlace / estudio ↗";
       els.recLocationRow.appendChild(link);
+    } else {
+      els.recLocationRow.hidden = true;
     }
 
     const others = (pool || []).filter((p) => p.id !== inst.id).slice(0, 6);
