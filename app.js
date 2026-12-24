@@ -398,10 +398,12 @@
     mode: "wizard", // "wizard" | "catalog"
     resultOrigin: "wizard",
     compareOrigin: "catalog",
+    batteryOrigin: "catalog",
     track: null, // "investigacion" | "aplicativo" | null
     history: [],
     selectedResultId: null,
     compareIds: [],
+    batteryIds: [],
     catalogFilters: {
       search: "",
       dominio: "",
@@ -471,11 +473,24 @@
 
     resultBackBtn: document.getElementById("resultBackBtn"),
     restartResultBtn: document.getElementById("restartResultBtn"),
+    batteryResultBtn: document.getElementById("batteryResultBtn"),
     compareResultBtn: document.getElementById("compareResultBtn"),
     copyLinkBtn: document.getElementById("copyLinkBtn"),
+    copyApaBtn: document.getElementById("copyApaBtn"),
     copyCitationBtn: document.getElementById("copyCitationBtn"),
     copySummaryBtn: document.getElementById("copySummaryBtn"),
+    reportErrorLink: document.getElementById("reportErrorLink"),
     jsonUpload: document.getElementById("jsonUpload"),
+
+    batteryHeaderBtn: document.getElementById("batteryHeaderBtn"),
+    batteryView: document.getElementById("batteryView"),
+    batteryMeta: document.getElementById("batteryMeta"),
+    batteryStats: document.getElementById("batteryStats"),
+    batteryList: document.getElementById("batteryList"),
+    copyBatteryBtn: document.getElementById("copyBatteryBtn"),
+    printBatteryBtn: document.getElementById("printBatteryBtn"),
+    clearBatteryBtn: document.getElementById("clearBatteryBtn"),
+    batteryBackBtn: document.getElementById("batteryBackBtn"),
 
     compareView: document.getElementById("compareView"),
     compareMeta: document.getElementById("compareMeta"),
@@ -533,6 +548,7 @@
     state.mode = newMode;
     els.resultView.hidden = true;
     els.compareView.hidden = true;
+    els.batteryView.hidden = true;
     setUrlParam(null);
 
     const isWizard = newMode === "wizard";
@@ -855,6 +871,16 @@
       const actions = document.createElement("div");
       actions.className = "catalog-card-actions";
 
+      const isSaved = state.batteryIds.includes(inst.id);
+      const batBtn = document.createElement("button");
+      batBtn.type = "button";
+      batBtn.className = isSaved
+        ? "btn btn-secondary btn-sm btn-compare-active"
+        : "btn btn-ghost btn-sm";
+      batBtn.textContent = isSaved ? "★ Guardada" : "☆ Guardar";
+      batBtn.title = isSaved ? "Quitar de mi batería" : "Guardar en mi batería";
+      batBtn.addEventListener("click", () => toggleBattery(inst.id));
+
       const isCompared = state.compareIds.includes(inst.id);
       const cmpBtn = document.createElement("button");
       cmpBtn.type = "button";
@@ -872,7 +898,7 @@
         showResult(inst, filtered, "catalog");
       });
 
-      actions.append(cmpBtn, viewBtn);
+      actions.append(batBtn, cmpBtn, viewBtn);
       footer.append(usoSpan, actions);
       card.append(body, footer);
       els.catalogGrid.appendChild(card);
@@ -905,6 +931,7 @@
     els.questionView.hidden = true;
     els.catalogView.hidden = true;
     els.compareView.hidden = true;
+    els.batteryView.hidden = true;
     els.resultView.hidden = false;
     setUrlParam({ id: inst.id });
 
@@ -1140,9 +1167,13 @@
       els.alternativesBlock.hidden = true;
     }
 
+    els.batteryResultBtn.dataset.instrumentId = inst.id;
+    syncBatteryResultButton(inst.id);
     els.compareResultBtn.dataset.instrumentId = inst.id;
     syncCompareResultButton(inst.id);
     els.copyLinkBtn.dataset.instrumentId = inst.id;
+    els.copyApaBtn.dataset.instrumentId = inst.id;
+    els.reportErrorLink.href = buildIssueReportUrl(inst);
     els.copyCitationBtn.textContent =
       activeTrack === "investigacion"
         ? "Copiar justificación (tesis/artículo)"
@@ -1329,6 +1360,7 @@
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
     els.resultView.hidden = true;
+    els.batteryView.hidden = true;
     els.compareView.hidden = false;
     setUrlParam({ compare: valid.map((p) => p.id).join(",") });
     renderCompareTable();
@@ -1503,6 +1535,267 @@
       lines.push(`▸ ${label}`);
       items.forEach((p) => lines.push(`  - ${p.sigla}: ${getter(p) || "No especificado"}`));
     });
+    return lines.join("\n");
+  }
+
+  // --- MI BATERÍA / FAVORITOS ---
+  const BATTERY_STORAGE_KEY = "selector_battery_ids_v1";
+
+  function loadStoredBatteryIds() {
+    try {
+      const raw = window.localStorage.getItem(BATTERY_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((id) => Boolean(catalog.instruments[id]))
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredBatteryIds() {
+    try {
+      window.localStorage.setItem(BATTERY_STORAGE_KEY, JSON.stringify(state.batteryIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function syncBatteryResultButton(instId) {
+    if (!instId) return;
+    const saved = state.batteryIds.includes(instId);
+    els.batteryResultBtn.textContent = saved ? "★ En mi batería" : "☆ Mi batería";
+    els.batteryResultBtn.classList.toggle("btn-compare-active", saved);
+  }
+
+  function renderBatteryHeaderCount() {
+    state.batteryIds = state.batteryIds.filter((id) => Boolean(catalog.instruments[id]));
+    saveStoredBatteryIds();
+    els.batteryHeaderBtn.textContent = `★ Mi batería (${state.batteryIds.length})`;
+    if (els.batteryResultBtn.dataset.instrumentId) {
+      syncBatteryResultButton(els.batteryResultBtn.dataset.instrumentId);
+    }
+  }
+
+  function toggleBattery(id) {
+    const idx = state.batteryIds.indexOf(id);
+    if (idx >= 0) {
+      state.batteryIds.splice(idx, 1);
+    } else {
+      state.batteryIds.push(id);
+    }
+    renderBatteryHeaderCount();
+    if (!els.catalogView.hidden) renderCatalogGrid();
+    if (!els.batteryView.hidden) renderBatteryView();
+  }
+
+  function parseMinutes(val) {
+    const nums = String(val || "").match(/\d+/g);
+    if (!nums || nums.length === 0) return 0;
+    if (nums.length === 1) return Number(nums[0]);
+    return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
+  }
+
+  function openBatteryView() {
+    if (!els.resultView.hidden) state.batteryOrigin = "result";
+    else if (!els.compareView.hidden) state.batteryOrigin = "compare";
+    else if (!els.catalogView.hidden) state.batteryOrigin = "catalog";
+    else state.batteryOrigin = "wizard";
+
+    els.wizardView.hidden = true;
+    els.catalogView.hidden = true;
+    els.resultView.hidden = true;
+    els.compareView.hidden = true;
+    els.batteryView.hidden = false;
+    setUrlParam(null);
+    renderBatteryView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeBatteryView() {
+    els.batteryView.hidden = true;
+    if (state.batteryOrigin === "result" && els.copyLinkBtn.dataset.instrumentId) {
+      const inst = catalog.instruments[els.copyLinkBtn.dataset.instrumentId];
+      if (inst) {
+        showResult(inst, allInstruments(), state.resultOrigin);
+        return;
+      }
+    }
+    if (state.batteryOrigin === "compare" && state.compareIds.length >= 2) {
+      openCompareView(state.compareOrigin);
+      return;
+    }
+    if (state.batteryOrigin === "wizard") {
+      els.wizardView.hidden = false;
+      renderWizardStep();
+      return;
+    }
+    switchMode("catalog");
+  }
+
+  function renderBatteryView() {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    els.batteryStats.innerHTML = "";
+    els.batteryList.innerHTML = "";
+
+    if (items.length === 0) {
+      els.batteryMeta.textContent = "Aún no has guardado pruebas en tu batería.";
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "Usa el botón ☆ Guardar en el catálogo o ☆ Mi batería dentro de cualquier ficha para armar tu protocolo de evaluación o tesis.";
+      els.batteryList.appendChild(empty);
+      return;
+    }
+
+    const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
+    const totalItems = items.reduce((sum, p) => sum + (Number(p.numItems) || 0), 0);
+    const reqPerm = items.filter((p) => p.tipoPermiso !== "libre_directo").length;
+    const conAlerta = items.filter((p) => getSemaphore(p, "aplicativo").level === "rojo").length;
+
+    els.batteryMeta.textContent = `Resumen listo para protocolo, comité de ética o anexos (${items.length} ${items.length === 1 ? "instrumento" : "instrumentos"}).`;
+
+    [
+      ["Total pruebas", `${items.length}`],
+      ["Ítems estimados", totalItems > 0 ? `~${totalItems}` : "N/D"],
+      ["Tiempo estimado", totalMin > 0 ? `~${totalMin} min` : "N/D"],
+      ["Requieren permiso", `${reqPerm} de ${items.length}`],
+      ["Alerta normativa", `${conAlerta}`]
+    ].forEach(([lbl, val]) => {
+      const box = document.createElement("div");
+      box.className = "battery-stat";
+      const l = document.createElement("span");
+      l.className = "battery-stat-label";
+      l.textContent = lbl;
+      const v = document.createElement("span");
+      v.className = "battery-stat-val";
+      v.textContent = val;
+      box.append(l, v);
+      els.batteryStats.appendChild(box);
+    });
+
+    items.forEach((inst) => {
+      const sem = getSemaphore(inst, "aplicativo");
+      const pm = getPermisoMeta(inst);
+      const card = document.createElement("div");
+      card.className = "battery-item";
+
+      const main = document.createElement("div");
+      main.className = "battery-item-main";
+
+      const badges = document.createElement("div");
+      badges.className = "catalog-tags";
+      badges.style.marginTop = "0";
+      const bId = document.createElement("span");
+      bId.className = "mini-tag";
+      bId.textContent = `${inst.id} · ${inst.dominio}`;
+      const bSem = document.createElement("span");
+      bSem.className = sem.pillClass;
+      bSem.textContent = sem.shortLabel;
+      const bPerm = document.createElement("span");
+      bPerm.className = pm.pillClass;
+      bPerm.textContent = pm.label;
+      badges.append(bId, bSem, bPerm);
+
+      const h3 = document.createElement("h3");
+      h3.textContent = `${inst.sigla} — ${inst.nombre}`;
+
+      const p1 = document.createElement("p");
+      p1.textContent = `Constructo: ${inst.constructo} · Edad: ${inst.rangoEdad} · ${inst.numItems} ítems · ${inst.tiempo} min · Nivel ${inst.nivel}`;
+
+      const p2 = document.createElement("p");
+      p2.textContent = `Evidencia Perú: ${inst.adaptacionPeru} | ${inst.confiabilidad}`;
+
+      main.append(badges, h3, p1, p2);
+
+      const actions = document.createElement("div");
+      actions.className = "battery-item-actions";
+
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn btn-outline btn-sm";
+      viewBtn.textContent = "Ver ficha";
+      viewBtn.addEventListener("click", () => showResult(inst, items, "catalog"));
+
+      const isCmp = state.compareIds.includes(inst.id);
+      const cmpBtn = document.createElement("button");
+      cmpBtn.type = "button";
+      cmpBtn.className = isCmp ? "btn btn-secondary btn-sm btn-compare-active" : "btn btn-ghost btn-sm";
+      cmpBtn.textContent = isCmp ? "✓ Comparar" : "+ Comparar";
+      cmpBtn.addEventListener("click", () => {
+        toggleCompare(inst.id);
+        renderBatteryView();
+      });
+
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "btn btn-ghost btn-sm";
+      rmBtn.textContent = "Quitar";
+      rmBtn.addEventListener("click", () => toggleBattery(inst.id));
+
+      actions.append(viewBtn, cmpBtn, rmBtn);
+      card.append(main, actions);
+      els.batteryList.appendChild(card);
+    });
+  }
+
+  function buildBatterySummaryText(items) {
+    const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
+    const totalItems = items.reduce((sum, p) => sum + (Number(p.numItems) || 0), 0);
+    const lines = [
+      `BATERÍA DE INSTRUMENTOS PSICOLÓGICOS (${items.length} pruebas)`,
+      `Estimado total: ~${totalItems} ítems | ~${totalMin} min de aplicación`,
+      ""
+    ];
+    items.forEach((p, idx) => {
+      const pm = getPermisoMeta(p);
+      lines.push(
+        `${idx + 1}. [${p.id}] ${p.nombre} (${p.sigla}) — ${p.dominio}`,
+        `   Constructo: ${p.constructo}`,
+        `   Edad: ${p.rangoEdad} | Ítems: ${p.numItems} | Tiempo: ${p.tiempo} min | Nivel: ${p.nivel}`,
+        `   Permiso: ${pm.label} (${p.licencia})`,
+        `   Evidencia Perú: ${p.adaptacionPeru} | ${p.confiabilidad}`,
+        `   Baremos: ${p.baremos} [${p.vigencia}]`,
+        `   Enlace ficha: ${buildShareUrl({ id: p.id })}`,
+        ""
+      );
+    });
+    return lines.join("\n");
+  }
+
+  function buildIssueReportUrl(inst) {
+    const title = `Error en ficha [${inst.id}] ${inst.sigla}`;
+    const body = [
+      `**Instrumento:** ${inst.id} — ${inst.nombre} (${inst.sigla})`,
+      `**Enlace directo:** ${buildShareUrl({ id: inst.id })}`,
+      `**Campo con error o dato por actualizar:** (ej. baremos, confiabilidad, enlace, permiso)`,
+      `**Detalle / fuente verificada:** `
+    ].join("\n");
+    return `https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function buildApa7Reference(inst) {
+    const lines = [
+      `Instrumento original:`,
+      `${inst.autores} (${inst.anioOriginal}). ${inst.nombre} (${inst.sigla}).`
+    ];
+    if (inst.adaptacionPeru) {
+      lines.push(
+        "",
+        `Evidencia/adaptación en Perú (verifica revista, volumen, páginas y DOI en la fuente original):`,
+        `${inst.adaptacionPeru}`
+      );
+    }
+    if (
+      inst.revisionesMeta &&
+      inst.revisionesMeta.estado === "con_evidencia" &&
+      (inst.revisionesMeta.referencias || []).length > 0
+    ) {
+      lines.push("", `Revisiones sistemáticas / metaanálisis vinculados:`);
+      inst.revisionesMeta.referencias.forEach((r) => {
+        lines.push(`- ${r.cita}${r.enlace ? ` ${r.enlace}` : ""}`);
+      });
+    }
     return lines.join("\n");
   }
 
@@ -1708,6 +2001,28 @@
     copyTextWithFeedback(els.copySummaryBtn, text);
   });
 
+  els.copyApaBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.copyApaBtn.dataset.instrumentId];
+    if (inst) copyTextWithFeedback(els.copyApaBtn, buildApa7Reference(inst));
+  });
+
+  els.batteryHeaderBtn.addEventListener("click", openBatteryView);
+  els.batteryBackBtn.addEventListener("click", closeBatteryView);
+  els.batteryResultBtn.addEventListener("click", () => {
+    const id = els.batteryResultBtn.dataset.instrumentId;
+    if (id) toggleBattery(id);
+  });
+  els.clearBatteryBtn.addEventListener("click", () => {
+    state.batteryIds = [];
+    renderBatteryHeaderCount();
+    renderBatteryView();
+  });
+  els.copyBatteryBtn.addEventListener("click", () => {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    if (items.length > 0) copyTextWithFeedback(els.copyBatteryBtn, buildBatterySummaryText(items));
+  });
+  els.printBatteryBtn.addEventListener("click", () => window.print());
+
   els.compareResultBtn.addEventListener("click", () => {
     const id = els.compareResultBtn.dataset.instrumentId;
     if (id) toggleCompare(id);
@@ -1753,7 +2068,9 @@
   renderNotice();
   populateCatalogFilters();
   state.compareIds = loadStoredCompareIds();
+  state.batteryIds = loadStoredBatteryIds();
   renderCompareTray();
+  renderBatteryHeaderCount();
 
   const initParams = new URLSearchParams(window.location.search);
   const initId = initParams.get("id");
