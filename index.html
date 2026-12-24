@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selector de Instrumentos Psicológicos — Perú (MVP)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">MVP</span>
+        <div>
+          <h1>Selector de Pruebas Psicológicas</h1>
+          <p class="subtitle">Basado en tu catálogo <strong>00 Indice General de Pruebas</strong> (evidencia en Perú)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="btn btn-ghost btn-sm" title="Cargar otro JSON de catálogo">
+          Cargar JSON
+          <input type="file" id="jsonUpload" accept=".json,application/json" hidden />
+        </label>
+        <button type="button" id="resetBtn" class="btn btn-ghost btn-sm" hidden>Reiniciar</button>
+      </div>
+    </header>
+
+    <div class="top-bar">
+      <div class="notice-banner info-banner" id="catalogNotice">
+        Cargando catálogo...
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Modo de uso">
+        <button type="button" id="tabWizard" class="mode-tab active" role="tab" aria-selected="true">
+          Asistente guiado
+        </button>
+        <button type="button" id="tabCatalog" class="mode-tab" role="tab" aria-selected="false">
+          Explorar catálogo
+        </button>
+      </nav>
+    </div>
+
+    <main class="main-container">
+      <!-- MODO 1: ASISTENTE GUIADO (1 PREGUNTA A LA VEZ) -->
+      <div id="wizardView">
+        <section class="progress-section" id="progressSection" aria-label="Progreso">
+          <div class="progress-meta">
+            <span id="stepCounter">Pregunta 1</span>
+            <span id="candidateBadge" class="branch-pill">47 instrumentos disponibles</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="history-chips" id="historyChips" aria-label="Criterios seleccionados"></div>
+        </section>
+
+        <section class="card question-card" id="questionView" aria-live="polite">
+          <p class="question-context" id="questionContext"></p>
+          <h2 class="question-title" id="questionTitle"></h2>
+          <p class="question-help" id="questionHelp"></p>
+
+          <div class="options-grid" id="optionsContainer" role="radiogroup"></div>
+
+          <div class="card-footer">
+            <button type="button" id="backBtn" class="btn btn-secondary" hidden>
+              ← Pregunta anterior
+            </button>
+            <span class="keyboard-hint">Tip: teclas <kbd>1</kbd>–<kbd>9</kbd> para elegir rápido</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- MODO 2: EXPLORADOR DIRECTO DEL CATÁLOGO -->
+      <section id="catalogView" class="catalog-view" hidden aria-label="Explorador de catálogo">
+        <div class="card filter-panel">
+          <div class="search-row">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Buscar por sigla, nombre, constructo, autor o ciudad (ej. PHQ-9, Arequipa, depresión, Ventura-León)..."
+              aria-label="Buscar instrumento"
+            />
+            <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">
+              Limpiar filtros
+            </button>
+          </div>
+
+          <div class="filters-grid">
+            <label class="filter-field">
+              <span>Dominio</span>
+              <select id="filterDominio">
+                <option value="">Todos</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Propósito / Uso</span>
+              <select id="filterUso">
+                <option value="">Todos</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Grupo etario</span>
+              <select id="filterEdad">
+                <option value="">Todas las edades</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Tipo de permiso</span>
+              <select id="filterPermiso">
+                <option value="">Todos</option>
+                <option value="libre_directo">Libre directo (sin trámite)</option>
+                <option value="solicitud_autor">Solicitud al autor</option>
+                <option value="licencia_editorial">Licencia editorial</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Disponibilidad</span>
+              <select id="filterEstado">
+                <option value="">Todas</option>
+                <option value="libre">Solo acceso libre</option>
+                <option value="pendiente">Comercial / Pendiente</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Semáforo normativo</span>
+              <select id="filterSemaforo">
+                <option value="">Todos</option>
+                <option value="verde">Verde · Vigente en Perú</option>
+                <option value="ambar">Ámbar · Tesis locales / Por actualizar</option>
+                <option value="rojo">Alerta · Desactualizado o sin baremos</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Perfil</span>
+              <select id="filterPerfil">
+                <option value="">Todos</option>
+                <option value="aplicativo">Apto fines aplicativos</option>
+                <option value="solo_inv">Solo investigación / Tamizaje grupal</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Revisiones / Metaanálisis</span>
+              <select id="filterRevision">
+                <option value="">Todos</option>
+                <option value="con_evidencia">Con revisión o metaanálisis</option>
+                <option value="sin_sintesis_peru">Sin síntesis específica en Perú</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="catalog-summary-bar">
+            <span id="catalogCountLabel">Mostrando 47 de 47 instrumentos</span>
+            <div class="semaphore-legend" aria-label="Leyenda de semáforo normativo">
+              <span class="sem-pill sem-verde">Vigente Perú</span>
+              <span class="sem-pill sem-ambar">Tesis local / Por actualizar</span>
+              <span class="sem-pill sem-rojo">Desactualizado / Sin baremos</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </section>
+
+      <!-- VISTA COMPARTIDA DE FICHA / RECOMENDACIÓN -->
+      <section class="card result-card" id="resultView" hidden aria-live="polite">
+        <div class="result-header">
+          <div class="result-badges" id="recBadges"></div>
+          <h2 id="recTitle"></h2>
+          <p class="rec-meta" id="recMeta"></p>
+        </div>
+
+        <div class="semaphore-banner" id="recSemaphoreBanner"></div>
+
+        <div class="result-grid">
+          <div class="info-block">
+            <h3>Resumen técnico del instrumento</h3>
+            <dl class="specs-list" id="recSpecs"></dl>
+          </div>
+
+          <div class="info-block highlight-block">
+            <h3 id="reasonsHeading">¿Por qué es adecuado para tu caso?</h3>
+            <ul class="reasons-list" id="recReasons"></ul>
+          </div>
+        </div>
+
+        <div class="info-block evidence-block" id="evidenceBlock">
+          <h3 id="evidenceHeading">Evidencia psicométrica y baremos en Perú</h3>
+          <div class="reviews-subsection reviews-top" id="recReviewsBlock">
+            <h4>Revisiones sistemáticas y metaanálisis vinculados</h4>
+            <p class="reviews-summary" id="recReviewsSummary"></p>
+            <ul class="reviews-list" id="recReviewsList"></ul>
+          </div>
+          <dl class="specs-list evidence-specs" id="recEvidenceList"></dl>
+          <div class="permission-box" id="recPermissionBox">
+            <div class="permission-header">
+              <h4>Permisos y contacto del titular</h4>
+              <span id="recPermissionBadge" class="sem-pill sem-verde">Libre directo</span>
+            </div>
+            <p class="permission-contact" id="recPermissionContact"></p>
+            <button type="button" id="copyRequestEmailBtn" class="btn btn-outline btn-sm" hidden>
+              Copiar plantilla de correo de solicitud
+            </button>
+          </div>
+          <div class="drive-row" id="recLocationRow"></div>
+          <p class="clinical-disclaimer">
+            <strong>Nota ética:</strong> Esta recomendación es un apoyo técnico basado en tu índice. Verifica la cualificación del aplicador (Nivel A/B/C), los derechos editoriales y recuerda que ningún test reemplaza la entrevista ni el juicio clínico.
+          </p>
+        </div>
+
+        <div class="alternatives-block" id="alternativesBlock" hidden>
+          <h3>Otras pruebas que también cumplen tus criterios</h3>
+          <div class="alternatives-list" id="alternativesList"></div>
+        </div>
+
+        <div class="card-footer result-actions">
+          <button type="button" id="resultBackBtn" class="btn btn-secondary">
+            ← Volver
+          </button>
+          <div class="right-actions">
+            <button type="button" id="copyCitationBtn" class="btn btn-outline">
+              Copiar justificación (tesis/informe)
+            </button>
+            <button type="button" id="copySummaryBtn" class="btn btn-secondary">
+              Copiar ficha técnica
+            </button>
+            <button type="button" id="restartResultBtn" class="btn btn-primary">
+              Nueva consulta
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
