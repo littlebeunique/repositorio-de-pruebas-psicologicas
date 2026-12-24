@@ -5979,6 +5979,384 @@ window.PRUEBAS_CATALOG = {
                                      "tipoPermiso":  "libre_directo",
                                      "permisoEtiqueta":  "Libre directo",
                                      "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P141":  {
+                                     "id":  "P141",
+                                     "nombre":  "European Cyberbullying Intervention Project Questionnaire",
+                                     "sigla":  "ECIPQ",
+                                     "constructo":  "Ciberacoso / ciberbullying (cibervictimización y ciberagresión)",
+                                     "rangoEdad":  "Adolescentes y jóvenes (incluye adaptación quechua Cusco)",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes"
+                                                ],
+                                     "autores":  "Rosario Del Rey et al.",
+                                     "anioOriginal":  "2015",
+                                     "adaptacionPeru":  "Estudios en Lima, Trujillo, Loreto y adaptación intercultural al quechua (Cusco)",
+                                     "numItems":  "22",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre / Acceso abierto académico",
+                                     "confiabilidad":  "α y ω \u003e .80 en dimensiones de cibervictimización y ciberagresión en Perú",
+                                     "validez":  "AFC respalda estructura bifactorial/tridimensional en muestras peruanas",
+                                     "baremos":  "Sin baremos nacionales; clasificación por frecuencia de conductas",
+                                     "vigencia":  "Vigente (estudios Perú / Quechua)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Complemento digital directo del EBIPQ (P105); incluye adaptación al quechua en Cusco.",
+                                     "dominio":  "Organizacional / Académico",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P142":  {
+                                     "id":  "P142",
+                                     "nombre":  "Fear of Missing Out Scale",
+                                     "sigla":  "FoMO-S",
+                                     "constructo":  "Miedo a perderse experiencias o eventos sociales (entorno digital/redes)",
+                                     "rangoEdad":  "Jóvenes y estudiantes universitarios",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes"
+                                                ],
+                                     "autores":  "Andrew K. Przybylski et al. (adapt. Gil et al. / Correa-Rojas et al.)",
+                                     "anioOriginal":  "2013",
+                                     "adaptacionPeru":  "Correa-Rojas et al., estudio psicométrico en universitarios peruanos (Lima y otras regiones)",
+                                     "numItems":  "10",
+                                     "tiempo":  "3-5",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Libre / Acceso abierto académico",
+                                     "confiabilidad":  "ω ≈ .89; estabilidad test-retest CCI ≈ .82 en universitarios peruanos",
+                                     "validez":  "AFC unidimensional: CFI ≥ .98, TLI ≥ .98, RMSEA ≤ .036; invarianza por sexo; convergente con redes, soledad y phubbing",
+                                     "baremos":  "Sin baremos nacionales; uso continuo en investigación",
+                                     "vigencia":  "Vigente (validación publicada Perú)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Excelente ajuste e invarianza por sexo en población universitaria peruana.",
+                                     "dominio":  "Adicciones / Conductas de riesgo",
+                                     "uso":  "Solo investigación / Tamizaje grupal",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P143":  {
+                                     "id":  "P143",
+                                     "nombre":  "Índice de Función Sexual Femenina",
+                                     "sigla":  "FSFI",
+                                     "constructo":  "Función sexual femenina (deseo, excitación, lubricación, orgasmo, satisfacción y dolor)",
+                                     "rangoEdad":  "Mujeres jóvenes y adultas (18+ años)",
+                                     "edades":  [
+                                                    "jovenes",
+                                                    "adultos"
+                                                ],
+                                     "autores":  "Raymond Rosen et al.",
+                                     "anioOriginal":  "2000",
+                                     "adaptacionPeru":  "Estudios instrumentales en muestras clínicas y no clínicas peruanas",
+                                     "numItems":  "19",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "B",
+                                     "licencia":  "Libre para uso clínico/académico no comercial (cita oficial)",
+                                     "confiabilidad":  "ω policórico aceptable a excelente según dimensión en mujeres peruanas",
+                                     "validez":  "AFC confirma estructura de 6 (y 5) dimensiones: CFI y TLI \u003e .99, RMSEA/SRMR adecuados",
+                                     "baremos":  "Punto de corte internacional (≤ 26.55 sugiere disfunción sexual); validar según muestra",
+                                     "vigencia":  "Vigente (validación publicada Perú)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Solo aplicable a mujeres con actividad sexual reciente; cuidar confidencialidad.",
+                                     "dominio":  "Pareja / Amor e infidelidad",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P144":  {
+                                     "id":  "P144",
+                                     "nombre":  "Índice Internacional de Función Eréctil – 5",
+                                     "sigla":  "IIEF-5",
+                                     "constructo":  "Cribado y severidad de disfunción eréctil en hombres",
+                                     "rangoEdad":  "Hombres jóvenes, adultos y adultos mayores",
+                                     "edades":  [
+                                                    "jovenes",
+                                                    "adultos",
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "Raymond C. Rosen et al.",
+                                     "anioOriginal":  "1999",
+                                     "adaptacionPeru":  "Antecedentes de validación cultural y psicométrica en pacientes peruanos con y sin disfunción eréctil",
+                                     "numItems":  "5",
+                                     "tiempo":  "2-4",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "B",
+                                     "licencia":  "Libre para uso clínico/investigación (cita oficial)",
+                                     "confiabilidad":  "Indicadores robustos de consistencia interna y test-retest en estudios locales",
+                                     "validez":  "Alta validez de contenido y discriminante entre grupos clínicos y no clínicos",
+                                     "baremos":  "Clasificación internacional por puntuación (5-25)",
+                                     "vigencia":  "Baremos locales en tesis",
+                                     "vigenciaBucket":  "local_tesis",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Útil en sexología clínica y psicología de la salud masculina.",
+                                     "dominio":  "Pareja / Amor e infidelidad",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P145":  {
+                                     "id":  "P145",
+                                     "nombre":  "Cuestionario Portátil del Estado Mental de Pfeiffer",
+                                     "sigla":  "SPMSQ (Pfeiffer)",
+                                     "constructo":  "Cribado cognitivo breve (orientación, memoria, cálculo y conocimiento general)",
+                                     "rangoEdad":  "Adultos mayores (60+ años)",
+                                     "edades":  [
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "Eric Pfeiffer",
+                                     "anioOriginal":  "1975",
+                                     "adaptacionPeru":  "Introducido en geriatría peruana (Luis Varela Pinedo y col., UPCH) dentro de la Valoración Geriátrica Integral",
+                                     "numItems":  "10",
+                                     "tiempo":  "3-5",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Individual",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Dominio público / Acceso libre",
+                                     "confiabilidad":  "Uso clínico extendido con validación española clásica (Martínez de la Iglesia et al.)",
+                                     "validez":  "Estándar histórico de cribado cognitivo en atención primaria geriátrica",
+                                     "baremos":  "Puntos de corte ajustados por nivel educativo (estudios comunitarios peruanos)",
+                                     "vigencia":  "Por actualizar (uso clínico VGI Perú)",
+                                     "vigenciaBucket":  "por_actualizar",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Permite ajustar puntuación ante baja escolaridad o analfabetismo.",
+                                     "dominio":  "Cognitiva",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P146":  {
+                                     "id":  "P146",
+                                     "nombre":  "Índice de Barthel",
+                                     "sigla":  "Barthel",
+                                     "constructo":  "Independencia funcional en actividades básicas de la vida diaria (ABVD)",
+                                     "rangoEdad":  "Adultos mayores y personas con discapacidad física",
+                                     "edades":  [
+                                                    "adultos",
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "Florence I. Mahoney y Dorothea W. Barthel",
+                                     "anioOriginal":  "1965",
+                                     "adaptacionPeru":  "Estándar clínico operativo en Valoración Geriátrica Integral (MINSA / EsSalud / albergues)",
+                                     "numItems":  "10",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Individual / Observación",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Dominio público / Acceso libre",
+                                     "confiabilidad":  "Alta confiabilidad interobservador documentada internacionalmente",
+                                     "validez":  "Estándar clínico de referencia para dependencia básica (0-100)",
+                                     "baremos":  "Clasificación estándar (dependencia total a independencia)",
+                                     "vigencia":  "Vigente (estándar clínico MINSA/EsSalud)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Complemento habitual del Índice de Lawton-Brody en gerontología y rehabilitación.",
+                                     "dominio":  "Cognitiva",
+                                     "uso":  "Diagnóstico / Apoyo clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P147":  {
+                                     "id":  "P147",
+                                     "nombre":  "Escala de Lawton y Brody",
+                                     "sigla":  "Lawton-Brody",
+                                     "constructo":  "Independencia en actividades instrumentales de la vida diaria (AIVD)",
+                                     "rangoEdad":  "Adultos mayores (60+ años)",
+                                     "edades":  [
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "M. Powell Lawton y Elaine M. Brody",
+                                     "anioOriginal":  "1969",
+                                     "adaptacionPeru":  "Estándar clínico en Valoración Geriátrica Integral (MINSA / EsSalud / estudios geriátricos)",
+                                     "numItems":  "8",
+                                     "tiempo":  "5-10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Individual / Entrevista",
+                                     "nivel":  "A/B",
+                                     "licencia":  "Dominio público / Acceso libre",
+                                     "confiabilidad":  "Alta confiabilidad interobservador internacional",
+                                     "validez":  "Sensible al deterioro funcional temprano asociado a demencia",
+                                     "baremos":  "Puntuación 0-8 (considerar sesgo de género histórico en ítems domésticos)",
+                                     "vigencia":  "Vigente (estándar clínico MINSA/EsSalud)",
+                                     "vigenciaBucket":  "vigente",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Complemento de Barthel para valorar autonomía compleja (dinero, medicación, compras).",
+                                     "dominio":  "Cognitiva",
+                                     "uso":  "Diagnóstico / Apoyo clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P148":  {
+                                     "id":  "P148",
+                                     "nombre":  "Informant Questionnaire on Cognitive Decline in the Elderly",
+                                     "sigla":  "IQCODE",
+                                     "constructo":  "Detección de declive cognitivo mediante reporte de informante/cuidador",
+                                     "rangoEdad":  "Adultos mayores (informante cercano)",
+                                     "edades":  [
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "Anthony F. Jorm y Anne E. Korten",
+                                     "anioOriginal":  "1988",
+                                     "adaptacionPeru":  "Uso clínico en geriatría/neurología en Perú (especialmente baja escolaridad/analfabetismo); sin baremación masiva nacional",
+                                     "numItems":  "26 (o 16 breve)",
+                                     "tiempo":  "10",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Individual (informante)",
+                                     "nivel":  "B",
+                                     "licencia":  "Libre para uso clínico/académico no comercial (ANU / cita oficial)",
+                                     "confiabilidad":  "Reportada en adaptaciones internacionales al español",
+                                     "validez":  "Especialmente útil cuando el paciente no puede rendir pruebas escritas o de baja escolaridad",
+                                     "baremos":  "Sin baremos masivos nacionales peruanos; puntos de corte estándar en español",
+                                     "vigencia":  "Sin baremos nacionales Perú",
+                                     "vigenciaBucket":  "sin_baremos",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Alternativa clave cuando el MMSE está sesgado por analfabetismo o barrera idiomática.",
+                                     "dominio":  "Cognitiva",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
+                                 },
+                        "P149":  {
+                                     "id":  "P149",
+                                     "nombre":  "Cuestionario CAGE de Detección de Problemas con el Alcohol",
+                                     "sigla":  "CAGE",
+                                     "constructo":  "Cribado ultracorto de consumo problemático o dependencia al alcohol",
+                                     "rangoEdad":  "Adolescentes mayores y adultos",
+                                     "edades":  [
+                                                    "adolescentes",
+                                                    "jovenes",
+                                                    "adultos",
+                                                    "adultos_mayores"
+                                                ],
+                                     "autores":  "John A. Ewing",
+                                     "anioOriginal":  "1984",
+                                     "adaptacionPeru":  "Uso clínico y epidemiológico como tamizaje breve; menos estudios factoriales locales propios que AUDIT",
+                                     "numItems":  "4",
+                                     "tiempo":  "1-2",
+                                     "tiempoBucket":  "breve",
+                                     "aplicacion":  "Ambas",
+                                     "nivel":  "A",
+                                     "licencia":  "Dominio público / Acceso libre",
+                                     "confiabilidad":  "Estándar internacional de cribado breve (dicotómico sí/no)",
+                                     "validez":  "Alta especificidad en atención primaria; en Perú suele preferirse AUDIT (P088) para mayor detalle",
+                                     "baremos":  "Punto de corte estándar (≥ 2 sugiere riesgo de consumo problemático)",
+                                     "vigencia":  "Sin baremos nacionales Perú",
+                                     "vigenciaBucket":  "sin_baremos",
+                                     "estado":  "libre",
+                                     "carpeta":  "No en Drive (búsqueda web)",
+                                     "enlace":  "",
+                                     "ultimaRevision":  "2026-12-24",
+                                     "observaciones":  "Útil solo como cribado ultracorto inicial; derivar a AUDIT y entrevista clínica.",
+                                     "dominio":  "Adicciones / Conductas de riesgo",
+                                     "uso":  "Tamizaje / Cribado clínico",
+                                     "revisionesMeta":  {
+                                                            "estado":  "sin_sintesis_peru",
+                                                            "resumen":  "Sin metaanálisis ni revisión sistemática específica en población peruana identificada hasta la fecha; respaldo basado en estudios instrumentales primarios.",
+                                                            "referencias":  [
+
+                                                                            ]
+                                                        },
+                                     "tipoPermiso":  "libre_directo",
+                                     "permisoEtiqueta":  "Libre directo",
+                                     "contactoPermiso":  "No requiere trámite de permiso comercial; citar correctamente al autor original y al estudio de validación en Perú."
                                  }
                     }
 };
