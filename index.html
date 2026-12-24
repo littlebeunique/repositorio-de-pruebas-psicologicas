@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Selector de Instrumentos Psicológicos — Perú (MVP)</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -17,6 +17,19 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="batteryHeaderBtn" class="btn btn-outline btn-sm" title="Ver mi batería de pruebas guardadas">
+          ★ Mi batería (0)
+        </button>
+        <a
+          id="suggestIssueLink"
+          class="btn btn-ghost btn-sm"
+          href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new?title=Sugerencia%20de%20prueba%3A%20&body=**Nombre%20y%20sigla%3A**%0A**Constructo%20%2F%20Dominio%3A**%0A**Referencia%20o%20enlace%20de%20validaci%C3%B3n%20en%20Per%C3%BA%3A**%0A**Tipo%20de%20acceso%20(libre%20%2F%20solicitud%20autor%20%2F%20licencia)%3A**%0A**Observaciones%20o%20baremos%3A**"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Sugerir una nueva prueba en GitHub"
+        >
+          + Sugerir prueba
+        </a>
         <label class="btn btn-ghost btn-sm" title="Cargar otro JSON de catálogo">
           Cargar JSON
           <input type="file" id="jsonUpload" accept=".json,application/json" hidden />
@@ -205,6 +218,7 @@
           <div class="drive-row" id="recLocationRow"></div>
           <p class="clinical-disclaimer">
             <strong>Nota ética:</strong> Esta recomendación es un apoyo técnico basado en tu índice. Verifica la cualificación del aplicador (Nivel A/B/C), los derechos editoriales y recuerda que ningún test reemplaza la entrevista ni el juicio clínico.
+            <a id="reportErrorLink" class="inline-issue-link" href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new" target="_blank" rel="noopener noreferrer">Reportar error en esta ficha ↗</a>
           </p>
         </div>
 
@@ -218,11 +232,17 @@
             ← Volver
           </button>
           <div class="right-actions">
+            <button type="button" id="batteryResultBtn" class="btn btn-secondary">
+              ☆ Mi batería
+            </button>
             <button type="button" id="compareResultBtn" class="btn btn-secondary">
               + Comparar
             </button>
             <button type="button" id="copyLinkBtn" class="btn btn-secondary">
               Copiar enlace
+            </button>
+            <button type="button" id="copyApaBtn" class="btn btn-secondary">
+              Copiar cita APA 7
             </button>
             <button type="button" id="copyCitationBtn" class="btn btn-outline">
               Copiar justificación (tesis/informe)
@@ -266,6 +286,31 @@
           <span class="keyboard-hint">Puedes comparar hasta 3 pruebas a la vez</span>
         </div>
       </section>
+      <!-- VISTA MI BATERÍA / FAVORITOS -->
+      <section class="card battery-card" id="batteryView" hidden aria-live="polite" aria-label="Mi batería de pruebas">
+        <div class="compare-header">
+          <div>
+            <span class="result-tag">Mi batería</span>
+            <h2>Instrumentos guardados</h2>
+            <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
+          </div>
+          <div class="compare-header-actions">
+            <button type="button" id="copyBatteryBtn" class="btn btn-outline btn-sm">Copiar resumen</button>
+            <button type="button" id="printBatteryBtn" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
+            <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="battery-stats" id="batteryStats"></div>
+        <div class="battery-list" id="batteryList"></div>
+
+        <div class="card-footer">
+          <button type="button" id="batteryBackBtn" class="btn btn-secondary">
+            ← Volver
+          </button>
+          <span class="keyboard-hint">Tus pruebas se guardan automáticamente en este navegador</span>
+        </div>
+      </section>
     </main>
 
     <!-- BANDEJA FLOTANTE DE COMPARACIÓN -->
@@ -286,6 +331,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
