@@ -413,7 +413,8 @@
       estado: "",
       semaforo: "",
       perfil: "",
-      revision: ""
+      revision: "",
+      contexto: ""
     }
   };
 
@@ -457,6 +458,7 @@
     filterSemaforo: document.getElementById("filterSemaforo"),
     filterPerfil: document.getElementById("filterPerfil"),
     filterRevision: document.getElementById("filterRevision"),
+    filterContexto: document.getElementById("filterContexto"),
     catalogCountLabel: document.getElementById("catalogCountLabel"),
     catalogGrid: document.getElementById("catalogGrid"),
 
@@ -782,6 +784,10 @@
       if (f.revision) {
         const revEstado = (p.revisionesMeta && p.revisionesMeta.estado) || "sin_sintesis_peru";
         if (revEstado !== f.revision) return false;
+      }
+      if (f.contexto === "quechua") {
+        const ctxText = `${p.adaptacionPeru || ""} ${p.rangoEdad || ""} ${p.vigencia || ""} ${p.observaciones || ""}`.toLowerCase();
+        if (!/quechua|lengua|nativ|originar/.test(ctxText)) return false;
       }
 
       if (q) {
@@ -2143,7 +2149,8 @@
     ["filterEstado", "estado"],
     ["filterSemaforo", "semaforo"],
     ["filterPerfil", "perfil"],
-    ["filterRevision", "revision"]
+    ["filterRevision", "revision"],
+    ["filterContexto", "contexto"]
   ].forEach(([elKey, filterKey]) => {
     els[elKey].addEventListener("change", (e) => {
       state.catalogFilters[filterKey] = e.target.value;
@@ -2161,7 +2168,8 @@
       estado: "",
       semaforo: "",
       perfil: "",
-      revision: ""
+      revision: "",
+      contexto: ""
     };
     els.searchInput.value = "";
     els.filterDominio.value = "";
@@ -2172,6 +2180,7 @@
     els.filterSemaforo.value = "";
     els.filterPerfil.value = "";
     els.filterRevision.value = "";
+    els.filterContexto.value = "";
     renderCatalogGrid();
   });
 
