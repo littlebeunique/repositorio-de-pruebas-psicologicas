@@ -421,8 +421,18 @@
     catalogNotice: document.getElementById("catalogNotice"),
     tabWizard: document.getElementById("tabWizard"),
     tabCatalog: document.getElementById("tabCatalog"),
+    tabStats: document.getElementById("tabStats"),
     wizardView: document.getElementById("wizardView"),
     catalogView: document.getElementById("catalogView"),
+    statsView: document.getElementById("statsView"),
+
+    statsMeta: document.getElementById("statsMeta"),
+    statsSummaryCards: document.getElementById("statsSummaryCards"),
+    statsDomainChart: document.getElementById("statsDomainChart"),
+    statsSemaphoreChart: document.getElementById("statsSemaphoreChart"),
+    statsPermissionChart: document.getElementById("statsPermissionChart"),
+    statsAgeChart: document.getElementById("statsAgeChart"),
+    statsGapsBox: document.getElementById("statsGapsBox"),
 
     stepCounter: document.getElementById("stepCounter"),
     candidateBadge: document.getElementById("candidateBadge"),
@@ -487,10 +497,13 @@
     batteryMeta: document.getElementById("batteryMeta"),
     batteryStats: document.getElementById("batteryStats"),
     batteryList: document.getElementById("batteryList"),
+    exportCatalogCsvBtn: document.getElementById("exportCatalogCsvBtn"),
+    exportBatteryCsvBtn: document.getElementById("exportBatteryCsvBtn"),
     copyBatteryBtn: document.getElementById("copyBatteryBtn"),
     printBatteryBtn: document.getElementById("printBatteryBtn"),
     clearBatteryBtn: document.getElementById("clearBatteryBtn"),
     batteryBackBtn: document.getElementById("batteryBackBtn"),
+    copyRepoCitationBtn: document.getElementById("copyRepoCitationBtn"),
 
     compareView: document.getElementById("compareView"),
     compareMeta: document.getElementById("compareMeta"),
@@ -552,19 +565,27 @@
     setUrlParam(null);
 
     const isWizard = newMode === "wizard";
+    const isCatalog = newMode === "catalog";
+    const isStats = newMode === "stats";
     els.tabWizard.classList.toggle("active", isWizard);
-    els.tabCatalog.classList.toggle("active", !isWizard);
+    els.tabCatalog.classList.toggle("active", isCatalog);
+    els.tabStats.classList.toggle("active", isStats);
     els.tabWizard.setAttribute("aria-selected", String(isWizard));
-    els.tabCatalog.setAttribute("aria-selected", String(!isWizard));
+    els.tabCatalog.setAttribute("aria-selected", String(isCatalog));
+    els.tabStats.setAttribute("aria-selected", String(isStats));
 
     els.wizardView.hidden = !isWizard;
-    els.catalogView.hidden = isWizard;
+    els.catalogView.hidden = !isCatalog;
+    els.statsView.hidden = !isStats;
 
     if (isWizard) {
       renderWizardStep();
-    } else {
+    } else if (isCatalog) {
       els.resetBtn.hidden = true;
       renderCatalogGrid();
+    } else {
+      els.resetBtn.hidden = true;
+      renderStatsView();
     }
   }
 
@@ -930,6 +951,7 @@
     els.wizardView.hidden = state.resultOrigin !== "wizard";
     els.questionView.hidden = true;
     els.catalogView.hidden = true;
+    els.statsView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
@@ -1359,6 +1381,7 @@
 
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
+    els.statsView.hidden = true;
     els.resultView.hidden = true;
     els.batteryView.hidden = true;
     els.compareView.hidden = false;
@@ -1605,6 +1628,7 @@
 
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
+    els.statsView.hidden = true;
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = false;
@@ -1799,6 +1823,203 @@
     return lines.join("\n");
   }
 
+  // --- MAPA / ESTADÍSTICAS DEL CATÁLOGO Y EXPORTACIÓN CSV ---
+  function renderBarChart(container, rows, total, fillClass, onClickRow) {
+    container.innerHTML = "";
+    const maxVal = Math.max(1, ...rows.map((r) => r.count));
+    rows.forEach((row) => {
+      const wrap = document.createElement("div");
+      wrap.className = onClickRow ? "bar-row bar-row-clickable" : "bar-row";
+      if (onClickRow) {
+        wrap.title = `Filtrar catálogo por ${row.label}`;
+        wrap.addEventListener("click", () => onClickRow(row));
+      }
+
+      const labelRow = document.createElement("div");
+      labelRow.className = "bar-label-row";
+      const l = document.createElement("span");
+      l.textContent = row.label;
+      const pct = total > 0 ? Math.round((row.count / total) * 100) : 0;
+      const v = document.createElement("span");
+      v.textContent = `${row.count} (${pct}%)`;
+      labelRow.append(l, v);
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = `bar-fill ${row.fillClass || fillClass || ""}`.trim();
+      fill.style.width = `${Math.max(2, Math.round((row.count / maxVal) * 100))}%`;
+      track.appendChild(fill);
+
+      wrap.append(labelRow, track);
+      container.appendChild(wrap);
+    });
+  }
+
+  function renderStatsView() {
+    const items = allInstruments();
+    const total = items.length;
+    const domCounts = countBy(items, (p) => p.dominio);
+    const domainRows = Object.keys(domCounts)
+      .sort((a, b) => domCounts[b] - domCounts[a])
+      .map((dom) => ({ label: dom, count: domCounts[dom] }));
+
+    const semCounts = { verde: 0, ambar: 0, rojo: 0 };
+    const permCounts = { libre_directo: 0, solicitud_autor: 0, licencia_editorial: 0 };
+    let conRev = 0;
+    let aptoAplicativo = 0;
+    items.forEach((p) => {
+      semCounts[getSemaphore(p, "aplicativo").level]++;
+      const perm = p.tipoPermiso || (p.estado === "libre" ? "libre_directo" : "licencia_editorial");
+      permCounts[perm] = (permCounts[perm] || 0) + 1;
+      if (p.revisionesMeta && p.revisionesMeta.estado === "con_evidencia") conRev++;
+      if (isAppliedSuitable(p)) aptoAplicativo++;
+    });
+
+    els.statsMeta.textContent = `Distribución actual de ${total} instrumentos indexados en ${domainRows.length} dominios.`;
+
+    els.statsSummaryCards.innerHTML = "";
+    [
+      ["Total instrumentos", `${total}`],
+      ["Dominios cubiertos", `${domainRows.length}`],
+      ["Aptos uso aplicativo", `${aptoAplicativo}`],
+      ["Con revisión / meta", `${conRev}`],
+      ["Baremos vigentes", `${semCounts.verde}`]
+    ].forEach(([lbl, val]) => {
+      const box = document.createElement("div");
+      box.className = "battery-stat";
+      const l = document.createElement("span");
+      l.className = "battery-stat-label";
+      l.textContent = lbl;
+      const v = document.createElement("span");
+      v.className = "battery-stat-val";
+      v.textContent = val;
+      box.append(l, v);
+      els.statsSummaryCards.appendChild(box);
+    });
+
+    renderBarChart(els.statsDomainChart, domainRows, total, "", (row) => {
+      state.catalogFilters.dominio = row.label;
+      els.filterDominio.value = row.label;
+      switchMode("catalog");
+    });
+
+    renderBarChart(
+      els.statsSemaphoreChart,
+      [
+        { label: "Verde · Vigente Perú", count: semCounts.verde, fillClass: "fill-green" },
+        { label: "Ámbar · Tesis local / Por actualizar", count: semCounts.ambar, fillClass: "fill-amber" },
+        { label: "Alerta · Desactualizado / Sin baremos", count: semCounts.rojo, fillClass: "fill-red" }
+      ],
+      total,
+      ""
+    );
+
+    renderBarChart(
+      els.statsPermissionChart,
+      [
+        { label: "Libre directo", count: permCounts.libre_directo, fillClass: "fill-green" },
+        { label: "Solicitud al autor", count: permCounts.solicitud_autor, fillClass: "fill-amber" },
+        { label: "Licencia editorial", count: permCounts.licencia_editorial, fillClass: "fill-red" }
+      ],
+      total,
+      ""
+    );
+
+    const ageRows = Object.entries(AGE_LABELS).map(([k, info]) => ({
+      label: info.label,
+      count: items.filter((p) => (p.edades || []).includes(k)).length,
+      fillClass: "fill-blue"
+    }));
+    renderBarChart(els.statsAgeChart, ageRows, total, "fill-blue");
+
+    const lowDomains = domainRows.filter((d) => d.count <= 4).map((d) => `${d.label} (${d.count})`);
+    const sinSintesis = total - conRev;
+    els.statsGapsBox.innerHTML = "";
+    const gTitle = document.createElement("strong");
+    gTitle.textContent = "Brechas detectadas (oportunidades de investigación en Perú)";
+    const gText = document.createElement("span");
+    gText.textContent =
+      `Dominios con menor cobertura (≤ 4 pruebas): ${lowDomains.length ? lowDomains.join(", ") : "ninguno"}. ` +
+      `Además, ${sinSintesis} de ${total} instrumentos aún no tienen revisión sistemática o metaanálisis específico en Perú, ` +
+      `y ${semCounts.rojo} requieren cautela normativa (desactualizados o sin baremos locales).`;
+    els.statsGapsBox.append(gTitle, gText);
+  }
+
+  function csvCell(val) {
+    const s = String(val ?? "").replace(/\r?\n/g, " ");
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  function downloadInstrumentsCsv(items, filename) {
+    if (!items || items.length === 0) {
+      alert("No hay instrumentos para exportar.");
+      return;
+    }
+    const headers = [
+      "ID",
+      "Sigla",
+      "Nombre",
+      "Dominio",
+      "Uso recomendado",
+      "Constructo",
+      "Autores",
+      "Año",
+      "Edad",
+      "Ítems",
+      "Tiempo (min)",
+      "Nivel",
+      "Tipo de permiso",
+      "Licencia",
+      "Vigencia baremos",
+      "Adaptación Perú",
+      "Confiabilidad",
+      "Validez",
+      "Baremos",
+      "Revisiones / Metaanálisis",
+      "Enlace ficha"
+    ];
+    const rows = [headers.map(csvCell).join(",")];
+    items.forEach((p) => {
+      rows.push(
+        [
+          p.id,
+          p.sigla,
+          p.nombre,
+          p.dominio,
+          p.uso,
+          p.constructo,
+          p.autores,
+          p.anioOriginal,
+          p.rangoEdad,
+          p.numItems,
+          p.tiempo,
+          p.nivel,
+          getPermisoMeta(p).label,
+          p.licencia,
+          p.vigencia,
+          p.adaptacionPeru,
+          p.confiabilidad,
+          p.validez,
+          p.baremos,
+          p.revisionesMeta ? p.revisionesMeta.resumen : "",
+          buildShareUrl({ id: p.id })
+        ]
+          .map(csvCell)
+          .join(",")
+      );
+    });
+    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function buildPermissionEmail(inst) {
     return [
       `Asunto: Solicitud de autorización para uso académico del instrumento ${inst.sigla} (${inst.nombre})`,
@@ -1909,6 +2130,7 @@
   // Listeners
   els.tabWizard.addEventListener("click", () => switchMode("wizard"));
   els.tabCatalog.addEventListener("click", () => switchMode("catalog"));
+  els.tabStats.addEventListener("click", () => switchMode("stats"));
 
   els.searchInput.addEventListener("input", (e) => {
     state.catalogFilters.search = e.target.value;
@@ -2012,6 +2234,19 @@
     const id = els.batteryResultBtn.dataset.instrumentId;
     if (id) toggleBattery(id);
   });
+  els.exportCatalogCsvBtn.addEventListener("click", () => {
+    downloadInstrumentsCsv(getCatalogFiltered(), "catalogo_pruebas_peru.csv");
+  });
+  els.exportBatteryCsvBtn.addEventListener("click", () => {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    downloadInstrumentsCsv(items, "mi_bateria_pruebas_peru.csv");
+  });
+  els.copyRepoCitationBtn.addEventListener("click", () => {
+    const year = new Date().getFullYear();
+    const cite = `Repositorio de Pruebas Psicológicas — Perú (MVP) (${year}). Selector interactivo de instrumentos con evidencia psicométrica en población peruana. GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
+    copyTextWithFeedback(els.copyRepoCitationBtn, cite);
+  });
+
   els.clearBatteryBtn.addEventListener("click", () => {
     state.batteryIds = [];
     renderBatteryHeaderCount();
