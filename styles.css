@@ -557,6 +557,11 @@ body {
   white-space: nowrap;
 }
 
+.compare-tray-hint {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
 .compare-chips {
   display: flex;
   flex-wrap: wrap;
@@ -736,6 +741,12 @@ kbd {
   cursor: pointer;
   text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:disabled,
+.btn.is-waiting {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-sm {
