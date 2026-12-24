@@ -1165,7 +1165,10 @@
     els.compareTray.hidden = !hasAny;
     document.body.classList.toggle("has-compare-tray", hasAny);
 
-    els.compareTrayLabel.textContent = `Comparar (${validIds.length}/3)`;
+    els.compareTrayLabel.textContent =
+      validIds.length === 1
+        ? `Comparar (${validIds.length}/3) · elige otra prueba`
+        : `Comparar (${validIds.length}/3)`;
     els.compareChips.innerHTML = "";
     validIds.forEach((id) => {
       const inst = catalog.instruments[id];
@@ -1182,7 +1185,12 @@
       els.compareChips.appendChild(chip);
     });
 
-    els.compareOpenBtn.disabled = validIds.length < 2;
+    const ready = validIds.length >= 2;
+    els.compareOpenBtn.classList.toggle("is-waiting", !ready);
+    els.compareOpenBtn.setAttribute("aria-disabled", String(!ready));
+    els.compareOpenBtn.textContent = ready
+      ? `Comparar ahora (${validIds.length})`
+      : "Elige 1 prueba más";
     if (els.compareResultBtn.dataset.instrumentId) {
       syncCompareResultButton(els.compareResultBtn.dataset.instrumentId);
     }
@@ -1236,7 +1244,7 @@
   function openCompareView(origin) {
     const valid = state.compareIds.map((id) => catalog.instruments[id]).filter(Boolean);
     if (valid.length < 2) {
-      alert("Selecciona al menos 2 pruebas para comparar.");
+      alert(`Llevas ${valid.length} prueba seleccionada. Agrega al menos 1 más con "+ Comparar" para abrir la tabla comparativa.`);
       return;
     }
     if (origin) {
