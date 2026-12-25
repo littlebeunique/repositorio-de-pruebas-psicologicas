@@ -1,6 +1,6 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
-Selector web interactivo de **148 instrumentos psicológicos** (`P002`–`P149`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua).
+Selector web interactivo de **164 instrumentos psicológicos** (`P002`–`P165`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 

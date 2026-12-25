@@ -13,18 +13,18 @@
 
   const DOMAIN_META = {
     "Emocional/Clínico": "Depresión, ansiedad, estrés, regulación emocional, afrontamiento, trauma, sueño, suicidio, autoestima o IE",
-    "Bienestar psicológico": "Salud mental positiva, bienestar, satisfacción con la vida y resiliencia (BIEPS, MHC-SF, WHO-5, SWLS, CD-RISC-10)",
+    "Bienestar psicológico": "Salud mental positiva, bienestar, afectividad, apoyo social, autoeficacia, soledad y resiliencia (BIEPS, MHC-SF, WHO-5, SWLS, PANAS, MSPSS, EAG, DJGLS, CD-RISC-10)",
     "Pareja / Amor e infidelidad": "Amor romántico, mitos, estilos de amor, infidelidad, celos, apego adulto, dependencia emocional y violencia en noviazgo",
     "Familia": "Funcionalidad familiar, APGAR familiar y clima social familiar (FACES-III, APGAR-F, FES)",
-    "Organizacional / Académico": "Clima y satisfacción laboral, engagement, burnout y estrés académico (CL-SPC, SL-SPC, UWES, MBI, SISCO)",
-    "Adicciones / Conductas de riesgo": "Consumo de alcohol, adicción a internet y trastorno por videojuegos (AUDIT, IAT, IGDS9-SF)",
+    "Organizacional / Académico": "Clima y satisfacción laboral, engagement, burnout, estrés y ansiedad ante exámenes (CL-SPC, SL-SPC, UWES, MBI, SISCO, EPA, TAI-E)",
+    "Adicciones / Conductas de riesgo": "Consumo de alcohol/sustancias, adicción a internet y trastorno por videojuegos (AUDIT, ASSIST, CAGE, IAT, IGDS9-SF)",
     "Diversidad sexual y LGBTIQ+": "Estudios en población LGBTIQ+ (EAH, Florecimiento, Discriminación) y actitudes sociales hacia diversidad (EAH-10, EANT)",
     "Tecnología / IA": "Uso, aceptación, actitudes y dependencia hacia la inteligencia artificial y ChatGPT",
     "Personalidad": "Rasgos normales, estilos de personalidad o psicopatología de la personalidad",
-    "Cognitiva": "Tamizaje cognitivo (MMSE, MoCA, RUDAS, T@M, Reloj) o atención (CARAS-R, d2)",
+    "Cognitiva": "Tamizaje cognitivo (MMSE, MoCA, RUDAS, T@M, Reloj), lectura (PROLEC-R) o atención (CARAS-R, d2)",
     "Inteligencia": "Capacidad intelectual general, factor g o aptitudes mentales (Raven, PMA, TONI-2, BARSIT, WISC-V, WAIS-IV)",
-    "Neuropsicológica": "Evaluación neuropsicológica, funciones ejecutivas y visomotricidad (NEUROPSI, Stroop, BANFE, Bender-II, ROCF, WCST, TMT, M-CHAT-R/F)",
-    "Forense / Riesgo de violencia": "Valoración estructurada de riesgo de violencia y psicopatía en contextos forenses/penales (PCL-R, HCR-20, SARA)"
+    "Neuropsicológica": "Evaluación neuropsicológica, desarrollo psicomotor infantil (TEPSI, EEDP, M-CHAT-R/F), funciones ejecutivas y visomotricidad (NEUROPSI, Stroop, BANFE, Bender-II, ROCF, WCST, TMT)",
+    "Forense / Riesgo de violencia": "Valoración estructurada de riesgo de violencia, psicopatía, agresividad y simulación (PCL-R, HCR-20, SARA, AQ Buss-Perry, SIMS)"
   };
 
   const USO_META = {
