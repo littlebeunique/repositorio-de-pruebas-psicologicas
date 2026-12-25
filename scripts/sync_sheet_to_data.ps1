@@ -1,10 +1,11 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)]
     [string]$CsvPath,
-    [string]$OutputJsPath = "C:\Users\me\.gemini\antigravity\scratch\selector-pruebas-mvp\data.js"
+    [string]$OutputJsPath = (Join-Path $PSScriptRoot "..\data.js")
 )
 
 # Regenera data.js a partir del CSV exportado de "00_Indice_General_de_Pruebas" (Google Sheets -> Archivo -> Descargar -> CSV).
+# Preserva las referencias detalladas de revisionesMeta ya curadas en data.js.
 # Uso:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync_sheet_to_data.ps1 -CsvPath "00_Indice_General_de_Pruebas.csv"
 
@@ -47,6 +48,26 @@ function Infer-TipoPermiso([string]$etiqueta, [string]$estado) {
     return "licencia_editorial"
 }
 
+# Cargar referencias de revisionesMeta existentes en data.js para no perderlas al regenerar
+$existingRevMeta = @{}
+if (Test-Path $OutputJsPath) {
+    try {
+        $rawJs = [System.IO.File]::ReadAllText($OutputJsPath, [System.Text.UTF8Encoding]::new($false))
+        $jsonBody = ($rawJs -replace '^\s*window\.PRUEBAS_CATALOG\s*=\s*', '') -replace ';\s*$', ''
+        $existingCatalog = $jsonBody | ConvertFrom-Json
+        if ($existingCatalog -and $existingCatalog.instruments) {
+            foreach ($prop in $existingCatalog.instruments.PSObject.Properties) {
+                $existingInst = $prop.Value
+                if ($existingInst.revisionesMeta) {
+                    $existingRevMeta[$prop.Name] = $existingInst.revisionesMeta
+                }
+            }
+        }
+    } catch {
+        Write-Warning "No se pudo leer revisionesMeta previo de $OutputJsPath`: $($_.Exception.Message)"
+    }
+}
+
 $rows = Import-Csv -Path $CsvPath -Encoding UTF8
 $instruments = [ordered]@{}
 
@@ -56,7 +77,16 @@ foreach ($r in $rows) {
 
     $permisoEtiqueta = if ($r."Tipo de permiso") { $r."Tipo de permiso" } else { if ($r."Estado (libre/adquirida/pendiente)" -eq "libre") { "Libre directo" } else { "Licencia editorial" } }
     $revRaw = "$($r.'Revisiones sistemáticas / Metaanálisis vinculados')"
-    $revEstado = if ($revRaw -and ($revRaw -notmatch "Sin metaanálisis ni revisión")) { "con_evidencia" } else { "sin_sintesis_peru" }
+    $prevRev = $existingRevMeta[$id]
+    $prevRefs = if ($prevRev -and $prevRev.referencias) { @($prevRev.referencias) } else { @() }
+    $revEstado = if ($revRaw -and ($revRaw -notmatch "Sin metaanálisis ni revisión")) {
+        "con_evidencia"
+    } elseif ($prevRefs.Count -gt 0) {
+        "con_evidencia"
+    } else {
+        "sin_sintesis_peru"
+    }
+    $revResumen = if ($revRaw) { $revRaw } elseif ($prevRev -and $prevRev.resumen) { "$($prevRev.resumen)" } else { "" }
 
     $instruments[$id] = [ordered]@{
         id              = $id
@@ -88,8 +118,8 @@ foreach ($r in $rows) {
         uso             = "$($r.'Uso clínico / diagnóstico')"
         revisionesMeta  = [ordered]@{
             estado      = $revEstado
-            resumen     = $revRaw
-            referencias = @()
+            resumen     = $revResumen
+            referencias = $prevRefs
         }
         tipoPermiso     = Infer-TipoPermiso $permisoEtiqueta "$($r.'Estado (libre/adquirida/pendiente)')"
         permisoEtiqueta = $permisoEtiqueta

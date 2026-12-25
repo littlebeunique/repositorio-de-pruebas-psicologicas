@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Repositorio de Pruebas Psicológicas — Perú</title>
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -13,7 +13,7 @@
         <span class="brand-badge">v1.0</span>
         <div>
           <h1>Selector de Pruebas Psicológicas</h1>
-          <p class="subtitle">Instrumentos con evidencia psicométrica en población peruana (148 pruebas)</p>
+          <p class="subtitle" id="catalogSubtitle">Instrumentos con evidencia psicométrica en población peruana</p>
         </div>
       </div>
       <div class="header-actions">
@@ -58,9 +58,9 @@
         <section class="progress-section" id="progressSection" aria-label="Progreso">
           <div class="progress-meta">
             <span id="stepCounter">Pregunta 1</span>
-            <span id="candidateBadge" class="branch-pill">148 instrumentos disponibles</span>
+            <span id="candidateBadge" class="branch-pill">Cargando instrumentos...</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15">
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15">
             <div class="progress-fill" id="progressFill"></div>
           </div>
           <div class="history-chips" id="historyChips" aria-label="Criterios seleccionados"></div>
@@ -169,7 +169,7 @@
           </div>
 
           <div class="catalog-summary-bar">
-            <span id="catalogCountLabel">Mostrando 148 de 148 instrumentos</span>
+            <span id="catalogCountLabel">Cargando catálogo...</span>
             <div class="catalog-summary-right">
               <button type="button" id="exportCatalogCsvBtn" class="btn btn-secondary btn-sm">
                 Exportar CSV
@@ -273,7 +273,7 @@
         </div>
 
         <div class="alternatives-block" id="alternativesBlock" hidden>
-          <h3>Otras pruebas que también cumplen tus criterios</h3>
+          <h3 id="alternativesHeading">Otras pruebas que también cumplen tus criterios</h3>
           <div class="alternatives-list" id="alternativesList"></div>
         </div>
 
@@ -401,7 +401,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="data.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

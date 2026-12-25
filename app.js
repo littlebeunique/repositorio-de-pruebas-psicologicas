@@ -52,6 +52,102 @@
     return true;
   }
 
+  function normalizeText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  const INDIGENOUS_LANG_RE =
+    /\b(quechua|aimara|aymara|shipibo|ashaninka|awajun|lenguas?\s+originarias?|lenguas?\s+indigenas?|lenguas?\s+nativas?)\b/;
+
+  function matchesIndigenousLanguage(inst) {
+    const ctxText = normalizeText(
+      [
+        inst.adaptacionPeru,
+        inst.rangoEdad,
+        inst.vigencia,
+        inst.observaciones,
+        inst.baremos,
+        inst.nombre
+      ].join(" ")
+    );
+    return INDIGENOUS_LANG_RE.test(ctxText);
+  }
+
+  function parseItems(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return null;
+    const norm = normalizeText(raw);
+
+    // Explicit item count inside descriptive text, e.g. "14 líneas (658 ítems)"
+    const explicitMatch = norm.match(/(\d+)\s*items?\b/);
+    if (explicitMatch) return Number(explicitMatch[1]);
+
+    // Exclude non-item structural units (subtests, plates, cards, figures, tetrads)
+    if (/\b(subtests?|subpruebas?|laminas?|figuras?|tarjetas?|tetradas?)\b/.test(norm)) {
+      return null;
+    }
+
+    // Leading range like "9-10" or "12-24 (según subescala)"
+    const rangeMatch = norm.match(/^\s*(\d+)\s*[-–]\s*(\d+)/);
+    if (rangeMatch) {
+      return Math.round((Number(rangeMatch[1]) + Number(rangeMatch[2])) / 2);
+    }
+
+    // Leading primary count like "57 / 83", "10 (9 sin ítem 8)", "77 (cribado)"
+    const leadMatch = norm.match(/^\s*(\d+)/);
+    return leadMatch ? Number(leadMatch[1]) : null;
+  }
+
+  const STOP_WORDS = new Set([
+    "para", "como", "sobre", "entre", "desde", "hasta", "segun", "hacia",
+    "nivel", "grado", "escala", "prueba", "indice", "medida", "general",
+    "percibida", "percibido", "evaluacion", "cribado", "tamizaje", "uso"
+  ]);
+
+  function extractKeywords(text) {
+    return normalizeText(text)
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+  }
+
+  function getRelatedInstruments(inst, pool, limit) {
+    const baseKeywords = new Set(extractKeywords(inst.constructo));
+    const baseAges = new Set(inst.edades || []);
+    const vigenciaRank = {
+      vigente: 4,
+      local_tesis: 3,
+      por_actualizar: 2,
+      desactualizado: 1,
+      sin_baremos: 0
+    };
+
+    return (pool || [])
+      .filter((p) => p.id !== inst.id)
+      .map((cand) => {
+        let score = 0;
+        if (cand.dominio === inst.dominio) score += 50;
+        if (cand.uso === inst.uso) score += 15;
+
+        const candKeywords = new Set(extractKeywords(cand.constructo));
+        candKeywords.forEach((w) => {
+          if (baseKeywords.has(w)) score += 12;
+        });
+
+        (cand.edades || []).forEach((age) => {
+          if (baseAges.has(age)) score += 4;
+        });
+
+        score += vigenciaRank[cand.vigenciaBucket] || 0;
+        return { cand, score };
+      })
+      .sort((a, b) => b.score - a.score || a.cand.id.localeCompare(b.cand.id))
+      .slice(0, limit)
+      .map((entry) => entry.cand);
+  }
+
   function getSemaphore(inst, track) {
     switch (inst.vigenciaBucket) {
       case "vigente":
@@ -420,6 +516,7 @@
   };
 
   const els = {
+    catalogSubtitle: document.getElementById("catalogSubtitle"),
     catalogNotice: document.getElementById("catalogNotice"),
     tabWizard: document.getElementById("tabWizard"),
     tabCatalog: document.getElementById("tabCatalog"),
@@ -438,6 +535,7 @@
 
     stepCounter: document.getElementById("stepCounter"),
     candidateBadge: document.getElementById("candidateBadge"),
+    progressTrack: document.getElementById("progressTrack"),
     progressFill: document.getElementById("progressFill"),
     historyChips: document.getElementById("historyChips"),
 
@@ -482,6 +580,7 @@
     copyRequestEmailBtn: document.getElementById("copyRequestEmailBtn"),
     recLocationRow: document.getElementById("recLocationRow"),
     alternativesBlock: document.getElementById("alternativesBlock"),
+    alternativesHeading: document.getElementById("alternativesHeading"),
     alternativesList: document.getElementById("alternativesList"),
 
     resultBackBtn: document.getElementById("resultBackBtn"),
@@ -594,6 +693,12 @@
 
   function renderNotice() {
     const count = allInstruments().length;
+    if (els.catalogSubtitle) {
+      els.catalogSubtitle.textContent = `Instrumentos con evidencia psicométrica en población peruana (${count} ${count === 1 ? "prueba" : "pruebas"})`;
+    }
+    if (els.catalogCountLabel) {
+      els.catalogCountLabel.textContent = `Mostrando ${count} de ${count} instrumentos`;
+    }
     els.catalogNotice.replaceChildren();
     const strong = document.createElement("strong");
     strong.textContent = "Catálogo activo:";
@@ -666,6 +771,9 @@
     els.stepCounter.textContent = `Pregunta ${stepNum}${trackLabel}`;
     els.candidateBadge.textContent = `${candidates.length} pruebas compatibles`;
     els.progressFill.style.width = `${pct}%`;
+    if (els.progressTrack) {
+      els.progressTrack.setAttribute("aria-valuenow", String(pct));
+    }
 
     els.questionContext.textContent = step.context;
     els.questionTitle.textContent = step.question;
@@ -771,7 +879,7 @@
 
   function getCatalogFiltered() {
     const f = state.catalogFilters;
-    const q = f.search.trim().toLowerCase();
+    const queryTokens = normalizeText(f.search).trim().split(/\s+/).filter(Boolean);
 
     return allInstruments().filter((p) => {
       if (f.dominio && p.dominio !== f.dominio) return false;
@@ -786,32 +894,33 @@
         const revEstado = (p.revisionesMeta && p.revisionesMeta.estado) || "sin_sintesis_peru";
         if (revEstado !== f.revision) return false;
       }
-      if (f.contexto === "quechua") {
-        const ctxText = `${p.adaptacionPeru || ""} ${p.rangoEdad || ""} ${p.vigencia || ""} ${p.observaciones || ""}`.toLowerCase();
-        if (!/quechua|lengua|nativ|originar/.test(ctxText)) return false;
+      if (f.contexto === "quechua" && !matchesIndigenousLanguage(p)) {
+        return false;
       }
 
-      if (q) {
+      if (queryTokens.length > 0) {
         const revText = p.revisionesMeta
           ? [
               p.revisionesMeta.resumen,
               ...(p.revisionesMeta.referencias || []).map((r) => `${r.tipo} ${r.cita}`)
             ].join(" ")
           : "";
-        const haystack = [
-          p.id,
-          p.sigla,
-          p.nombre,
-          p.constructo,
-          p.autores,
-          p.adaptacionPeru,
-          p.baremos,
-          p.observaciones,
-          revText
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
+        const haystack = normalizeText(
+          [
+            p.id,
+            p.sigla,
+            p.nombre,
+            p.dominio,
+            p.constructo,
+            p.autores,
+            p.adaptacionPeru,
+            p.baremos,
+            p.rangoEdad,
+            p.observaciones,
+            revText
+          ].join(" ")
+        );
+        if (!queryTokens.every((tok) => haystack.includes(tok))) return false;
       }
       return true;
     });
@@ -970,6 +1079,9 @@
       els.stepCounter.textContent = `Completado en ${state.history.length} ${state.history.length === 1 ? "pregunta" : "preguntas"}${trackSuffix}`;
       els.candidateBadge.textContent = "Recomendación lista";
       els.progressFill.style.width = "100%";
+      if (els.progressTrack) {
+        els.progressTrack.setAttribute("aria-valuenow", "100");
+      }
       renderHistoryChips();
       els.resultBackBtn.textContent = "← Cambiar última respuesta";
       els.restartResultBtn.hidden = false;
@@ -1142,7 +1254,16 @@
       els.recLocationRow.hidden = true;
     }
 
-    const others = (pool || []).filter((p) => p.id !== inst.id).slice(0, 6);
+    const others =
+      state.resultOrigin === "wizard"
+        ? (pool || []).filter((p) => p.id !== inst.id).slice(0, 6)
+        : getRelatedInstruments(inst, pool && pool.length > 1 ? pool : allInstruments(), 6);
+    if (els.alternativesHeading) {
+      els.alternativesHeading.textContent =
+        state.resultOrigin === "wizard"
+          ? "Otras pruebas que también cumplen tus criterios"
+          : "Pruebas relacionadas o alternativas similares";
+    }
     if (others.length > 0) {
       els.alternativesBlock.hidden = false;
       els.alternativesList.innerHTML = "";
@@ -1663,6 +1784,26 @@
     switchMode("catalog");
   }
 
+  function summarizeBatteryItems(items) {
+    let totalItems = 0;
+    let nonNumericItems = 0;
+    items.forEach((p) => {
+      const parsed = parseItems(p.numItems);
+      if (parsed === null) {
+        nonNumericItems++;
+      } else {
+        totalItems += parsed;
+      }
+    });
+    const label =
+      totalItems > 0
+        ? nonNumericItems > 0
+          ? `~${totalItems} (+${nonNumericItems} var./subp.)`
+          : `~${totalItems}`
+        : "N/D";
+    return { totalItems, nonNumericItems, label };
+  }
+
   function renderBatteryView() {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     els.batteryStats.innerHTML = "";
@@ -1678,7 +1819,7 @@
     }
 
     const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
-    const totalItems = items.reduce((sum, p) => sum + (Number(p.numItems) || 0), 0);
+    const itemsSummary = summarizeBatteryItems(items);
     const reqPerm = items.filter((p) => p.tipoPermiso !== "libre_directo").length;
     const conAlerta = items.filter((p) => getSemaphore(p, "aplicativo").level === "rojo").length;
 
@@ -1686,7 +1827,7 @@
 
     [
       ["Total pruebas", `${items.length}`],
-      ["Ítems estimados", totalItems > 0 ? `~${totalItems}` : "N/D"],
+      ["Ítems estimados", itemsSummary.label],
       ["Tiempo estimado", totalMin > 0 ? `~${totalMin} min` : "N/D"],
       ["Requieren permiso", `${reqPerm} de ${items.length}`],
       ["Alerta normativa", `${conAlerta}`]
@@ -1770,10 +1911,12 @@
 
   function buildBatterySummaryText(items) {
     const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
-    const totalItems = items.reduce((sum, p) => sum + (Number(p.numItems) || 0), 0);
+    const itemsSummary = summarizeBatteryItems(items);
+    const itemsText =
+      itemsSummary.label === "N/D" ? "N/D" : `${itemsSummary.label} ítems`;
     const lines = [
       `BATERÍA DE INSTRUMENTOS PSICOLÓGICOS (${items.length} pruebas)`,
-      `Estimado total: ~${totalItems} ítems | ~${totalMin} min de aplicación`,
+      `Estimado total: ${itemsText} | ${totalMin > 0 ? `~${totalMin} min` : "N/D"} de aplicación`,
       ""
     ];
     items.forEach((p, idx) => {
@@ -2186,7 +2329,12 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (state.mode === "wizard" && !els.questionView.hidden) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+      return;
+    }
+    if (state.mode === "wizard" && !els.wizardView.hidden && !els.questionView.hidden) {
       const idx = Number(e.key) - 1;
       if (Number.isInteger(idx) && idx >= 0 && idx < 9) {
         const btn = els.optionsContainer.querySelectorAll(".option-btn")[idx];
