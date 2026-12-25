@@ -4,7 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Repositorio de Pruebas Psicológicas — Perú</title>
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <meta name="description" content="Selector web interactivo de instrumentos psicológicos con evidencia psicométrica en población peruana: asistente guiado, catálogo filtrable, semáforo normativo, comparador y batería." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_PE" />
+  <meta property="og:title" content="Repositorio de Pruebas Psicológicas — Perú" />
+  <meta property="og:description" content="Explora, compara y selecciona instrumentos psicológicos con evidencia psicométrica en población peruana (incluye semáforo normativo, permisos, citas APA 7 y adaptaciones en quechua)." />
+  <meta property="og:url" content="https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Repositorio de Pruebas Psicológicas — Perú" />
+  <meta name="twitter:description" content="Selector interactivo de instrumentos psicológicos validados en Perú para investigación y práctica aplicada." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css?v=16" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("selector_theme_v1");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -17,6 +39,9 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">
+          🌙 Oscuro
+        </button>
         <button type="button" id="batteryHeaderBtn" class="btn btn-outline btn-sm" title="Ver mi batería de pruebas guardadas">
           ★ Mi batería (0)
         </button>
@@ -124,14 +149,7 @@
                 <option value="libre_directo">Libre directo (sin trámite)</option>
                 <option value="solicitud_autor">Solicitud al autor</option>
                 <option value="licencia_editorial">Licencia editorial</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Disponibilidad</span>
-              <select id="filterEstado">
-                <option value="">Todas</option>
-                <option value="libre">Solo acceso libre</option>
-                <option value="pendiente">Comercial / Pendiente</option>
+                <option value="solo_libre">Cualquier acceso libre (sin licencia)</option>
               </select>
             </label>
             <label class="filter-field">
@@ -141,6 +159,24 @@
                 <option value="verde">Verde · Vigente en Perú</option>
                 <option value="ambar">Ámbar · Tesis locales / Por actualizar</option>
                 <option value="rojo">Alerta · Desactualizado o sin baremos</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Nivel aplicador (A/B/C)</span>
+              <select id="filterNivel">
+                <option value="">Todos</option>
+                <option value="A">Apto Nivel A (A o A/B)</option>
+                <option value="B">Apto Nivel B (A, A/B o B)</option>
+                <option value="C_only">Especialista Nivel C (B/C o C)</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Duración</span>
+              <select id="filterTiempo">
+                <option value="">Todas</option>
+                <option value="breve">Breve (≤ 10 min)</option>
+                <option value="moderado">Moderado (11–25 min)</option>
+                <option value="extenso">Extenso (26+ min)</option>
               </select>
             </label>
             <label class="filter-field">
@@ -166,11 +202,32 @@
                 <option value="quechua">Con adaptación en quechua / lenguas originarias</option>
               </select>
             </label>
+            <label class="filter-field">
+              <span>Enlace / DOI</span>
+              <select id="filterEnlace">
+                <option value="">Todos</option>
+                <option value="con_enlace">Con DOI o estudio público</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Ordenar por</span>
+              <select id="sortCatalog">
+                <option value="default">Orden del catálogo (ID)</option>
+                <option value="semaforo">Semáforo verde primero</option>
+                <option value="tiempo_asc">Menor duración primero</option>
+                <option value="items_asc">Menor n.º de ítems primero</option>
+                <option value="revisiones">Con revisión / metaanálisis primero</option>
+                <option value="sigla_asc">Sigla (A–Z)</option>
+              </select>
+            </label>
           </div>
 
           <div class="catalog-summary-bar">
             <span id="catalogCountLabel">Cargando catálogo...</span>
             <div class="catalog-summary-right">
+              <button type="button" id="copyCatalogLinkBtn" class="btn btn-ghost btn-sm" title="Copiar enlace directo con los filtros actuales">
+                Copiar enlace
+              </button>
               <button type="button" id="exportCatalogCsvBtn" class="btn btn-secondary btn-sm">
                 Exportar CSV
               </button>
@@ -207,15 +264,15 @@
 
             <div class="stats-side-col">
               <div class="info-block">
-                <h3>Semáforo normativo en Perú</h3>
+                <h3>Semáforo normativo en Perú <span class="stats-subhint">(clic para filtrar)</span></h3>
                 <div class="bar-chart" id="statsSemaphoreChart"></div>
               </div>
               <div class="info-block">
-                <h3>Tipo de permiso</h3>
+                <h3>Tipo de permiso <span class="stats-subhint">(clic para filtrar)</span></h3>
                 <div class="bar-chart" id="statsPermissionChart"></div>
               </div>
               <div class="info-block">
-                <h3>Grupo etario cubierto</h3>
+                <h3>Grupo etario cubierto <span class="stats-subhint">(clic para filtrar)</span></h3>
                 <div class="bar-chart" id="statsAgeChart"></div>
               </div>
             </div>
@@ -294,6 +351,12 @@
             <button type="button" id="copyApaBtn" class="btn btn-secondary">
               Copiar cita APA 7
             </button>
+            <button type="button" id="copyResultBibtexBtn" class="btn btn-secondary" title="Copiar referencia en formato BibTeX (LaTeX / Zotero)">
+              Copiar BibTeX
+            </button>
+            <button type="button" id="downloadResultRisBtn" class="btn btn-secondary" title="Descargar archivo RIS (Zotero / Mendeley / EndNote)">
+              Exportar RIS
+            </button>
             <button type="button" id="copyCitationBtn" class="btn btn-outline">
               Copiar justificación (tesis/informe)
             </button>
@@ -345,7 +408,10 @@
             <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
           </div>
           <div class="compare-header-actions">
+            <button type="button" id="copyBatteryLinkBtn" class="btn btn-secondary btn-sm" title="Copiar enlace compartible con los instrumentos de esta batería">Copiar enlace</button>
             <button type="button" id="exportBatteryCsvBtn" class="btn btn-secondary btn-sm">Exportar CSV</button>
+            <button type="button" id="exportBatteryRisBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato RIS (Zotero / Mendeley)">Exportar RIS</button>
+            <button type="button" id="exportBatteryBibtexBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato BibTeX">Exportar BibTeX</button>
             <button type="button" id="copyBatteryBtn" class="btn btn-outline btn-sm">Copiar resumen</button>
             <button type="button" id="printBatteryBtn" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
             <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Limpiar</button>
@@ -401,7 +467,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="data.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

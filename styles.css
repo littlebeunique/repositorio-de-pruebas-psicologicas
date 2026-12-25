@@ -1363,3 +1363,116 @@ kbd {
     display: none;
   }
 }
+
+/* Chips de historial clicables en asistente */
+.history-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.history-chip-btn:hover,
+.history-chip-btn:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  outline: none;
+}
+
+.history-chip-remove {
+  font-weight: 700;
+  opacity: 0.7;
+  line-height: 1;
+}
+
+.bar-row-clickable:focus-visible {
+  background: var(--primary-soft);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Modo oscuro */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-alt: #17243b;
+  --text: #e6edf7;
+  --text-muted: #9eb0c7;
+  --border: #263651;
+  --primary: #2dd4bf;
+  --primary-hover: #14b8a6;
+  --primary-soft: rgba(45, 212, 191, 0.14);
+  --accent-bg: rgba(45, 212, 191, 0.1);
+  --info-bg: rgba(59, 130, 246, 0.16);
+  --info-border: rgba(96, 165, 250, 0.35);
+  --info-text: #bfdbfe;
+  --sem-green-bg: rgba(16, 185, 129, 0.16);
+  --sem-green-border: rgba(52, 211, 153, 0.35);
+  --sem-green-text: #6ee7b7;
+  --sem-amber-bg: rgba(245, 158, 11, 0.16);
+  --sem-amber-border: rgba(251, 191, 36, 0.35);
+  --sem-amber-text: #fcd34d;
+  --sem-red-bg: rgba(239, 68, 68, 0.16);
+  --sem-red-border: rgba(248, 113, 113, 0.35);
+  --sem-red-text: #fca5a5;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .brand-badge,
+[data-theme="dark"] .btn-primary {
+  color: #06211e;
+}
+
+[data-theme="dark"] .mode-tabs {
+  background: #17243b;
+}
+
+[data-theme="dark"] .mode-tab.active {
+  background: #233350;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .progress-track,
+[data-theme="dark"] .bar-track {
+  background: #233350;
+}
+
+[data-theme="dark"] .option-key,
+[data-theme="dark"] .filter-field select,
+[data-theme="dark"] .search-input:focus,
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .permission-box,
+[data-theme="dark"] .review-item,
+[data-theme="dark"] .alt-card {
+  background: #111b2e;
+}
+
+[data-theme="dark"] .btn-secondary:hover,
+[data-theme="dark"] .btn-ghost:hover {
+  background: #1f2f4a;
+}
+
+[data-theme="dark"] .tag-neutral {
+  background: #1e2d47;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .highlight-block {
+  border-color: rgba(45, 212, 191, 0.35);
+}
+
+[data-theme="dark"] .compare-chip,
+[data-theme="dark"] .compare-add-select {
+  border-color: rgba(45, 212, 191, 0.35);
+}
+
+[data-theme="dark"] .compare-tray {
+  background: rgba(17, 27, 46, 0.96);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+

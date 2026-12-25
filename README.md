@@ -6,13 +6,21 @@ Selector web interactivo de **148 instrumentos psicológicos** (`P002`–`P149`)
 
 ## Funcionalidades principales
 
-- **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas y ficha final.
-- **Explorar catálogo:** búsqueda libre y filtros por dominio, propósito, edad, tipo de permiso (libre directo / solicitud al autor / licencia editorial), semáforo normativo en Perú, perfil, revisiones/metaanálisis y **adaptación en quechua / lenguas originarias**.
+- **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas, chips de historial navegables y ficha final.
+- **Explorar catálogo:** búsqueda insensible a tildes y multipalabra, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con URL compartible de filtros.
 - **Comparador lado a lado (2 a 3 pruebas):** bandeja flotante persistente (`localStorage`), tabla comparativa completa, selector para agregar una 3.ª prueba y exportación en texto plano o enlace directo (`?compare=P037,P038`).
-- **Mi batería (favoritos):** guarda tus instrumentos, estima ítems/tiempo total, y exporta a **resumen de texto**, **CSV (Excel)** o **impresión/PDF**.
-- **Enlaces directos por prueba:** `?id=P037` abre directamente la ficha del instrumento.
-- **Estadísticas y brechas en Perú:** gráficos por dominio (con clic para filtrar), semáforo normativo, permisos, grupos etarios y brechas de investigación.
-- **Citas y permisos:** botón **`Copiar cita APA 7`**, **`Copiar justificación`**, **`Copiar ficha técnica`**, **`Copiar plantilla de correo de solicitud`** (solo cuando requiere autorización) y enlaces de reporte/sugerencia por GitHub Issues.
+- **Mi batería (favoritos):** guarda tus instrumentos, estima ítems/tiempo total, comparte por enlace (`?battery=P037,P038`) y exporta a **resumen de texto**, **CSV (Excel)**, **RIS (Zotero/Mendeley)**, **BibTeX** o **impresión/PDF**.
+- **Enlaces directos por prueba:** `?id=P037` abre directamente la ficha del instrumento con recomendaciones relacionadas.
+- **Estadísticas y brechas en Perú:** gráficos interactivos (todos clicables para filtrar el catálogo) por dominio, semáforo normativo, permisos y grupos etarios, además de brechas de investigación.
+- **Citas, permisos y tema oscuro:** botones **`Copiar cita APA 7`**, **`Copiar BibTeX`**, **`Exportar RIS`**, **`Copiar justificación`**, **`Copiar ficha técnica`**, **`Copiar plantilla de correo de solicitud`** y modo claro/oscuro persistente.
+
+## Validación automática
+
+Puedes verificar la integridad del catálogo y las referencias del DOM ejecutando:
+
+```bash
+node --check app.js && node --check data.js && node scripts/validate_catalog.mjs
+```
 
 ## Nota ética y metodológica
 

@@ -491,8 +491,26 @@
     return [ENTRY_STEP];
   }
 
+  function defaultCatalogFilters() {
+    return {
+      search: "",
+      dominio: "",
+      uso: "",
+      edad: "",
+      permiso: "",
+      semaforo: "",
+      nivel: "",
+      tiempo: "",
+      perfil: "",
+      revision: "",
+      contexto: "",
+      enlace: "",
+      sort: "default"
+    };
+  }
+
   let state = {
-    mode: "wizard", // "wizard" | "catalog"
+    mode: "wizard", // "wizard" | "catalog" | "stats"
     resultOrigin: "wizard",
     compareOrigin: "catalog",
     batteryOrigin: "catalog",
@@ -501,22 +519,12 @@
     selectedResultId: null,
     compareIds: [],
     batteryIds: [],
-    catalogFilters: {
-      search: "",
-      dominio: "",
-      uso: "",
-      edad: "",
-      permiso: "",
-      estado: "",
-      semaforo: "",
-      perfil: "",
-      revision: "",
-      contexto: ""
-    }
+    catalogFilters: defaultCatalogFilters()
   };
 
   const els = {
     catalogSubtitle: document.getElementById("catalogSubtitle"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
     catalogNotice: document.getElementById("catalogNotice"),
     tabWizard: document.getElementById("tabWizard"),
     tabCatalog: document.getElementById("tabCatalog"),
@@ -553,11 +561,15 @@
     filterUso: document.getElementById("filterUso"),
     filterEdad: document.getElementById("filterEdad"),
     filterPermiso: document.getElementById("filterPermiso"),
-    filterEstado: document.getElementById("filterEstado"),
     filterSemaforo: document.getElementById("filterSemaforo"),
+    filterNivel: document.getElementById("filterNivel"),
+    filterTiempo: document.getElementById("filterTiempo"),
     filterPerfil: document.getElementById("filterPerfil"),
     filterRevision: document.getElementById("filterRevision"),
     filterContexto: document.getElementById("filterContexto"),
+    filterEnlace: document.getElementById("filterEnlace"),
+    sortCatalog: document.getElementById("sortCatalog"),
+    copyCatalogLinkBtn: document.getElementById("copyCatalogLinkBtn"),
     catalogCountLabel: document.getElementById("catalogCountLabel"),
     catalogGrid: document.getElementById("catalogGrid"),
 
@@ -589,6 +601,8 @@
     compareResultBtn: document.getElementById("compareResultBtn"),
     copyLinkBtn: document.getElementById("copyLinkBtn"),
     copyApaBtn: document.getElementById("copyApaBtn"),
+    copyResultBibtexBtn: document.getElementById("copyResultBibtexBtn"),
+    downloadResultRisBtn: document.getElementById("downloadResultRisBtn"),
     copyCitationBtn: document.getElementById("copyCitationBtn"),
     copySummaryBtn: document.getElementById("copySummaryBtn"),
     reportErrorLink: document.getElementById("reportErrorLink"),
@@ -599,8 +613,11 @@
     batteryMeta: document.getElementById("batteryMeta"),
     batteryStats: document.getElementById("batteryStats"),
     batteryList: document.getElementById("batteryList"),
+    copyBatteryLinkBtn: document.getElementById("copyBatteryLinkBtn"),
     exportCatalogCsvBtn: document.getElementById("exportCatalogCsvBtn"),
     exportBatteryCsvBtn: document.getElementById("exportBatteryCsvBtn"),
+    exportBatteryRisBtn: document.getElementById("exportBatteryRisBtn"),
+    exportBatteryBibtexBtn: document.getElementById("exportBatteryBibtexBtn"),
     copyBatteryBtn: document.getElementById("copyBatteryBtn"),
     printBatteryBtn: document.getElementById("printBatteryBtn"),
     clearBatteryBtn: document.getElementById("clearBatteryBtn"),
@@ -623,6 +640,38 @@
     compareOpenBtn: document.getElementById("compareOpenBtn")
   };
 
+  const THEME_STORAGE_KEY = "selector_theme_v1";
+
+  function isDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function syncThemeButton() {
+    if (!els.themeToggleBtn) return;
+    const dark = isDarkTheme();
+    els.themeToggleBtn.textContent = dark ? "☀️ Claro" : "🌙 Oscuro";
+    els.themeToggleBtn.setAttribute("aria-pressed", String(dark));
+  }
+
+  function toggleTheme() {
+    const nextDark = !isDarkTheme();
+    if (nextDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextDark ? "dark" : "light");
+    } catch {
+      // Ignore storage errors
+    }
+    syncThemeButton();
+  }
+
+  function hasPublicLink(inst) {
+    return Boolean(inst && inst.enlace && !inst.enlace.includes("drive.google.com"));
+  }
+
   function allInstruments() {
     return Object.values(catalog.instruments);
   }
@@ -635,11 +684,30 @@
     }, {});
   }
 
+  const MANAGED_URL_PARAMS = [
+    "id",
+    "compare",
+    "battery",
+    "tab",
+    "q",
+    "dominio",
+    "uso",
+    "edad",
+    "permiso",
+    "semaforo",
+    "nivel",
+    "tiempo",
+    "perfil",
+    "revision",
+    "contexto",
+    "enlace",
+    "sort"
+  ];
+
   function setUrlParam(params) {
     try {
       const url = new URL(window.location.href);
-      url.searchParams.delete("id");
-      url.searchParams.delete("compare");
+      MANAGED_URL_PARAMS.forEach((k) => url.searchParams.delete(k));
       Object.entries(params || {}).forEach(([k, v]) => {
         if (v) url.searchParams.set(k, v);
       });
@@ -651,12 +719,62 @@
 
   function buildShareUrl(params) {
     const url = new URL(window.location.href);
-    url.searchParams.delete("id");
-    url.searchParams.delete("compare");
+    MANAGED_URL_PARAMS.forEach((k) => url.searchParams.delete(k));
     Object.entries(params || {}).forEach(([k, v]) => {
       if (v) url.searchParams.set(k, v);
     });
     return url.toString();
+  }
+
+  function getCatalogUrlParams() {
+    const f = state.catalogFilters;
+    const params = { tab: "catalog" };
+    if (f.search.trim()) params.q = f.search.trim();
+    if (f.dominio) params.dominio = f.dominio;
+    if (f.uso) params.uso = f.uso;
+    if (f.edad) params.edad = f.edad;
+    if (f.permiso) params.permiso = f.permiso;
+    if (f.semaforo) params.semaforo = f.semaforo;
+    if (f.nivel) params.nivel = f.nivel;
+    if (f.tiempo) params.tiempo = f.tiempo;
+    if (f.perfil) params.perfil = f.perfil;
+    if (f.revision) params.revision = f.revision;
+    if (f.contexto) params.contexto = f.contexto;
+    if (f.enlace) params.enlace = f.enlace;
+    if (f.sort && f.sort !== "default") params.sort = f.sort;
+    return params;
+  }
+
+  function syncCatalogControlsFromState() {
+    const f = state.catalogFilters;
+    els.searchInput.value = f.search;
+    els.filterDominio.value = f.dominio;
+    els.filterUso.value = f.uso;
+    els.filterEdad.value = f.edad;
+    els.filterPermiso.value = f.permiso;
+    els.filterSemaforo.value = f.semaforo;
+    els.filterNivel.value = f.nivel;
+    els.filterTiempo.value = f.tiempo;
+    els.filterPerfil.value = f.perfil;
+    els.filterRevision.value = f.revision;
+    els.filterContexto.value = f.contexto;
+    els.filterEnlace.value = f.enlace;
+    els.sortCatalog.value = f.sort || "default";
+  }
+
+  function resetCatalogFilters() {
+    state.catalogFilters = defaultCatalogFilters();
+    syncCatalogControlsFromState();
+  }
+
+  function syncCatalogUrl() {
+    if (state.mode !== "catalog" || els.catalogView.hidden) return;
+    const params = getCatalogUrlParams();
+    if (Object.keys(params).length > 1) {
+      setUrlParam(params);
+    } else {
+      setUrlParam(null);
+    }
   }
 
   function switchMode(newMode) {
@@ -664,7 +782,6 @@
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
-    setUrlParam(null);
 
     const isWizard = newMode === "wizard";
     const isCatalog = newMode === "catalog";
@@ -681,11 +798,13 @@
     els.statsView.hidden = !isStats;
 
     if (isWizard) {
+      setUrlParam(null);
       renderWizardStep();
     } else if (isCatalog) {
       els.resetBtn.hidden = true;
       renderCatalogGrid();
     } else {
+      setUrlParam(null);
       els.resetBtn.hidden = true;
       renderStatsView();
     }
@@ -731,10 +850,30 @@
 
   function renderHistoryChips() {
     els.historyChips.innerHTML = "";
-    state.history.forEach((entry) => {
-      const chip = document.createElement("span");
-      chip.className = "history-chip";
-      chip.textContent = entry.option.label;
+    state.history.forEach((entry, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "history-chip history-chip-btn";
+      chip.title = `Volver a la pregunta "${entry.question}"`;
+      chip.setAttribute("aria-label", `Cambiar respuesta: ${entry.option.label}`);
+
+      const txt = document.createElement("span");
+      txt.textContent = entry.option.label;
+      const rm = document.createElement("span");
+      rm.className = "history-chip-remove";
+      rm.setAttribute("aria-hidden", "true");
+      rm.textContent = "×";
+
+      chip.append(txt, rm);
+      chip.addEventListener("click", () => {
+        state.history = state.history.slice(0, idx);
+        if (idx === 0 || !state.history.some((h) => h.stepId === "enfoque")) {
+          state.track = null;
+        }
+        state.selectedResultId = null;
+        setUrlParam(null);
+        renderWizardStep();
+      });
       els.historyChips.appendChild(chip);
     });
   }
@@ -881,13 +1020,20 @@
     const f = state.catalogFilters;
     const queryTokens = normalizeText(f.search).trim().split(/\s+/).filter(Boolean);
 
-    return allInstruments().filter((p) => {
+    const filtered = allInstruments().filter((p) => {
       if (f.dominio && p.dominio !== f.dominio) return false;
       if (f.uso && p.uso !== f.uso) return false;
       if (f.edad && !(p.edades || []).includes(f.edad)) return false;
-      if (f.permiso && p.tipoPermiso !== f.permiso) return false;
-      if (f.estado && p.estado !== f.estado) return false;
+      if (f.permiso === "solo_libre") {
+        if (p.tipoPermiso === "licencia_editorial" || p.estado !== "libre") return false;
+      } else if (f.permiso && p.tipoPermiso !== f.permiso) {
+        return false;
+      }
       if (f.semaforo && getSemaphore(p, "aplicativo").level !== f.semaforo) return false;
+      if (f.nivel === "A" && !levelAllows(p.nivel, "A")) return false;
+      if (f.nivel === "B" && !levelAllows(p.nivel, "B")) return false;
+      if (f.nivel === "C_only" && !(p.nivel || "").toUpperCase().includes("C")) return false;
+      if (f.tiempo && p.tiempoBucket !== f.tiempo) return false;
       if (f.perfil === "aplicativo" && !isAppliedSuitable(p)) return false;
       if (f.perfil === "solo_inv" && isAppliedSuitable(p)) return false;
       if (f.revision) {
@@ -895,6 +1041,9 @@
         if (revEstado !== f.revision) return false;
       }
       if (f.contexto === "quechua" && !matchesIndigenousLanguage(p)) {
+        return false;
+      }
+      if (f.enlace === "con_enlace" && !hasPublicLink(p)) {
         return false;
       }
 
@@ -924,11 +1073,54 @@
       }
       return true;
     });
+
+    const vigenciaOrder = {
+      vigente: 0,
+      local_tesis: 1,
+      por_actualizar: 2,
+      desactualizado: 3,
+      sin_baremos: 4
+    };
+
+    if (f.sort === "semaforo") {
+      filtered.sort(
+        (a, b) =>
+          (vigenciaOrder[a.vigenciaBucket] ?? 9) - (vigenciaOrder[b.vigenciaBucket] ?? 9) ||
+          a.id.localeCompare(b.id)
+      );
+    } else if (f.sort === "tiempo_asc") {
+      filtered.sort(
+        (a, b) =>
+          (parseMinutes(a.tiempo) || 9999) - (parseMinutes(b.tiempo) || 9999) ||
+          a.id.localeCompare(b.id)
+      );
+    } else if (f.sort === "items_asc") {
+      filtered.sort((a, b) => {
+        const ai = parseItems(a.numItems);
+        const bi = parseItems(b.numItems);
+        return (ai ?? 99999) - (bi ?? 99999) || a.id.localeCompare(b.id);
+      });
+    } else if (f.sort === "revisiones") {
+      filtered.sort((a, b) => {
+        const aHas = a.revisionesMeta && a.revisionesMeta.estado === "con_evidencia" ? 0 : 1;
+        const bHas = b.revisionesMeta && b.revisionesMeta.estado === "con_evidencia" ? 0 : 1;
+        if (aHas !== bHas) return aHas - bHas;
+        const aRefs = (a.revisionesMeta && (a.revisionesMeta.referencias || []).length) || 0;
+        const bRefs = (b.revisionesMeta && (b.revisionesMeta.referencias || []).length) || 0;
+        if (aRefs !== bRefs) return bRefs - aRefs;
+        return (vigenciaOrder[a.vigenciaBucket] ?? 9) - (vigenciaOrder[b.vigenciaBucket] ?? 9);
+      });
+    } else if (f.sort === "sigla_asc") {
+      filtered.sort((a, b) => a.sigla.localeCompare(b.sigla, "es"));
+    }
+
+    return filtered;
   }
 
   function renderCatalogGrid() {
     const all = allInstruments();
     const filtered = getCatalogFiltered();
+    syncCatalogUrl();
 
     els.catalogCountLabel.textContent = `Mostrando ${filtered.length} de ${all.length} instrumentos`;
     els.catalogGrid.innerHTML = "";
@@ -1321,6 +1513,8 @@
     syncCompareResultButton(inst.id);
     els.copyLinkBtn.dataset.instrumentId = inst.id;
     els.copyApaBtn.dataset.instrumentId = inst.id;
+    els.copyResultBibtexBtn.dataset.instrumentId = inst.id;
+    els.downloadResultRisBtn.dataset.instrumentId = inst.id;
     els.reportErrorLink.href = buildIssueReportUrl(inst);
     els.copyCitationBtn.textContent =
       activeTrack === "investigacion"
@@ -1727,6 +1921,15 @@
     }
   }
 
+  function syncBatteryUrl() {
+    if (els.batteryView.hidden) return;
+    if (state.batteryIds.length > 0) {
+      setUrlParam({ battery: state.batteryIds.join(",") });
+    } else {
+      setUrlParam(null);
+    }
+  }
+
   function toggleBattery(id) {
     const idx = state.batteryIds.indexOf(id);
     if (idx >= 0) {
@@ -1736,7 +1939,10 @@
     }
     renderBatteryHeaderCount();
     if (!els.catalogView.hidden) renderCatalogGrid();
-    if (!els.batteryView.hidden) renderBatteryView();
+    if (!els.batteryView.hidden) {
+      syncBatteryUrl();
+      renderBatteryView();
+    }
   }
 
   function parseMinutes(val) {
@@ -1746,11 +1952,18 @@
     return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
   }
 
-  function openBatteryView() {
-    if (!els.resultView.hidden) state.batteryOrigin = "result";
-    else if (!els.compareView.hidden) state.batteryOrigin = "compare";
-    else if (!els.catalogView.hidden) state.batteryOrigin = "catalog";
-    else state.batteryOrigin = "wizard";
+  function openBatteryView(origin) {
+    if (origin) {
+      state.batteryOrigin = origin;
+    } else if (!els.resultView.hidden) {
+      state.batteryOrigin = "result";
+    } else if (!els.compareView.hidden) {
+      state.batteryOrigin = "compare";
+    } else if (!els.catalogView.hidden) {
+      state.batteryOrigin = "catalog";
+    } else {
+      state.batteryOrigin = "wizard";
+    }
 
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
@@ -1758,7 +1971,7 @@
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = false;
-    setUrlParam(null);
+    syncBatteryUrl();
     renderBatteryView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1971,6 +2184,91 @@
     return lines.join("\n");
   }
 
+  function extractDoi(url) {
+    const m = String(url || "").match(/doi\.org\/(10\.\d{4,9}\/\S+)/i);
+    return m ? m[1].replace(/[.,;)\]]+$/, "") : "";
+  }
+
+  function escapeBibtex(str) {
+    return String(str || "")
+      .replace(/\r?\n/g, " ")
+      .replace(/[{}]/g, "")
+      .trim();
+  }
+
+  function makeBibtexKey(inst) {
+    const cleanSigla = normalizeText(inst.sigla || inst.id).replace(/[^a-z0-9]+/g, "");
+    const yearMatch = String(inst.anioOriginal || "").match(/\d{4}/);
+    const year = yearMatch ? yearMatch[0] : "nd";
+    return `${inst.id}_${cleanSigla || "inst"}_${year}`;
+  }
+
+  function buildBibtexEntry(inst) {
+    const key = makeBibtexKey(inst);
+    const yearMatch = String(inst.anioOriginal || "").match(/\d{4}/);
+    const year = yearMatch ? yearMatch[0] : escapeBibtex(inst.anioOriginal || "s.f.");
+    const doi = extractDoi(inst.enlace);
+    const url = hasPublicLink(inst) ? inst.enlace : buildShareUrl({ id: inst.id });
+    const noteParts = [
+      `Dominio: ${inst.dominio}`,
+      inst.adaptacionPeru ? `Adaptación Perú: ${String(inst.adaptacionPeru).replace(/\.+$/, "")}` : "",
+      inst.vigencia ? `Vigencia baremos: ${String(inst.vigencia).replace(/\.+$/, "")}` : ""
+    ].filter(Boolean);
+
+    const fields = [
+      `  author = {${escapeBibtex(inst.autores || "Autor no especificado")}}`,
+      `  title = {{${escapeBibtex(inst.nombre)} (${escapeBibtex(inst.sigla)})}}`,
+      `  year = {${year}}`,
+      `  howpublished = {Instrumento psicológico (${escapeBibtex(inst.licencia || inst.estado)})}`,
+      `  note = {${escapeBibtex(noteParts.join(". "))}}`,
+      doi ? `  doi = {${doi}}` : "",
+      `  url = {${url}}`
+    ].filter(Boolean);
+
+    return `@misc{${key},\n${fields.join(",\n")}\n}`;
+  }
+
+  function buildRisEntry(inst) {
+    const yearMatch = String(inst.anioOriginal || "").match(/\d{4}/);
+    const doi = extractDoi(inst.enlace);
+    const url = hasPublicLink(inst) ? inst.enlace : buildShareUrl({ id: inst.id });
+    const authors = String(inst.autores || "Autor no especificado")
+      .split(/;| y | & |,(?=\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:,|\s+[A-ZÁÉÍÓÚÑ]))/)
+      .map((a) => a.trim())
+      .filter(Boolean);
+
+    const lines = ["TY  - GEN"];
+    authors.forEach((au) => lines.push(`AU  - ${au}`));
+    lines.push(`TI  - ${inst.nombre} (${inst.sigla})`);
+    if (yearMatch) lines.push(`PY  - ${yearMatch[0]}`);
+    lines.push(`KW  - ${inst.dominio}`);
+    if (inst.constructo) lines.push(`AB  - Constructo: ${String(inst.constructo).replace(/\.+$/, "")}.`);
+    if (inst.adaptacionPeru) {
+      const cleanAdapt = String(inst.adaptacionPeru).replace(/\.+$/, "");
+      const cleanConf = String(inst.confiabilidad || "N/D").replace(/\.+$/, "");
+      const cleanBar = String(inst.baremos || "N/D").replace(/\.+$/, "");
+      lines.push(
+        `N1  - Adaptación Perú: ${cleanAdapt}. Confiabilidad: ${cleanConf}. Baremos: ${cleanBar} [${inst.vigencia || "N/D"}].`
+      );
+    }
+    if (doi) lines.push(`DO  - ${doi}`);
+    lines.push(`UR  - ${url}`);
+    lines.push("ER  - ");
+    return lines.join("\r\n");
+  }
+
+  function downloadTextFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   // --- MAPA / ESTADÍSTICAS DEL CATÁLOGO Y EXPORTACIÓN CSV ---
   function renderBarChart(container, rows, total, fillClass, onClickRow) {
     container.innerHTML = "";
@@ -1979,8 +2277,16 @@
       const wrap = document.createElement("div");
       wrap.className = onClickRow ? "bar-row bar-row-clickable" : "bar-row";
       if (onClickRow) {
+        wrap.setAttribute("role", "button");
+        wrap.tabIndex = 0;
         wrap.title = `Filtrar catálogo por ${row.label}`;
         wrap.addEventListener("click", () => onClickRow(row));
+        wrap.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClickRow(row);
+          }
+        });
       }
 
       const labelRow = document.createElement("div");
@@ -2004,13 +2310,21 @@
     });
   }
 
+  function applyStatsFilter(filterKey, filterVal) {
+    resetCatalogFilters();
+    state.catalogFilters[filterKey] = filterVal;
+    syncCatalogControlsFromState();
+    switchMode("catalog");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function renderStatsView() {
     const items = allInstruments();
     const total = items.length;
     const domCounts = countBy(items, (p) => p.dominio);
     const domainRows = Object.keys(domCounts)
       .sort((a, b) => domCounts[b] - domCounts[a])
-      .map((dom) => ({ label: dom, count: domCounts[dom] }));
+      .map((dom) => ({ label: dom, value: dom, count: domCounts[dom] }));
 
     const semCounts = { verde: 0, ambar: 0, rojo: 0 };
     const permCounts = { libre_directo: 0, solicitud_autor: 0, licencia_editorial: 0 };
@@ -2047,39 +2361,42 @@
     });
 
     renderBarChart(els.statsDomainChart, domainRows, total, "", (row) => {
-      state.catalogFilters.dominio = row.label;
-      els.filterDominio.value = row.label;
-      switchMode("catalog");
+      applyStatsFilter("dominio", row.value);
     });
 
     renderBarChart(
       els.statsSemaphoreChart,
       [
-        { label: "Verde · Vigente Perú", count: semCounts.verde, fillClass: "fill-green" },
-        { label: "Ámbar · Tesis local / Por actualizar", count: semCounts.ambar, fillClass: "fill-amber" },
-        { label: "Alerta · Desactualizado / Sin baremos", count: semCounts.rojo, fillClass: "fill-red" }
+        { label: "Verde · Vigente Perú", value: "verde", count: semCounts.verde, fillClass: "fill-green" },
+        { label: "Ámbar · Tesis local / Por actualizar", value: "ambar", count: semCounts.ambar, fillClass: "fill-amber" },
+        { label: "Alerta · Desactualizado / Sin baremos", value: "rojo", count: semCounts.rojo, fillClass: "fill-red" }
       ],
       total,
-      ""
+      "",
+      (row) => applyStatsFilter("semaforo", row.value)
     );
 
     renderBarChart(
       els.statsPermissionChart,
       [
-        { label: "Libre directo", count: permCounts.libre_directo, fillClass: "fill-green" },
-        { label: "Solicitud al autor", count: permCounts.solicitud_autor, fillClass: "fill-amber" },
-        { label: "Licencia editorial", count: permCounts.licencia_editorial, fillClass: "fill-red" }
+        { label: "Libre directo", value: "libre_directo", count: permCounts.libre_directo, fillClass: "fill-green" },
+        { label: "Solicitud al autor", value: "solicitud_autor", count: permCounts.solicitud_autor, fillClass: "fill-amber" },
+        { label: "Licencia editorial", value: "licencia_editorial", count: permCounts.licencia_editorial, fillClass: "fill-red" }
       ],
       total,
-      ""
+      "",
+      (row) => applyStatsFilter("permiso", row.value)
     );
 
     const ageRows = Object.entries(AGE_LABELS).map(([k, info]) => ({
       label: info.label,
+      value: k,
       count: items.filter((p) => (p.edades || []).includes(k)).length,
       fillClass: "fill-blue"
     }));
-    renderBarChart(els.statsAgeChart, ageRows, total, "fill-blue");
+    renderBarChart(els.statsAgeChart, ageRows, total, "fill-blue", (row) => {
+      applyStatsFilter("edad", row.value);
+    });
 
     const lowDomains = domainRows.filter((d) => d.count <= 4).map((d) => `${d.label} (${d.count})`);
     const sinSintesis = total - conRev;
@@ -2276,6 +2593,9 @@
   }
 
   // Listeners
+  if (els.themeToggleBtn) {
+    els.themeToggleBtn.addEventListener("click", toggleTheme);
+  }
   els.tabWizard.addEventListener("click", () => switchMode("wizard"));
   els.tabCatalog.addEventListener("click", () => switchMode("catalog"));
   els.tabStats.addEventListener("click", () => switchMode("stats"));
@@ -2290,11 +2610,14 @@
     ["filterUso", "uso"],
     ["filterEdad", "edad"],
     ["filterPermiso", "permiso"],
-    ["filterEstado", "estado"],
     ["filterSemaforo", "semaforo"],
+    ["filterNivel", "nivel"],
+    ["filterTiempo", "tiempo"],
     ["filterPerfil", "perfil"],
     ["filterRevision", "revision"],
-    ["filterContexto", "contexto"]
+    ["filterContexto", "contexto"],
+    ["filterEnlace", "enlace"],
+    ["sortCatalog", "sort"]
   ].forEach(([elKey, filterKey]) => {
     els[elKey].addEventListener("change", (e) => {
       state.catalogFilters[filterKey] = e.target.value;
@@ -2303,29 +2626,12 @@
   });
 
   els.clearFiltersBtn.addEventListener("click", () => {
-    state.catalogFilters = {
-      search: "",
-      dominio: "",
-      uso: "",
-      edad: "",
-      permiso: "",
-      estado: "",
-      semaforo: "",
-      perfil: "",
-      revision: "",
-      contexto: ""
-    };
-    els.searchInput.value = "";
-    els.filterDominio.value = "";
-    els.filterUso.value = "";
-    els.filterEdad.value = "";
-    els.filterPermiso.value = "";
-    els.filterEstado.value = "";
-    els.filterSemaforo.value = "";
-    els.filterPerfil.value = "";
-    els.filterRevision.value = "";
-    els.filterContexto.value = "";
+    resetCatalogFilters();
     renderCatalogGrid();
+  });
+
+  els.copyCatalogLinkBtn.addEventListener("click", () => {
+    copyTextWithFeedback(els.copyCatalogLinkBtn, buildShareUrl(getCatalogUrlParams()));
   });
 
   document.addEventListener("keydown", (e) => {
@@ -2384,11 +2690,37 @@
     if (inst) copyTextWithFeedback(els.copyApaBtn, buildApa7Reference(inst));
   });
 
-  els.batteryHeaderBtn.addEventListener("click", openBatteryView);
+  els.copyResultBibtexBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.copyResultBibtexBtn.dataset.instrumentId];
+    if (inst) copyTextWithFeedback(els.copyResultBibtexBtn, buildBibtexEntry(inst));
+  });
+
+  els.downloadResultRisBtn.addEventListener("click", () => {
+    const inst = catalog.instruments[els.downloadResultRisBtn.dataset.instrumentId];
+    if (!inst) return;
+    const slug = normalizeText(inst.sigla || inst.id).replace(/[^a-z0-9]+/g, "_");
+    downloadTextFile(
+      buildRisEntry(inst) + "\r\n",
+      `${inst.id}_${slug}.ris`,
+      "application/x-research-info-systems;charset=utf-8;"
+    );
+  });
+
+  els.batteryHeaderBtn.addEventListener("click", () => openBatteryView());
   els.batteryBackBtn.addEventListener("click", closeBatteryView);
   els.batteryResultBtn.addEventListener("click", () => {
     const id = els.batteryResultBtn.dataset.instrumentId;
     if (id) toggleBattery(id);
+  });
+  els.copyBatteryLinkBtn.addEventListener("click", () => {
+    if (state.batteryIds.length === 0) {
+      alert("Agrega al menos una prueba a tu batería para compartir el enlace.");
+      return;
+    }
+    copyTextWithFeedback(
+      els.copyBatteryLinkBtn,
+      buildShareUrl({ battery: state.batteryIds.join(",") })
+    );
   });
   els.exportCatalogCsvBtn.addEventListener("click", () => {
     downloadInstrumentsCsv(getCatalogFiltered(), "catalogo_pruebas_peru.csv");
@@ -2396,6 +2728,32 @@
   els.exportBatteryCsvBtn.addEventListener("click", () => {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     downloadInstrumentsCsv(items, "mi_bateria_pruebas_peru.csv");
+  });
+  els.exportBatteryRisBtn.addEventListener("click", () => {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    if (items.length === 0) {
+      alert("No hay instrumentos en tu batería para exportar.");
+      return;
+    }
+    const content = items.map(buildRisEntry).join("\r\n\r\n") + "\r\n";
+    downloadTextFile(
+      content,
+      "mi_bateria_pruebas_peru.ris",
+      "application/x-research-info-systems;charset=utf-8;"
+    );
+  });
+  els.exportBatteryBibtexBtn.addEventListener("click", () => {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    if (items.length === 0) {
+      alert("No hay instrumentos en tu batería para exportar.");
+      return;
+    }
+    const content = items.map(buildBibtexEntry).join("\n\n") + "\n";
+    downloadTextFile(
+      content,
+      "mi_bateria_pruebas_peru.bib",
+      "application/x-bibtex;charset=utf-8;"
+    );
   });
   els.copyRepoCitationBtn.addEventListener("click", () => {
     const year = new Date().getFullYear();
@@ -2406,6 +2764,7 @@
   els.clearBatteryBtn.addEventListener("click", () => {
     state.batteryIds = [];
     renderBatteryHeaderCount();
+    syncBatteryUrl();
     renderBatteryView();
   });
   els.copyBatteryBtn.addEventListener("click", () => {
@@ -2455,7 +2814,48 @@
 
   els.jsonUpload.addEventListener("change", handleJsonUpload);
 
+  function activateCatalogTabVisual() {
+    state.mode = "catalog";
+    els.tabWizard.classList.remove("active");
+    els.tabStats.classList.remove("active");
+    els.tabCatalog.classList.add("active");
+    els.tabWizard.setAttribute("aria-selected", "false");
+    els.tabStats.setAttribute("aria-selected", "false");
+    els.tabCatalog.setAttribute("aria-selected", "true");
+  }
+
+  function applyCatalogParamsFromUrl(params) {
+    const mapping = [
+      ["q", "search"],
+      ["dominio", "dominio"],
+      ["uso", "uso"],
+      ["edad", "edad"],
+      ["permiso", "permiso"],
+      ["semaforo", "semaforo"],
+      ["nivel", "nivel"],
+      ["tiempo", "tiempo"],
+      ["perfil", "perfil"],
+      ["revision", "revision"],
+      ["contexto", "contexto"],
+      ["enlace", "enlace"],
+      ["sort", "sort"]
+    ];
+    let hasCatalogParam = params.get("tab") === "catalog";
+    mapping.forEach(([paramKey, filterKey]) => {
+      const val = params.get(paramKey);
+      if (val) {
+        state.catalogFilters[filterKey] = val;
+        hasCatalogParam = true;
+      }
+    });
+    if (hasCatalogParam) {
+      syncCatalogControlsFromState();
+    }
+    return hasCatalogParam;
+  }
+
   // Init
+  syncThemeButton();
   renderNotice();
   populateCatalogFilters();
   state.compareIds = loadStoredCompareIds();
@@ -2466,12 +2866,9 @@
   const initParams = new URLSearchParams(window.location.search);
   const initId = initParams.get("id");
   const initCompare = initParams.get("compare");
+  const initBattery = initParams.get("battery");
   if (initId && catalog.instruments[initId]) {
-    state.mode = "catalog";
-    els.tabWizard.classList.remove("active");
-    els.tabCatalog.classList.add("active");
-    els.tabWizard.setAttribute("aria-selected", "false");
-    els.tabCatalog.setAttribute("aria-selected", "true");
+    activateCatalogTabVisual();
     showResult(catalog.instruments[initId], allInstruments(), "catalog");
   } else if (initCompare) {
     const ids = initCompare
@@ -2482,15 +2879,32 @@
     if (ids.length >= 2) {
       state.compareIds = ids;
       renderCompareTray();
-      state.mode = "catalog";
-      els.tabWizard.classList.remove("active");
-      els.tabCatalog.classList.add("active");
-      els.tabWizard.setAttribute("aria-selected", "false");
-      els.tabCatalog.setAttribute("aria-selected", "true");
+      activateCatalogTabVisual();
       openCompareView("catalog");
     } else {
       renderWizardStep();
     }
+  } else if (initBattery) {
+    const ids = [
+      ...new Set(
+        initBattery
+          .split(",")
+          .map((s) => s.trim())
+          .filter((id) => Boolean(catalog.instruments[id]))
+      )
+    ];
+    if (ids.length >= 1) {
+      state.batteryIds = ids;
+      renderBatteryHeaderCount();
+      activateCatalogTabVisual();
+      openBatteryView("catalog");
+    } else {
+      renderWizardStep();
+    }
+  } else if (applyCatalogParamsFromUrl(initParams)) {
+    switchMode("catalog");
+  } else if (initParams.get("tab") === "stats") {
+    switchMode("stats");
   } else {
     renderWizardStep();
   }
