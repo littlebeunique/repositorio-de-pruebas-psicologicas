@@ -668,8 +668,23 @@
     syncThemeButton();
   }
 
+  function isSafeHttpUrl(url) {
+    const raw = String(url || "").trim();
+    if (!raw) return false;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }
+
   function hasPublicLink(inst) {
-    return Boolean(inst && inst.enlace && !inst.enlace.includes("drive.google.com"));
+    return Boolean(
+      inst &&
+      isSafeHttpUrl(inst.enlace) &&
+      !String(inst.enlace).includes("drive.google.com")
+    );
   }
 
   function allInstruments() {
@@ -1399,7 +1414,7 @@
       body.append(typePill, citeSpan);
       li.appendChild(body);
 
-      if (ref.enlace) {
+      if (isSafeHttpUrl(ref.enlace)) {
         const a = document.createElement("a");
         a.href = ref.enlace;
         a.target = "_blank";
@@ -1432,8 +1447,7 @@
     els.copyRequestEmailBtn.dataset.instrumentId = inst.id;
 
     els.recLocationRow.replaceChildren();
-    const hasPublicLink = inst.enlace && !inst.enlace.includes("drive.google.com");
-    if (hasPublicLink) {
+    if (hasPublicLink(inst)) {
       els.recLocationRow.hidden = false;
       const link = document.createElement("a");
       link.href = inst.enlace;

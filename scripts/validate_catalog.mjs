@@ -139,7 +139,12 @@ if (catalog && catalog.instruments) {
         const parsedUrl = new URL(inst.enlace);
         if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
           errors.push(`[${key}] Enlace con protocolo no válido: ${inst.enlace}`);
-        } else if (!inst.enlace.includes("drive.google.com")) {
+        } else if (inst.enlace.includes("drive.google.com")) {
+          warnings.push(`[${key}] Enlace apunta a drive.google.com (preferir DOI/repositorio público)`);
+        } else {
+          if (parsedUrl.protocol === "http:") {
+            warnings.push(`[${key}] Enlace usa http:// en lugar de https://: ${inst.enlace}`);
+          }
           publicLinks++;
         }
       } catch {
@@ -156,6 +161,9 @@ if (catalog && catalog.instruments) {
   }
 
   const total = Object.keys(catalog.instruments).length;
+  if (typeof catalog.total === "number" && catalog.total !== total) {
+    errors.push(`catalog.total (${catalog.total}) no coincide con el número real de instrumentos (${total})`);
+  }
   console.log(
     `Catálogo verificado: ${total} instrumentos | ${referencedIds.length} IDs DOM | ${publicLinks} enlaces públicos/DOI`
   );
