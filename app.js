@@ -2580,8 +2580,19 @@
         }
         catalog = parsed;
         catalog.source = file.name;
+        catalog.total = Object.keys(catalog.instruments).length;
+
+        // Depurar IDs guardados que no existan en el catálogo cargado
+        state.compareIds = state.compareIds.filter((id) => Boolean(catalog.instruments[id]));
+        state.batteryIds = state.batteryIds.filter((id) => Boolean(catalog.instruments[id]));
+        saveStoredCompareIds();
+        saveStoredBatteryIds();
+
         renderNotice();
         populateCatalogFilters();
+        renderCompareTray();
+        renderBatteryHeaderCount();
+        renderStatsView();
         resetAll();
       } catch (err) {
         alert(`Error al leer JSON: ${err.message}`);
@@ -2757,15 +2768,18 @@
   });
   els.copyRepoCitationBtn.addEventListener("click", () => {
     const year = new Date().getFullYear();
-    const cite = `Repositorio de Pruebas Psicológicas — Perú (MVP) (${year}). Selector interactivo de instrumentos con evidencia psicométrica en población peruana. GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
+    const total = allInstruments().length;
+    const cite = `Repositorio de Pruebas Psicológicas — Perú (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana. GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
     copyTextWithFeedback(els.copyRepoCitationBtn, cite);
   });
 
   els.clearBatteryBtn.addEventListener("click", () => {
     state.batteryIds = [];
+    saveStoredBatteryIds();
     renderBatteryHeaderCount();
     syncBatteryUrl();
     renderBatteryView();
+    if (!els.catalogView.hidden) renderCatalogGrid();
   });
   els.copyBatteryBtn.addEventListener("click", () => {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
