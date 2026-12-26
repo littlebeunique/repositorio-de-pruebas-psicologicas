@@ -530,6 +530,9 @@
     selectedResultId: null,
     compareIds: [],
     batteryIds: [],
+    batteries: [],
+    activeBatteryId: "default",
+    thesisPanelOpen: false,
     catalogFilters: defaultCatalogFilters(),
     catalogViewMode: loadStoredCatalogView(), // "cards" | "table"
     catalogLimit: CATALOG_PAGE_SIZE,
@@ -636,7 +639,23 @@
 
     batteryHeaderBtn: document.getElementById("batteryHeaderBtn"),
     batteryView: document.getElementById("batteryView"),
+    batteryHeading: document.getElementById("batteryHeading"),
     batteryMeta: document.getElementById("batteryMeta"),
+    batterySelect: document.getElementById("batterySelect"),
+    newBatteryBtn: document.getElementById("newBatteryBtn"),
+    renameBatteryBtn: document.getElementById("renameBatteryBtn"),
+    deleteBatteryBtn: document.getElementById("deleteBatteryBtn"),
+    toggleThesisBuilderBtn: document.getElementById("toggleThesisBuilderBtn"),
+    batteryThesisPanel: document.getElementById("batteryThesisPanel"),
+    copyBatteryThesisBtn: document.getElementById("copyBatteryThesisBtn"),
+    exportBatteryWordBtn: document.getElementById("exportBatteryWordBtn"),
+    thesisTitleInput: document.getElementById("thesisTitleInput"),
+    thesisPopulationInput: document.getElementById("thesisPopulationInput"),
+    thesisIncludeTable: document.getElementById("thesisIncludeTable"),
+    thesisIncludeRefs: document.getElementById("thesisIncludeRefs"),
+    thesisPreviewBox: document.getElementById("thesisPreviewBox"),
+    batteryTemplatesBlock: document.getElementById("batteryTemplatesBlock"),
+    batteryTemplatesGrid: document.getElementById("batteryTemplatesGrid"),
     batteryStats: document.getElementById("batteryStats"),
     batteryList: document.getElementById("batteryList"),
     copyBatteryLinkBtn: document.getElementById("copyBatteryLinkBtn"),
@@ -736,6 +755,7 @@
     "id",
     "compare",
     "battery",
+    "bname",
     "tab",
     "q",
     "dominio",
@@ -2244,28 +2264,223 @@
     return lines.join("\n");
   }
 
-  // --- MI BATERÍA / FAVORITOS ---
+  // --- MI BATERÍA / MÚLTIPLES BATERÍAS, PLANTILLAS Y GENERADOR APA 7 / WORD ---
   const BATTERY_STORAGE_KEY = "selector_battery_ids_v1";
+  const BATTERIES_V2_STORAGE_KEY = "selector_batteries_v2";
+  const DEFAULT_BATTERY_NAME = "Mi batería principal";
 
-  function loadStoredBatteryIds() {
-    try {
-      const raw = window.localStorage.getItem(BATTERY_STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed)
-        ? parsed.filter((id) => Boolean(catalog.instruments[id]))
-        : [];
-    } catch {
-      return [];
+  const BATTERY_TEMPLATES = [
+    {
+      id: "tpl_aps_peru",
+      category: "Clínica · APS",
+      name: "Tamizaje salud mental (APS Perú)",
+      description:
+        "Protocolo breve y de acceso libre para tamizaje de depresión, ansiedad, estrés percibido, bienestar y consumo de alcohol en atención primaria.",
+      ids: ["P037", "P038", "P042", "P043", "P088"]
+    },
+    {
+      id: "tpl_quechua",
+      category: "Intercultural · Quechua",
+      name: "Protocolo intercultural en quechua",
+      description:
+        "Instrumentos vigentes con evidencia psicométrica en población quechuahablante del Perú (depresión, ansiedad, ideación suicida y violencia de pareja).",
+      ids: ["P037", "P038", "P166", "P250", "P126"]
+    },
+    {
+      id: "tpl_docente_org",
+      category: "Organizacional · Tesis",
+      name: "Burnout, carga laboral y bienestar docente",
+      description:
+        "Batería vigente en Perú para tesis organizacionales y educativas sobre desgaste profesional, carga de trabajo, engagement, satisfacción vital e innovación.",
+      ids: ["P241", "P242", "P077", "P072", "P243"]
+    },
+    {
+      id: "tpl_neuro_mayor",
+      category: "Neuropsicología",
+      name: "Evaluación cognitiva adulto mayor (Perú)",
+      description:
+        "Combinación de tamizaje cognitivo, memoria episódica, funcionalidad cotidiana, batería neuropsicológica UDS3-NB y tamizaje depresivo geriátrico.",
+      ids: ["P025", "P224", "P227", "P223", "P120"]
+    },
+    {
+      id: "tpl_pareja_violencia",
+      category: "Pareja · Forense",
+      name: "Violencia de pareja y ciberabuso juvenil",
+      description:
+        "Protocolo para investigación con jóvenes y universitarios peruanos sobre violencia en el noviazgo, ciberabuso y aceptación de mitos de agresión sexual.",
+      ids: ["P126", "P219", "P234", "P235", "P128"]
+    },
+    {
+      id: "tpl_ia_digital",
+      category: "Tecnología · IA",
+      name: "Uso de IA, tecnoestrés y conductas digitales",
+      description:
+        "Batería contemporánea validada en Perú para estudiar dependencia/actitud hacia la IA, regulación emocional con IA, tecnoestrés, videojuegos y smartphone.",
+      ids: ["P055", "P057", "P215", "P216", "P236", "P237"]
     }
+  ];
+
+  function sanitizeInstrumentIds(ids) {
+    if (!Array.isArray(ids)) return [];
+    const seen = new Set();
+    const out = [];
+    ids.forEach((id) => {
+      if (catalog.instruments[id] && !seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+      }
+    });
+    return out;
+  }
+
+  function loadStoredBatteries() {
+    let list = [];
+    let activeId = "default";
+
+    try {
+      const rawV2 = window.localStorage.getItem(BATTERIES_V2_STORAGE_KEY);
+      if (rawV2) {
+        const parsed = JSON.parse(rawV2);
+        if (parsed && Array.isArray(parsed.list) && parsed.list.length > 0) {
+          list = parsed.list
+            .filter((b) => b && typeof b.id === "string" && typeof b.name === "string")
+            .map((b) => ({
+              id: b.id,
+              name: b.name.trim() || DEFAULT_BATTERY_NAME,
+              ids: sanitizeInstrumentIds(b.ids)
+            }));
+          if (typeof parsed.activeId === "string" && list.some((b) => b.id === parsed.activeId)) {
+            activeId = parsed.activeId;
+          } else if (list.length > 0) {
+            activeId = list[0].id;
+          }
+        }
+      }
+    } catch {
+      list = [];
+    }
+
+    if (list.length === 0) {
+      let legacyIds = [];
+      try {
+        const rawV1 = window.localStorage.getItem(BATTERY_STORAGE_KEY);
+        if (rawV1) legacyIds = sanitizeInstrumentIds(JSON.parse(rawV1));
+      } catch {
+        legacyIds = [];
+      }
+      list = [{ id: "default", name: DEFAULT_BATTERY_NAME, ids: legacyIds }];
+      activeId = "default";
+    }
+
+    state.batteries = list;
+    state.activeBatteryId = activeId;
+    const active = getActiveBattery();
+    state.batteryIds = active.ids;
+    return state.batteryIds;
+  }
+
+  function getActiveBattery() {
+    if (!Array.isArray(state.batteries) || state.batteries.length === 0) {
+      state.batteries = [{ id: "default", name: DEFAULT_BATTERY_NAME, ids: [] }];
+      state.activeBatteryId = "default";
+    }
+    let active = state.batteries.find((b) => b.id === state.activeBatteryId);
+    if (!active) {
+      active = state.batteries[0];
+      state.activeBatteryId = active.id;
+    }
+    return active;
   }
 
   function saveStoredBatteryIds() {
+    const active = getActiveBattery();
+    active.ids = sanitizeInstrumentIds(state.batteryIds);
+    state.batteryIds = active.ids;
     try {
-      window.localStorage.setItem(BATTERY_STORAGE_KEY, JSON.stringify(state.batteryIds));
+      window.localStorage.setItem(
+        BATTERIES_V2_STORAGE_KEY,
+        JSON.stringify({
+          activeId: state.activeBatteryId,
+          list: state.batteries
+        })
+      );
+      window.localStorage.setItem(BATTERY_STORAGE_KEY, JSON.stringify(active.ids));
     } catch {
       // Ignore storage errors
     }
+  }
+
+  function selectBattery(batteryId) {
+    const found = state.batteries.find((b) => b.id === batteryId);
+    if (!found) return;
+    state.activeBatteryId = found.id;
+    state.batteryIds = sanitizeInstrumentIds(found.ids);
+    found.ids = state.batteryIds;
+    renderBatteryHeaderCount();
+    syncBatteryUrl();
+    renderBatteryView();
+    if (!els.catalogView.hidden) renderCatalogGrid();
+  }
+
+  function createBattery(name, ids = []) {
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return null;
+    const newId = `bat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const entry = {
+      id: newId,
+      name: cleanName.slice(0, 80),
+      ids: sanitizeInstrumentIds(ids)
+    };
+    state.batteries.push(entry);
+    state.activeBatteryId = entry.id;
+    state.batteryIds = entry.ids;
+    renderBatteryHeaderCount();
+    syncBatteryUrl();
+    renderBatteryView();
+    if (!els.catalogView.hidden) renderCatalogGrid();
+    return entry;
+  }
+
+  function renameActiveBattery() {
+    const active = getActiveBattery();
+    const next = window.prompt("Nuevo nombre para esta batería:", active.name);
+    if (next === null) return;
+    const clean = next.trim();
+    if (!clean) return;
+    active.name = clean.slice(0, 80);
+    saveStoredBatteryIds();
+    syncBatteryUrl();
+    renderBatteryView();
+  }
+
+  function deleteActiveBattery() {
+    if (state.batteries.length <= 1) return;
+    const active = getActiveBattery();
+    const ok = window.confirm(
+      `¿Eliminar la batería "${active.name}" (${active.ids.length} instrumentos)? Esta acción no borra tus otras baterías.`
+    );
+    if (!ok) return;
+    state.batteries = state.batteries.filter((b) => b.id !== active.id);
+    state.activeBatteryId = state.batteries[0].id;
+    state.batteryIds = state.batteries[0].ids;
+    renderBatteryHeaderCount();
+    syncBatteryUrl();
+    renderBatteryView();
+    if (!els.catalogView.hidden) renderCatalogGrid();
+  }
+
+  function loadBatteryTemplate(tpl) {
+    const validIds = sanitizeInstrumentIds(tpl.ids);
+    const existing = state.batteries.find(
+      (b) => normalizeText(b.name) === normalizeText(tpl.name)
+    );
+    if (existing) {
+      existing.ids = validIds;
+      selectBattery(existing.id);
+    } else {
+      createBattery(tpl.name, validIds);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function syncBatteryResultButton(instId) {
@@ -2276,9 +2491,15 @@
   }
 
   function renderBatteryHeaderCount() {
-    state.batteryIds = state.batteryIds.filter((id) => Boolean(catalog.instruments[id]));
+    state.batteryIds = sanitizeInstrumentIds(state.batteryIds);
     saveStoredBatteryIds();
-    els.batteryHeaderBtn.textContent = `★ Mi batería (${state.batteryIds.length})`;
+    const active = getActiveBattery();
+    const shortLabel =
+      state.batteries.length > 1 && active.name !== DEFAULT_BATTERY_NAME
+        ? `★ ${active.name.length > 18 ? active.name.slice(0, 17) + "…" : active.name} (${state.batteryIds.length})`
+        : `★ Mi batería (${state.batteryIds.length})`;
+    els.batteryHeaderBtn.textContent = shortLabel;
+    els.batteryHeaderBtn.title = `Batería activa: ${active.name} (${state.batteryIds.length} pruebas)`;
     if (els.batteryResultBtn.dataset.instrumentId) {
       syncBatteryResultButton(els.batteryResultBtn.dataset.instrumentId);
     }
@@ -2286,8 +2507,13 @@
 
   function syncBatteryUrl() {
     if (els.batteryView.hidden) return;
+    const active = getActiveBattery();
     if (state.batteryIds.length > 0) {
-      setUrlParam({ battery: state.batteryIds.join(",") });
+      const params = { battery: state.batteryIds.join(",") };
+      if (active.name && active.name !== DEFAULT_BATTERY_NAME) {
+        params.bname = active.name;
+      }
+      setUrlParam(params);
     } else {
       setUrlParam(null);
     }
@@ -2315,7 +2541,7 @@
     return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
   }
 
-  function openBatteryView(origin) {
+  function openBatteryView(origin, openThesis = false) {
     if (origin) {
       state.batteryOrigin = origin;
     } else if (!els.resultView.hidden) {
@@ -2326,6 +2552,10 @@
       state.batteryOrigin = "catalog";
     } else {
       state.batteryOrigin = "wizard";
+    }
+
+    if (openThesis) {
+      state.thesisPanelOpen = true;
     }
 
     els.wizardView.hidden = true;
@@ -2380,16 +2610,378 @@
     return { totalItems, nonNumericItems, label };
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function buildBatteryReferenceLines(items) {
+    const refs = [];
+    const seen = new Set();
+
+    function pushUnique(line) {
+      const clean = String(line || "").trim();
+      if (!clean) return;
+      const key = normalizeText(clean);
+      if (!seen.has(key)) {
+        seen.add(key);
+        refs.push(clean);
+      }
+    }
+
+    items.forEach((inst) => {
+      const origLine = `${inst.autores} (${inst.anioOriginal}). ${inst.nombre} (${inst.sigla}).`;
+      pushUnique(origLine);
+      if (inst.adaptacionPeru) {
+        const linkPart = hasPublicLink(inst) ? ` ${inst.enlace}` : "";
+        pushUnique(`${inst.adaptacionPeru}.${linkPart}`.replace(/\.\./g, "."));
+      }
+      if (
+        inst.revisionesMeta &&
+        inst.revisionesMeta.estado === "con_evidencia" &&
+        Array.isArray(inst.revisionesMeta.referencias)
+      ) {
+        inst.revisionesMeta.referencias.forEach((r) => {
+          const linkPart = r.enlace && isSafeHttpUrl(r.enlace) ? ` ${r.enlace}` : "";
+          pushUnique(`${r.cita}${linkPart}`);
+        });
+      }
+    });
+
+    return refs.sort((a, b) => a.localeCompare(b, "es"));
+  }
+
+  function buildBatteryThesisModel(items) {
+    const active = getActiveBattery();
+    const studyTitle = els.thesisTitleInput ? els.thesisTitleInput.value.trim() : "";
+    const population = els.thesisPopulationInput ? els.thesisPopulationInput.value.trim() : "";
+    const includeTable = els.thesisIncludeTable ? els.thesisIncludeTable.checked : true;
+    const includeRefs = els.thesisIncludeRefs ? els.thesisIncludeRefs.checked : true;
+
+    const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
+    const itemsSummary = summarizeBatteryItems(items);
+    const reqPerm = items.filter((p) => p.tipoPermiso !== "libre_directo");
+
+    const titlePhrase = studyTitle
+      ? ` en el marco del estudio «${studyTitle}»`
+      : "";
+    const popPhrase = population
+      ? ` en ${population}`
+      : " en población peruana";
+    const cargaPhrase =
+      itemsSummary.label !== "N/D" || totalMin > 0
+        ? ` En conjunto, la batería comprende ${itemsSummary.label !== "N/D" ? `${itemsSummary.label} ítems` : "un conjunto modular de reactivos"} con un tiempo estimado total de aplicación de ${totalMin > 0 ? `aproximadamente ${totalMin} minutos` : "duración variable según subpruebas"}.`
+        : "";
+    const ethicsPhrase =
+      reqPerm.length > 0
+        ? ` Respecto a los aspectos éticos y derechos de autor, se verificó que ${reqPerm.length} de los ${items.length} instrumentos (${reqPerm.map((p) => p.sigla).join(", ")}) requieren solicitud al autor o licencia editorial vigente antes de su administración.`
+        : " Todos los instrumentos seleccionados cuentan con acceso libre para fines académicos y de investigación, garantizando la citación adecuada de los autores originales y las validaciones locales.";
+
+    const intro = `Para la recolección de datos${titlePhrase}${popPhrase}, se conformó la batería «${active.name}», integrada por ${items.length} ${items.length === 1 ? "instrumento psicológico" : "instrumentos psicológicos"} con antecedentes psicométricos documentados en el Perú.${cargaPhrase}${ethicsPhrase}`;
+
+    const sections = items.map((inst) => ({
+      heading: `${inst.nombre} (${inst.sigla})`,
+      paragraph: buildThesisParagraph(inst)
+    }));
+
+    const tableRows = items.map((inst) => ({
+      instrumento: `${inst.sigla} — ${inst.nombre}`,
+      constructo: inst.constructo,
+      carga: `${inst.numItems} ítems · ${inst.tiempo} min`,
+      evidencia: `${inst.confiabilidad} [${inst.vigencia}]`,
+      permiso: getPermisoMeta(inst).label
+    }));
+
+    const references = buildBatteryReferenceLines(items);
+
+    return {
+      batteryName: active.name,
+      studyTitle,
+      intro,
+      sections,
+      includeTable,
+      tableRows,
+      includeRefs,
+      references
+    };
+  }
+
+  function buildBatteryThesisPlainText(items) {
+    const model = buildBatteryThesisModel(items);
+    const lines = ["Instrumentos", "", model.intro, ""];
+
+    model.sections.forEach((sec) => {
+      lines.push(sec.heading, sec.paragraph, "");
+    });
+
+    if (model.includeTable) {
+      lines.push("Tabla 1", "Resumen técnico y psicométrico de los instrumentos seleccionados", "");
+      model.tableRows.forEach((r, idx) => {
+        lines.push(
+          `${idx + 1}. ${r.instrumento} | Constructo: ${r.constructo} | ${r.carga} | Evidencia Perú: ${r.evidencia} | Permiso: ${r.permiso}`
+        );
+      });
+      lines.push("");
+    }
+
+    if (model.includeRefs) {
+      lines.push("Referencias", "");
+      model.references.forEach((ref) => lines.push(ref));
+      lines.push("");
+    }
+
+    return lines.join("\n").trim() + "\n";
+  }
+
+  function buildBatteryThesisWordHtml(items) {
+    const model = buildBatteryThesisModel(items);
+    const titleHeader = model.studyTitle
+      ? `<p style="font-size:11pt;color:#475569;margin-bottom:14pt;"><strong>Proyecto / Tesis:</strong> ${escapeHtml(model.studyTitle)}</p>`
+      : "";
+
+    const sectionsHtml = model.sections
+      .map(
+        (sec) =>
+          `<h2 style="font-size:12pt;font-weight:bold;margin:14pt 0 4pt 0;">${escapeHtml(sec.heading)}</h2>` +
+          `<p style="margin:0 0 10pt 0;text-align:justify;text-indent:1.27cm;">${escapeHtml(sec.paragraph)}</p>`
+      )
+      .join("");
+
+    const tableHtml = model.includeTable
+      ? `<p style="margin:18pt 0 2pt 0;font-weight:bold;">Tabla 1</p>` +
+        `<p style="margin:0 0 8pt 0;font-style:italic;">Resumen técnico y psicométrico de los instrumentos seleccionados</p>` +
+        `<table style="width:100%;border-collapse:collapse;font-size:10pt;border-top:1.5pt solid #000;border-bottom:1.5pt solid #000;margin-bottom:14pt;">` +
+        `<thead><tr>` +
+        `<th style="text-align:left;padding:5pt;border-bottom:1pt solid #000;">Instrumento</th>` +
+        `<th style="text-align:left;padding:5pt;border-bottom:1pt solid #000;">Constructo</th>` +
+        `<th style="text-align:left;padding:5pt;border-bottom:1pt solid #000;">Ítems / Tiempo</th>` +
+        `<th style="text-align:left;padding:5pt;border-bottom:1pt solid #000;">Evidencia psicométrica en Perú</th>` +
+        `<th style="text-align:left;padding:5pt;border-bottom:1pt solid #000;">Permiso</th>` +
+        `</tr></thead><tbody>` +
+        model.tableRows
+          .map(
+            (r) =>
+              `<tr>` +
+              `<td style="padding:5pt;vertical-align:top;">${escapeHtml(r.instrumento)}</td>` +
+              `<td style="padding:5pt;vertical-align:top;">${escapeHtml(r.constructo)}</td>` +
+              `<td style="padding:5pt;vertical-align:top;">${escapeHtml(r.carga)}</td>` +
+              `<td style="padding:5pt;vertical-align:top;">${escapeHtml(r.evidencia)}</td>` +
+              `<td style="padding:5pt;vertical-align:top;">${escapeHtml(r.permiso)}</td>` +
+              `</tr>`
+          )
+          .join("") +
+        `</tbody></table>` +
+        `<p style="font-size:9.5pt;font-style:italic;margin:0 0 14pt 0;">Nota. Elaborado con datos del Repositorio de Pruebas Psicológicas — Perú (v2.0). Verificar siempre la fuente primaria y el manual original antes de la entrega final.</p>`
+      : "";
+
+    const refsHtml = model.includeRefs
+      ? `<h1 style="font-size:12pt;font-weight:bold;text-align:center;margin:20pt 0 10pt 0;">Referencias</h1>` +
+        model.references
+          .map(
+            (ref) =>
+              `<p style="margin:0 0 8pt 1.27cm;text-indent:-1.27cm;text-align:left;">${escapeHtml(ref)}</p>`
+          )
+          .join("")
+      : "";
+
+    return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40" lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Instrumentos (APA 7) — ${escapeHtml(model.batteryName)}</title>
+  <style>
+    @page { size: A4; margin: 2.54cm; }
+    body { font-family: "Times New Roman", Georgia, serif; font-size: 12pt; line-height: 1.5; color: #111111; }
+  </style>
+</head>
+<body>
+  ${titleHeader}
+  <h1 style="font-size:12pt;font-weight:bold;margin:0 0 10pt 0;">Instrumentos</h1>
+  <p style="margin:0 0 10pt 0;text-align:justify;text-indent:1.27cm;">${escapeHtml(model.intro)}</p>
+  ${sectionsHtml}
+  ${tableHtml}
+  ${refsHtml}
+</body>
+</html>`;
+  }
+
+  function renderThesisBuilder(items) {
+    if (!els.batteryThesisPanel || !els.thesisPreviewBox) return;
+    const canShow = state.thesisPanelOpen && items.length > 0;
+    els.batteryThesisPanel.hidden = !canShow;
+    if (els.toggleThesisBuilderBtn) {
+      els.toggleThesisBuilderBtn.textContent = canShow
+        ? "Ocultar generador APA 7"
+        : "Sección Instrumentos (APA 7 / Word)";
+    }
+    if (!canShow) return;
+
+    const model = buildBatteryThesisModel(items);
+    els.thesisPreviewBox.innerHTML = "";
+
+    const h4 = document.createElement("h4");
+    h4.textContent = "Instrumentos";
+    const pIntro = document.createElement("p");
+    pIntro.textContent = model.intro;
+    els.thesisPreviewBox.append(h4, pIntro);
+
+    model.sections.forEach((sec) => {
+      const h5 = document.createElement("h5");
+      h5.textContent = sec.heading;
+      const p = document.createElement("p");
+      p.textContent = sec.paragraph;
+      els.thesisPreviewBox.append(h5, p);
+    });
+
+    if (model.includeTable) {
+      const tTitle = document.createElement("h5");
+      tTitle.textContent = "Tabla 1. Resumen técnico y psicométrico de los instrumentos seleccionados";
+      const wrap = document.createElement("div");
+      wrap.className = "thesis-apa-table-wrap";
+      const tbl = document.createElement("table");
+      tbl.className = "thesis-apa-table";
+
+      const thead = document.createElement("thead");
+      const hrow = document.createElement("tr");
+      ["Instrumento", "Constructo", "Ítems / Tiempo", "Evidencia Perú", "Permiso"].forEach((lbl) => {
+        const th = document.createElement("th");
+        th.textContent = lbl;
+        hrow.appendChild(th);
+      });
+      thead.appendChild(hrow);
+
+      const tbody = document.createElement("tbody");
+      model.tableRows.forEach((r) => {
+        const tr = document.createElement("tr");
+        [r.instrumento, r.constructo, r.carga, r.evidencia, r.permiso].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      tbl.append(thead, tbody);
+      wrap.appendChild(tbl);
+      els.thesisPreviewBox.append(tTitle, wrap);
+    }
+
+    if (model.includeRefs) {
+      const rTitle = document.createElement("h5");
+      rTitle.textContent = "Referencias (APA 7)";
+      els.thesisPreviewBox.appendChild(rTitle);
+
+      model.references.forEach((ref) => {
+        const p = document.createElement("p");
+        p.className = "thesis-ref-item";
+        p.textContent = ref;
+        els.thesisPreviewBox.appendChild(p);
+      });
+    }
+  }
+
+  function renderBatterySelector() {
+    if (!els.batterySelect) return;
+    const active = getActiveBattery();
+    els.batterySelect.innerHTML = "";
+    state.batteries.forEach((bat) => {
+      const opt = document.createElement("option");
+      opt.value = bat.id;
+      opt.textContent = `${bat.name} (${bat.ids.length})`;
+      if (bat.id === active.id) opt.selected = true;
+      els.batterySelect.appendChild(opt);
+    });
+    if (els.batteryHeading) {
+      els.batteryHeading.textContent = active.name;
+    }
+    if (els.deleteBatteryBtn) {
+      els.deleteBatteryBtn.hidden = state.batteries.length <= 1;
+    }
+  }
+
+  function renderBatteryTemplates() {
+    if (!els.batteryTemplatesGrid) return;
+    els.batteryTemplatesGrid.innerHTML = "";
+
+    BATTERY_TEMPLATES.forEach((tpl) => {
+      const items = tpl.ids.map((id) => catalog.instruments[id]).filter(Boolean);
+      if (items.length === 0) return;
+      const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
+
+      const card = document.createElement("article");
+      card.className = "template-card";
+
+      const topBlock = document.createElement("div");
+
+      const topRow = document.createElement("div");
+      topRow.className = "template-card-top";
+      const cat = document.createElement("span");
+      cat.className = "mini-tag mini-tag-accent";
+      cat.textContent = tpl.category;
+      const cnt = document.createElement("span");
+      cnt.className = "template-meta";
+      cnt.textContent = `${items.length} pruebas · ~${totalMin} min`;
+      topRow.append(cat, cnt);
+
+      const h4 = document.createElement("h4");
+      h4.textContent = tpl.name;
+
+      const desc = document.createElement("p");
+      desc.className = "template-card-desc";
+      desc.textContent = tpl.description;
+
+      const siglas = document.createElement("div");
+      siglas.className = "template-siglas";
+      items.forEach((inst) => {
+        const tag = document.createElement("span");
+        tag.className = "mini-tag";
+        tag.textContent = inst.sigla;
+        siglas.appendChild(tag);
+      });
+
+      topBlock.append(topRow, h4, desc, siglas);
+
+      const footer = document.createElement("div");
+      footer.className = "template-card-footer";
+      const allVigente = items.filter((i) => i.vigenciaBucket === "vigente").length;
+      const meta = document.createElement("span");
+      meta.className = "template-meta";
+      meta.textContent = `${allVigente}/${items.length} vigentes Perú`;
+
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "btn btn-outline btn-sm";
+      loadBtn.textContent = "+ Cargar plantilla";
+      loadBtn.addEventListener("click", () => loadBatteryTemplate(tpl));
+
+      footer.append(meta, loadBtn);
+      card.append(topBlock, footer);
+      els.batteryTemplatesGrid.appendChild(card);
+    });
+  }
+
   function renderBatteryView() {
+    renderBatterySelector();
+    renderBatteryTemplates();
+
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     els.batteryStats.innerHTML = "";
     els.batteryList.innerHTML = "";
 
     if (items.length === 0) {
-      els.batteryMeta.textContent = "Aún no has guardado pruebas en tu batería.";
+      els.batteryMeta.textContent =
+        "Esta batería aún está vacía. Agrega pruebas desde el catálogo o carga una de las 6 plantillas listas para Perú.";
+      renderThesisBuilder(items);
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "Usa el botón ☆ Guardar en el catálogo o ☆ Mi batería dentro de cualquier ficha para armar tu protocolo de evaluación o tesis.";
+      empty.textContent =
+        "Usa el botón ☆ Guardar en el catálogo, ☆ Mi batería dentro de cualquier ficha, o carga una plantilla de abajo en 1 clic.";
       els.batteryList.appendChild(empty);
       return;
     }
@@ -2399,7 +2991,7 @@
     const reqPerm = items.filter((p) => p.tipoPermiso !== "libre_directo").length;
     const conAlerta = items.filter((p) => getSemaphore(p, "aplicativo").level === "rojo").length;
 
-    els.batteryMeta.textContent = `Resumen listo para protocolo, comité de ética o anexos (${items.length} ${items.length === 1 ? "instrumento" : "instrumentos"}).`;
+    els.batteryMeta.textContent = `Resumen listo para protocolo, comité de ética o capítulo de Instrumentos (${items.length} ${items.length === 1 ? "instrumento" : "instrumentos"}).`;
 
     [
       ["Total pruebas", `${items.length}`],
@@ -2419,6 +3011,8 @@
       box.append(l, v);
       els.batteryStats.appendChild(box);
     });
+
+    renderThesisBuilder(items);
 
     items.forEach((inst) => {
       const sem = getSemaphore(inst, "aplicativo");
@@ -2486,12 +3080,13 @@
   }
 
   function buildBatterySummaryText(items) {
+    const active = getActiveBattery();
     const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
     const itemsSummary = summarizeBatteryItems(items);
     const itemsText =
       itemsSummary.label === "N/D" ? "N/D" : `${itemsSummary.label} ítems`;
     const lines = [
-      `BATERÍA DE INSTRUMENTOS PSICOLÓGICOS (${items.length} pruebas)`,
+      `BATERÍA: ${active.name.toUpperCase()} (${items.length} pruebas)`,
       `Estimado total: ${itemsText} | ${totalMin > 0 ? `~${totalMin} min` : "N/D"} de aplicación`,
       ""
     ];
@@ -2947,7 +3542,10 @@
 
         // Depurar IDs guardados que no existan en el catálogo cargado
         state.compareIds = state.compareIds.filter((id) => Boolean(catalog.instruments[id]));
-        state.batteryIds = state.batteryIds.filter((id) => Boolean(catalog.instruments[id]));
+        state.batteries.forEach((b) => {
+          b.ids = sanitizeInstrumentIds(b.ids);
+        });
+        state.batteryIds = getActiveBattery().ids;
         saveStoredCompareIds();
         saveStoredBatteryIds();
 
@@ -2995,11 +3593,35 @@
       },
       {
         kind: "action",
-        title: `Abrir Mi batería (${state.batteryIds.length})`,
-        sub: "Exportar a CSV, RIS, BibTeX o imprimir protocolo",
+        title: `Abrir Mis baterías (${state.batteryIds.length} en activa)`,
+        sub: "Gestiona varias baterías, carga plantillas o exporta a CSV, RIS, BibTeX y Word",
         badge: "Herramienta",
-        keywords: "bateria favoritos guardadas exportar ris bibtex csv pdf",
+        keywords: "bateria baterias favoritos guardadas plantillas exportar ris bibtex csv pdf word",
         run: () => openBatteryView(state.mode)
+      },
+      {
+        kind: "action",
+        title: "Generar sección «Instrumentos» (APA 7 / Word)",
+        sub: "Redacta el apartado de instrumentos, Tabla 1 y Referencias desde tu batería activa",
+        badge: "Tesis · APA 7",
+        keywords: "apa7 apa 7 word doc tesis instrumentos capitulo tabla referencias generador",
+        run: () => openBatteryView(state.mode, true)
+      },
+      {
+        kind: "action",
+        title: "Ver plantillas de baterías listas para Perú",
+        sub: "6 protocolos en 1 clic: APS, Quechua, Burnout docente, Adulto mayor, Pareja e IA",
+        badge: "Plantillas",
+        keywords: "plantillas protocolos prearmados aps quechua burnout adulto mayor violencia ia",
+        run: () => {
+          openBatteryView(state.mode, false);
+          if (els.batteryTemplatesBlock) {
+            setTimeout(
+              () => els.batteryTemplatesBlock.scrollIntoView({ behavior: "smooth", block: "start" }),
+              60
+            );
+          }
+        }
       },
       {
         kind: "action",
@@ -3470,15 +4092,96 @@
     const id = els.batteryResultBtn.dataset.instrumentId;
     if (id) toggleBattery(id);
   });
+
+  if (els.batterySelect) {
+    els.batterySelect.addEventListener("change", (e) => {
+      if (e.target.value) selectBattery(e.target.value);
+    });
+  }
+  if (els.newBatteryBtn) {
+    els.newBatteryBtn.addEventListener("click", () => {
+      const name = window.prompt(
+        "Nombre para la nueva batería (ej. Tesis Maestría, Evaluación Clínica):"
+      );
+      if (name && name.trim()) {
+        createBattery(name.trim(), []);
+      }
+    });
+  }
+  if (els.renameBatteryBtn) {
+    els.renameBatteryBtn.addEventListener("click", renameActiveBattery);
+  }
+  if (els.deleteBatteryBtn) {
+    els.deleteBatteryBtn.addEventListener("click", deleteActiveBattery);
+  }
+
+  if (els.toggleThesisBuilderBtn) {
+    els.toggleThesisBuilderBtn.addEventListener("click", () => {
+      if (state.batteryIds.length === 0) {
+        alert("Agrega al menos un instrumento a la batería (o carga una plantilla) para generar la sección APA 7.");
+        return;
+      }
+      state.thesisPanelOpen = !state.thesisPanelOpen;
+      const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+      renderThesisBuilder(items);
+    });
+  }
+
+  [els.thesisTitleInput, els.thesisPopulationInput].forEach((inp) => {
+    if (inp) {
+      inp.addEventListener("input", () => {
+        const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+        renderThesisBuilder(items);
+      });
+    }
+  });
+  [els.thesisIncludeTable, els.thesisIncludeRefs].forEach((chk) => {
+    if (chk) {
+      chk.addEventListener("change", () => {
+        const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+        renderThesisBuilder(items);
+      });
+    }
+  });
+
+  if (els.copyBatteryThesisBtn) {
+    els.copyBatteryThesisBtn.addEventListener("click", () => {
+      const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+      if (items.length === 0) return;
+      copyTextWithFeedback(els.copyBatteryThesisBtn, buildBatteryThesisPlainText(items));
+    });
+  }
+  if (els.exportBatteryWordBtn) {
+    els.exportBatteryWordBtn.addEventListener("click", () => {
+      const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+      if (items.length === 0) {
+        alert("No hay instrumentos en tu batería para exportar a Word.");
+        return;
+      }
+      const active = getActiveBattery();
+      const slug =
+        normalizeText(active.name)
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_|_$/g, "") || "mi_bateria";
+      downloadTextFile(
+        "\uFEFF" + buildBatteryThesisWordHtml(items),
+        `${slug}_instrumentos_apa7.doc`,
+        "application/msword;charset=utf-8;"
+      );
+    });
+  }
+
   els.copyBatteryLinkBtn.addEventListener("click", () => {
     if (state.batteryIds.length === 0) {
       alert("Agrega al menos una prueba a tu batería para compartir el enlace.");
       return;
     }
-    copyTextWithFeedback(
-      els.copyBatteryLinkBtn,
-      buildShareUrl({ battery: state.batteryIds.join(",") })
-    );
+    const active = getActiveBattery();
+    const params = { battery: state.batteryIds.join(",") };
+    if (active.name && active.name !== DEFAULT_BATTERY_NAME) {
+      params.bname = active.name;
+    }
+    copyTextWithFeedback(els.copyBatteryLinkBtn, buildShareUrl(params));
   });
   els.exportCatalogCsvBtn.addEventListener("click", () => {
     downloadInstrumentsCsv(getCatalogFiltered(), "catalogo_pruebas_peru.csv");
@@ -3628,7 +4331,7 @@
   renderNotice();
   populateCatalogFilters();
   state.compareIds = loadStoredCompareIds();
-  state.batteryIds = loadStoredBatteryIds();
+  loadStoredBatteries();
   renderCompareTray();
   renderBatteryHeaderCount();
 
@@ -3636,6 +4339,7 @@
   const initId = initParams.get("id");
   const initCompare = initParams.get("compare");
   const initBattery = initParams.get("battery");
+  const initBatteryName = (initParams.get("bname") || "").trim();
   if (initId && catalog.instruments[initId]) {
     activateCatalogTabVisual();
     showResult(catalog.instruments[initId], allInstruments(), "catalog");
@@ -3654,16 +4358,31 @@
       renderWizardStep();
     }
   } else if (initBattery) {
-    const ids = [
-      ...new Set(
-        initBattery
-          .split(",")
-          .map((s) => s.trim())
-          .filter((id) => Boolean(catalog.instruments[id]))
-      )
-    ];
+    const ids = sanitizeInstrumentIds(initBattery.split(",").map((s) => s.trim()));
     if (ids.length >= 1) {
-      state.batteryIds = ids;
+      const sig = ids.join(",");
+      const existing = state.batteries.find(
+        (b) =>
+          b.ids.join(",") === sig &&
+          (!initBatteryName || normalizeText(b.name) === normalizeText(initBatteryName))
+      );
+      if (existing) {
+        state.activeBatteryId = existing.id;
+        state.batteryIds = existing.ids;
+      } else if (state.batteries.length === 1 && state.batteries[0].ids.length === 0 && !initBatteryName) {
+        state.batteries[0].ids = ids;
+        state.batteryIds = ids;
+      } else {
+        const sharedName = initBatteryName || "Batería compartida";
+        const entry = {
+          id: `bat_${Date.now().toString(36)}`,
+          name: sharedName.slice(0, 80),
+          ids
+        };
+        state.batteries.push(entry);
+        state.activeBatteryId = entry.id;
+        state.batteryIds = entry.ids;
+      }
       renderBatteryHeaderCount();
       activateCatalogTabVisual();
       openBatteryView("catalog");

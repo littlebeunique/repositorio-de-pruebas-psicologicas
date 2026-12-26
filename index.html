@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
   <script>
     (function () {
       try {
@@ -434,29 +434,94 @@
       <section class="card battery-card" id="batteryView" hidden aria-live="polite" aria-label="Mi batería de pruebas">
         <div class="compare-header">
           <div>
-            <span class="result-tag">Mi batería</span>
-            <h2>Instrumentos guardados</h2>
+            <span class="result-tag">Mis baterías</span>
+            <h2 id="batteryHeading">Instrumentos guardados</h2>
             <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
           </div>
           <div class="compare-header-actions">
+            <button type="button" id="toggleThesisBuilderBtn" class="btn btn-primary btn-sm" title="Redactar automáticamente el apartado Instrumentos (APA 7) y exportar a Word">
+              Sección Instrumentos (APA 7 / Word)
+            </button>
             <button type="button" id="copyBatteryLinkBtn" class="btn btn-secondary btn-sm" title="Copiar enlace compartible con los instrumentos de esta batería">Copiar enlace</button>
             <button type="button" id="exportBatteryCsvBtn" class="btn btn-secondary btn-sm">Exportar CSV</button>
             <button type="button" id="exportBatteryRisBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato RIS (Zotero / Mendeley)">Exportar RIS</button>
             <button type="button" id="exportBatteryBibtexBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato BibTeX">Exportar BibTeX</button>
             <button type="button" id="copyBatteryBtn" class="btn btn-outline btn-sm">Copiar resumen</button>
             <button type="button" id="printBatteryBtn" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
-            <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Limpiar</button>
+            <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Vaciar</button>
+          </div>
+        </div>
+
+        <div class="battery-manager-bar" aria-label="Gestión de baterías con nombre">
+          <div class="battery-manager-left">
+            <label for="batterySelect" class="battery-manager-label">Batería activa:</label>
+            <select id="batterySelect" class="battery-select" aria-label="Seleccionar batería guardada"></select>
+          </div>
+          <div class="battery-manager-actions">
+            <button type="button" id="newBatteryBtn" class="btn btn-outline btn-sm">+ Nueva batería</button>
+            <button type="button" id="renameBatteryBtn" class="btn btn-ghost btn-sm">Renombrar</button>
+            <button type="button" id="deleteBatteryBtn" class="btn btn-ghost btn-sm" hidden>Eliminar</button>
           </div>
         </div>
 
         <div class="battery-stats" id="batteryStats"></div>
+
+        <!-- GENERADOR DE SECCIÓN INSTRUMENTOS (APA 7 / WORD) -->
+        <div id="batteryThesisPanel" class="thesis-builder-panel" hidden>
+          <div class="thesis-builder-header">
+            <div>
+              <h3>Generador de sección «Instrumentos» (APA 7)</h3>
+              <p class="rec-meta">Combina automáticamente los datos verificados de tu batería activa en texto académico continuo, Tabla 1 y referencias APA 7.</p>
+            </div>
+            <div class="thesis-builder-actions">
+              <button type="button" id="copyBatteryThesisBtn" class="btn btn-outline btn-sm">Copiar texto APA 7</button>
+              <button type="button" id="exportBatteryWordBtn" class="btn btn-primary btn-sm">Descargar Word (.doc)</button>
+            </div>
+          </div>
+
+          <div class="thesis-controls-grid">
+            <label class="filter-field">
+              <span>Título del estudio o tesis (opcional)</span>
+              <input type="text" id="thesisTitleInput" class="thesis-input" placeholder="Ej. Burnout y carga laboral en docentes de educación básica en Lima" />
+            </label>
+            <label class="filter-field">
+              <span>Población objetivo (opcional)</span>
+              <input type="text" id="thesisPopulationInput" class="thesis-input" placeholder="Ej. adultos jóvenes universitarios de Arequipa" />
+            </label>
+          </div>
+
+          <div class="thesis-options-row">
+            <label class="thesis-check">
+              <input type="checkbox" id="thesisIncludeTable" checked />
+              <span>Incluir Tabla 1 (resumen psicométrico)</span>
+            </label>
+            <label class="thesis-check">
+              <input type="checkbox" id="thesisIncludeRefs" checked />
+              <span>Incluir lista de Referencias (APA 7)</span>
+            </label>
+          </div>
+
+          <div id="thesisPreviewBox" class="thesis-preview-box" aria-live="polite"></div>
+        </div>
+
         <div class="battery-list" id="batteryList"></div>
+
+        <!-- PLANTILLAS PREARMADAS PARA PERÚ -->
+        <div id="batteryTemplatesBlock" class="battery-templates-block">
+          <div class="battery-templates-head">
+            <div>
+              <h3>Plantillas de baterías listas para Perú</h3>
+              <p class="rec-meta">Carga en 1 clic protocolos frecuentes en clínica, investigación y contexto intercultural (se crean como una batería aparte sin borrar la actual).</p>
+            </div>
+          </div>
+          <div id="batteryTemplatesGrid" class="battery-templates-grid"></div>
+        </div>
 
         <div class="card-footer">
           <button type="button" id="batteryBackBtn" class="btn btn-secondary">
             ← Volver
           </button>
-          <span class="keyboard-hint">Tus pruebas se guardan automáticamente en este navegador</span>
+          <span class="keyboard-hint">Tus baterías se guardan automáticamente en este navegador</span>
         </div>
       </section>
     </main>
@@ -520,6 +585,6 @@
   </div>
 
   <script src="data.js?v=24"></script>
-  <script src="app.js?v=24"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
