@@ -1689,7 +1689,7 @@ kbd {
 .catalog-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1698,18 +1698,18 @@ kbd {
   top: 0;
   background: var(--surface-alt);
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
-  padding: 11px 12px;
+  padding: 10px 9px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .catalog-table tbody td {
-  padding: 11px 12px;
+  padding: 10px 9px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -1726,14 +1726,21 @@ kbd {
   background: var(--surface-alt);
 }
 
+.catalog-table .sem-pill {
+  font-size: 0.73rem;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
 .ct-sigla {
   font-weight: 700;
   color: var(--text);
   display: block;
+  max-width: 130px;
 }
 
 .ct-id {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -1746,7 +1753,7 @@ kbd {
 }
 
 .ct-construct {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1755,28 +1762,36 @@ kbd {
 }
 
 .ct-domain {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text);
-  white-space: nowrap;
+  max-width: 130px;
+  line-height: 1.35;
 }
 
 .ct-meta-col {
-  font-size: 0.79rem;
+  font-size: 0.77rem;
   color: var(--text-muted);
-  white-space: nowrap;
+  max-width: 112px;
+  line-height: 1.35;
 }
 
 .ct-meta-col strong {
   color: var(--text);
   display: block;
+  white-space: nowrap;
 }
 
 .ct-actions {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   justify-content: flex-end;
   white-space: nowrap;
+}
+
+.ct-actions .btn-sm {
+  padding: 5px 8px;
+  font-size: 0.76rem;
 }
 
 /* Paginación progresiva */
