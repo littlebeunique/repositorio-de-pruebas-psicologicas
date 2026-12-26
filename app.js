@@ -509,6 +509,17 @@
     };
   }
 
+  const CATALOG_VIEW_STORAGE_KEY = "selector_catalog_view_v2";
+  const CATALOG_PAGE_SIZE = 48;
+
+  function loadStoredCatalogView() {
+    try {
+      return localStorage.getItem(CATALOG_VIEW_STORAGE_KEY) === "table" ? "table" : "cards";
+    } catch {
+      return "cards";
+    }
+  }
+
   let state = {
     mode: "wizard", // "wizard" | "catalog" | "stats"
     resultOrigin: "wizard",
@@ -519,11 +530,19 @@
     selectedResultId: null,
     compareIds: [],
     batteryIds: [],
-    catalogFilters: defaultCatalogFilters()
+    catalogFilters: defaultCatalogFilters(),
+    catalogViewMode: loadStoredCatalogView(), // "cards" | "table"
+    catalogLimit: CATALOG_PAGE_SIZE,
+    quickSearchOpen: false,
+    quickSearchIndex: 0,
+    quickSearchItems: []
   };
 
   const els = {
     catalogSubtitle: document.getElementById("catalogSubtitle"),
+    offlineBadge: document.getElementById("offlineBadge"),
+    quickSearchBtn: document.getElementById("quickSearchBtn"),
+    pwaInstallBtn: document.getElementById("pwaInstallBtn"),
     themeToggleBtn: document.getElementById("themeToggleBtn"),
     catalogNotice: document.getElementById("catalogNotice"),
     tabWizard: document.getElementById("tabWizard"),
@@ -556,6 +575,10 @@
     resetBtn: document.getElementById("resetBtn"),
 
     searchInput: document.getElementById("searchInput"),
+    toggleFiltersBtn: document.getElementById("toggleFiltersBtn"),
+    filtersActiveBadge: document.getElementById("filtersActiveBadge"),
+    filtersCollapseWrap: document.getElementById("filtersCollapseWrap"),
+    activeFilterChips: document.getElementById("activeFilterChips"),
     clearFiltersBtn: document.getElementById("clearFiltersBtn"),
     filterDominio: document.getElementById("filterDominio"),
     filterUso: document.getElementById("filterUso"),
@@ -569,9 +592,12 @@
     filterContexto: document.getElementById("filterContexto"),
     filterEnlace: document.getElementById("filterEnlace"),
     sortCatalog: document.getElementById("sortCatalog"),
+    viewCardsBtn: document.getElementById("viewCardsBtn"),
+    viewTableBtn: document.getElementById("viewTableBtn"),
     copyCatalogLinkBtn: document.getElementById("copyCatalogLinkBtn"),
     catalogCountLabel: document.getElementById("catalogCountLabel"),
     catalogGrid: document.getElementById("catalogGrid"),
+    catalogPagination: document.getElementById("catalogPagination"),
 
     resultView: document.getElementById("resultView"),
     recBadges: document.getElementById("recBadges"),
@@ -637,7 +663,14 @@
     compareTrayLabel: document.getElementById("compareTrayLabel"),
     compareChips: document.getElementById("compareChips"),
     compareClearBtn: document.getElementById("compareClearBtn"),
-    compareOpenBtn: document.getElementById("compareOpenBtn")
+    compareOpenBtn: document.getElementById("compareOpenBtn"),
+
+    quickSearchModal: document.getElementById("quickSearchModal"),
+    quickSearchBackdrop: document.getElementById("quickSearchBackdrop"),
+    quickSearchInput: document.getElementById("quickSearchInput"),
+    quickSearchCloseBtn: document.getElementById("quickSearchCloseBtn"),
+    quickSearchMeta: document.getElementById("quickSearchMeta"),
+    quickSearchResults: document.getElementById("quickSearchResults")
   };
 
   const THEME_STORAGE_KEY = "selector_theme_v1";
@@ -716,7 +749,8 @@
     "revision",
     "contexto",
     "enlace",
-    "sort"
+    "sort",
+    "view"
   ];
 
   function setUrlParam(params) {
@@ -757,6 +791,7 @@
     if (f.contexto) params.contexto = f.contexto;
     if (f.enlace) params.enlace = f.enlace;
     if (f.sort && f.sort !== "default") params.sort = f.sort;
+    if (state.catalogViewMode === "table") params.view = "table";
     return params;
   }
 
@@ -779,6 +814,7 @@
 
   function resetCatalogFilters() {
     state.catalogFilters = defaultCatalogFilters();
+    state.catalogLimit = CATALOG_PAGE_SIZE;
     syncCatalogControlsFromState();
   }
 
@@ -1132,23 +1168,334 @@
     return filtered;
   }
 
+  function syncCatalogViewButtons() {
+    const isTable = state.catalogViewMode === "table";
+    if (els.viewCardsBtn) {
+      els.viewCardsBtn.classList.toggle("active", !isTable);
+      els.viewCardsBtn.setAttribute("aria-pressed", String(!isTable));
+    }
+    if (els.viewTableBtn) {
+      els.viewTableBtn.classList.toggle("active", isTable);
+      els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
+    }
+    els.catalogGrid.classList.toggle("catalog-grid-table", isTable);
+  }
+
+  function setCatalogViewMode(mode, persist = true) {
+    state.catalogViewMode = mode === "table" ? "table" : "cards";
+    if (persist) {
+      try {
+        localStorage.setItem(CATALOG_VIEW_STORAGE_KEY, state.catalogViewMode);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    syncCatalogViewButtons();
+    if (!els.catalogView.hidden) {
+      renderCatalogGrid();
+    }
+  }
+
+  function getSelectedOptionLabel(selectEl, fallback) {
+    if (!selectEl) return fallback;
+    const opt = selectEl.options[selectEl.selectedIndex];
+    return opt && opt.value ? opt.textContent.trim() : fallback;
+  }
+
+  function renderActiveFilterChips() {
+    const f = state.catalogFilters;
+    const chips = [];
+
+    if (f.search && f.search.trim()) {
+      chips.push({ key: "search", label: `Búsqueda: "${f.search.trim()}"` });
+    }
+    if (f.dominio) chips.push({ key: "dominio", label: `Dominio: ${f.dominio}` });
+    if (f.uso) chips.push({ key: "uso", label: `Uso: ${f.uso}` });
+    if (f.edad) {
+      chips.push({ key: "edad", label: `Edad: ${getSelectedOptionLabel(els.filterEdad, f.edad)}` });
+    }
+    if (f.permiso) {
+      chips.push({
+        key: "permiso",
+        label: `Permiso: ${getSelectedOptionLabel(els.filterPermiso, f.permiso)}`
+      });
+    }
+    if (f.semaforo) {
+      chips.push({
+        key: "semaforo",
+        label: `Semáforo: ${getSelectedOptionLabel(els.filterSemaforo, f.semaforo)}`
+      });
+    }
+    if (f.nivel) {
+      chips.push({
+        key: "nivel",
+        label: `Nivel: ${getSelectedOptionLabel(els.filterNivel, f.nivel)}`
+      });
+    }
+    if (f.tiempo) {
+      chips.push({
+        key: "tiempo",
+        label: `Duración: ${getSelectedOptionLabel(els.filterTiempo, f.tiempo)}`
+      });
+    }
+    if (f.perfil) {
+      chips.push({
+        key: "perfil",
+        label: `Perfil: ${getSelectedOptionLabel(els.filterPerfil, f.perfil)}`
+      });
+    }
+    if (f.revision) {
+      chips.push({
+        key: "revision",
+        label: `Revisiones: ${getSelectedOptionLabel(els.filterRevision, f.revision)}`
+      });
+    }
+    if (f.contexto) {
+      chips.push({
+        key: "contexto",
+        label: `Idioma: ${getSelectedOptionLabel(els.filterContexto, f.contexto)}`
+      });
+    }
+    if (f.enlace) {
+      chips.push({
+        key: "enlace",
+        label: `Enlace: ${getSelectedOptionLabel(els.filterEnlace, f.enlace)}`
+      });
+    }
+    if (f.sort && f.sort !== "default") {
+      chips.push({
+        key: "sort",
+        label: `Orden: ${getSelectedOptionLabel(els.sortCatalog, f.sort)}`
+      });
+    }
+
+    if (els.filtersActiveBadge) {
+      const nonSearchCount = chips.filter((c) => c.key !== "search").length;
+      els.filtersActiveBadge.textContent = String(nonSearchCount);
+      els.filtersActiveBadge.hidden = nonSearchCount === 0;
+    }
+
+    if (!els.activeFilterChips) return;
+    els.activeFilterChips.innerHTML = "";
+    if (chips.length === 0) {
+      els.activeFilterChips.hidden = true;
+      return;
+    }
+
+    els.activeFilterChips.hidden = false;
+    chips.forEach((chip) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "active-filter-chip";
+      btn.title = `Quitar filtro: ${chip.label}`;
+      btn.append(document.createTextNode(chip.label + " "));
+      const x = document.createElement("span");
+      x.className = "active-filter-chip-x";
+      x.setAttribute("aria-hidden", "true");
+      x.textContent = "×";
+      btn.appendChild(x);
+      btn.addEventListener("click", () => {
+        state.catalogFilters[chip.key] = chip.key === "sort" ? "default" : "";
+        state.catalogLimit = CATALOG_PAGE_SIZE;
+        syncCatalogControlsFromState();
+        renderCatalogGrid();
+      });
+      els.activeFilterChips.appendChild(btn);
+    });
+
+    if (chips.length >= 2) {
+      const clearAll = document.createElement("button");
+      clearAll.type = "button";
+      clearAll.className = "active-filter-clear";
+      clearAll.textContent = "Quitar todos";
+      clearAll.addEventListener("click", () => {
+        resetCatalogFilters();
+        renderCatalogGrid();
+      });
+      els.activeFilterChips.appendChild(clearAll);
+    }
+  }
+
+  function renderCatalogTable(visibleItems, allFiltered) {
+    const wrap = document.createElement("div");
+    wrap.className = "catalog-table-wrap";
+
+    const table = document.createElement("table");
+    table.className = "catalog-table";
+
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["Sigla / ID", "Instrumento y constructo", "Dominio", "Semáforo", "Ítems · Tiempo", "Permiso", "Acciones"].forEach(
+      (label) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        hr.appendChild(th);
+      }
+    );
+    thead.appendChild(hr);
+
+    const tbody = document.createElement("tbody");
+    visibleItems.forEach((inst) => {
+      const sem = getSemaphore(inst, "aplicativo");
+      const perm = getPermisoMeta(inst);
+      const tr = document.createElement("tr");
+
+      // Col 1: Sigla + ID
+      const tdSigla = document.createElement("td");
+      const siglaSpan = document.createElement("span");
+      siglaSpan.className = "ct-sigla";
+      siglaSpan.textContent = inst.sigla;
+      const idSpan = document.createElement("span");
+      idSpan.className = "ct-id";
+      idSpan.textContent = `${inst.id} · N.${inst.nivel}`;
+      tdSigla.append(siglaSpan, idSpan);
+
+      // Col 2: Name + construct
+      const tdName = document.createElement("td");
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "ct-name";
+      nameSpan.textContent = inst.nombre;
+      const conSpan = document.createElement("span");
+      conSpan.className = "ct-construct";
+      conSpan.textContent = inst.constructo;
+      tdName.append(nameSpan, conSpan);
+
+      // Col 3: Domain
+      const tdDom = document.createElement("td");
+      tdDom.className = "ct-domain";
+      tdDom.textContent = inst.dominio;
+
+      // Col 4: Semaphore
+      const tdSem = document.createElement("td");
+      const semPill = document.createElement("span");
+      semPill.className = sem.pillClass;
+      semPill.textContent = sem.shortLabel;
+      tdSem.appendChild(semPill);
+
+      // Col 5: Items / Time
+      const tdMeta = document.createElement("td");
+      tdMeta.className = "ct-meta-col";
+      const timeStrong = document.createElement("strong");
+      timeStrong.textContent = `${inst.tiempo} min`;
+      const itemsSub = document.createElement("span");
+      itemsSub.textContent = `${inst.numItems} ítems`;
+      tdMeta.append(timeStrong, itemsSub);
+
+      // Col 6: Permission
+      const tdPerm = document.createElement("td");
+      const permPill = document.createElement("span");
+      permPill.className = perm.pillClass;
+      permPill.textContent = perm.label;
+      tdPerm.appendChild(permPill);
+
+      // Col 7: Actions
+      const tdAct = document.createElement("td");
+      const actWrap = document.createElement("div");
+      actWrap.className = "ct-actions";
+
+      const isSaved = state.batteryIds.includes(inst.id);
+      const batBtn = document.createElement("button");
+      batBtn.type = "button";
+      batBtn.className = isSaved ? "btn btn-secondary btn-sm btn-compare-active" : "btn btn-ghost btn-sm";
+      batBtn.textContent = isSaved ? "★" : "☆";
+      batBtn.title = isSaved ? "Quitar de mi batería" : "Guardar en mi batería";
+      batBtn.setAttribute("aria-label", batBtn.title);
+      batBtn.addEventListener("click", () => toggleBattery(inst.id));
+
+      const isCompared = state.compareIds.includes(inst.id);
+      const cmpBtn = document.createElement("button");
+      cmpBtn.type = "button";
+      cmpBtn.className = isCompared ? "btn btn-secondary btn-sm btn-compare-active" : "btn btn-ghost btn-sm";
+      cmpBtn.textContent = isCompared ? "✓" : "+";
+      cmpBtn.title = isCompared ? "Quitar del comparador" : "Agregar al comparador";
+      cmpBtn.setAttribute("aria-label", cmpBtn.title);
+      cmpBtn.addEventListener("click", () => toggleCompare(inst.id));
+
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn btn-outline btn-sm";
+      viewBtn.textContent = "Ver ficha";
+      viewBtn.addEventListener("click", () => showResult(inst, allFiltered, "catalog"));
+
+      actWrap.append(batBtn, cmpBtn, viewBtn);
+      tdAct.appendChild(actWrap);
+
+      tr.append(tdSigla, tdName, tdDom, tdSem, tdMeta, tdPerm, tdAct);
+      tbody.appendChild(tr);
+    });
+
+    table.append(thead, tbody);
+    wrap.appendChild(table);
+    els.catalogGrid.appendChild(wrap);
+  }
+
+  function renderCatalogPagination(shownCount, totalFiltered) {
+    if (!els.catalogPagination) return;
+    els.catalogPagination.innerHTML = "";
+
+    if (totalFiltered <= shownCount) {
+      els.catalogPagination.hidden = true;
+      return;
+    }
+
+    els.catalogPagination.hidden = false;
+    const remaining = totalFiltered - shownCount;
+    const nextStep = Math.min(CATALOG_PAGE_SIZE, remaining);
+
+    const info = document.createElement("span");
+    info.className = "catalog-pagination-info";
+    info.textContent = `Visualizando ${shownCount} de ${totalFiltered} resultados`;
+
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "btn btn-outline btn-sm";
+    moreBtn.textContent = `Mostrar ${nextStep} más`;
+    moreBtn.addEventListener("click", () => {
+      state.catalogLimit += CATALOG_PAGE_SIZE;
+      renderCatalogGrid();
+    });
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "btn btn-ghost btn-sm";
+    allBtn.textContent = `Ver los ${totalFiltered}`;
+    allBtn.addEventListener("click", () => {
+      state.catalogLimit = totalFiltered;
+      renderCatalogGrid();
+    });
+
+    els.catalogPagination.append(info, moreBtn, allBtn);
+  }
+
   function renderCatalogGrid() {
     const all = allInstruments();
     const filtered = getCatalogFiltered();
     syncCatalogUrl();
+    syncCatalogViewButtons();
+    renderActiveFilterChips();
 
     els.catalogCountLabel.textContent = `Mostrando ${filtered.length} de ${all.length} instrumentos`;
     els.catalogGrid.innerHTML = "";
 
     if (filtered.length === 0) {
+      if (els.catalogPagination) els.catalogPagination.hidden = true;
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "Ningún instrumento coincide con los filtros actuales. Prueba limpiar los filtros o cambiar el texto de búsqueda.";
+      empty.textContent =
+        "Ningún instrumento coincide con los filtros actuales. Prueba limpiar los filtros o cambiar el texto de búsqueda.";
       els.catalogGrid.appendChild(empty);
       return;
     }
 
-    filtered.forEach((inst) => {
+    const visible = filtered.slice(0, state.catalogLimit);
+
+    if (state.catalogViewMode === "table") {
+      renderCatalogTable(visible, filtered);
+      renderCatalogPagination(visible.length, filtered.length);
+      return;
+    }
+
+    visible.forEach((inst) => {
       const sem = getSemaphore(inst, "aplicativo");
       const card = document.createElement("article");
       card.className = "catalog-card";
@@ -1247,6 +1594,8 @@
       card.append(body, footer);
       els.catalogGrid.appendChild(card);
     });
+
+    renderCatalogPagination(visible.length, filtered.length);
   }
 
   // --- VISTA DE FICHA / RECOMENDACIÓN COMPARTIDA ---
@@ -2617,16 +2966,378 @@
     reader.readAsText(file);
   }
 
+  // --- BÚSQUEDA RÁPIDA GLOBAL (CTRL+K / /) ---
+  function getQuickSearchActions() {
+    return [
+      {
+        kind: "action",
+        title: "Explorar catálogo completo",
+        sub: `Ver las ${allInstruments().length} pruebas con filtros avanzados`,
+        badge: "Navegación",
+        keywords: "catalogo explorar todas pruebas lista tabla tarjetas",
+        run: () => switchMode("catalog")
+      },
+      {
+        kind: "action",
+        title: "Abrir Asistente guiado",
+        sub: "Recomendación paso a paso (investigación o aplicativo)",
+        badge: "Navegación",
+        keywords: "asistente guiado wizard preguntas recomendacion",
+        run: () => switchMode("wizard")
+      },
+      {
+        kind: "action",
+        title: "Ver Estadísticas y brechas en Perú",
+        sub: "Distribución por 13 dominios, semáforo normativo y permisos",
+        badge: "Navegación",
+        keywords: "estadisticas graficos mapa brechas dominios",
+        run: () => switchMode("stats")
+      },
+      {
+        kind: "action",
+        title: `Abrir Mi batería (${state.batteryIds.length})`,
+        sub: "Exportar a CSV, RIS, BibTeX o imprimir protocolo",
+        badge: "Herramienta",
+        keywords: "bateria favoritos guardadas exportar ris bibtex csv pdf",
+        run: () => openBatteryView(state.mode)
+      },
+      {
+        kind: "action",
+        title: "Filtrar: Adaptaciones en quechua / lenguas originarias",
+        sub: "Pruebas validadas en contextos interculturales del Perú",
+        badge: "Filtro rápido",
+        keywords: "quechua idioma lenguas originarias cusco puno intercultural",
+        run: () => applyStatsFilter("contexto", "quechua")
+      },
+      {
+        kind: "action",
+        title: "Filtrar: Semáforo verde (Vigente en Perú)",
+        sub: "Solo instrumentos con evidencia y baremos vigentes en Perú",
+        badge: "Filtro rápido",
+        keywords: "verde vigente baremos peru actualizado",
+        run: () => applyStatsFilter("semaforo", "verde")
+      },
+      {
+        kind: "action",
+        title:
+          state.catalogViewMode === "table"
+            ? "Cambiar catálogo a vista Tarjetas"
+            : "Cambiar catálogo a vista Tabla compacta",
+        sub: "Alterna entre tarjetas detalladas y tabla rápida",
+        badge: "Vista",
+        keywords: "vista tabla tarjetas compacta cambiar modo",
+        run: () => {
+          setCatalogViewMode(state.catalogViewMode === "table" ? "cards" : "table");
+          switchMode("catalog");
+        }
+      }
+    ];
+  }
+
+  function scoreInstrumentQuickSearch(inst, rawNorm, tokens) {
+    const sigla = normalizeText(inst.sigla);
+    const id = normalizeText(inst.id);
+    const nombre = normalizeText(inst.nombre);
+    const constructo = normalizeText(inst.constructo);
+    const dominio = normalizeText(inst.dominio);
+    const haystack = normalizeText(
+      [
+        inst.id,
+        inst.sigla,
+        inst.nombre,
+        inst.constructo,
+        inst.dominio,
+        inst.autores,
+        inst.adaptacionPeru,
+        inst.baremos,
+        inst.observaciones
+      ].join(" ")
+    );
+
+    if (!tokens.every((t) => haystack.includes(t))) return -1;
+
+    let score = 10;
+    if (sigla === rawNorm || id === rawNorm) score += 100;
+    else if (sigla.startsWith(rawNorm) || id.startsWith(rawNorm)) score += 60;
+    else if (sigla.includes(rawNorm)) score += 35;
+
+    if (nombre.includes(rawNorm)) score += 25;
+    if (constructo.includes(rawNorm)) score += 18;
+    if (dominio.includes(rawNorm)) score += 12;
+    if (inst.vigenciaBucket === "vigente") score += 4;
+    return score;
+  }
+
+  function renderQuickSearchResults() {
+    if (!els.quickSearchResults || !els.quickSearchInput) return;
+    const raw = els.quickSearchInput.value.trim();
+    const rawNorm = normalizeText(raw);
+    const tokens = rawNorm.split(/\s+/).filter(Boolean);
+    const actions = getQuickSearchActions();
+    const flatItems = [];
+
+    els.quickSearchResults.innerHTML = "";
+
+    const matchedActions =
+      tokens.length === 0
+        ? actions
+        : actions.filter((a) => {
+            const hay = normalizeText(`${a.title} ${a.sub} ${a.keywords}`);
+            return tokens.every((t) => hay.includes(t));
+          });
+
+    let matchedInstruments = [];
+    if (tokens.length > 0) {
+      matchedInstruments = allInstruments()
+        .map((inst) => ({ inst, score: scoreInstrumentQuickSearch(inst, rawNorm, tokens) }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score || a.inst.sigla.localeCompare(b.inst.sigla, "es"))
+        .slice(0, 12)
+        .map((x) => x.inst);
+    } else {
+      matchedInstruments = allInstruments()
+        .filter((i) => ["P037", "P038", "P215", "P223", "P250", "P241"].includes(i.id))
+        .slice(0, 6);
+    }
+
+    if (els.quickSearchMeta) {
+      if (tokens.length === 0) {
+        els.quickSearchMeta.textContent = `Catálogo de ${allInstruments().length} pruebas · Usa ↑ ↓ para navegar, Enter para abrir y Esc para cerrar.`;
+      } else {
+        els.quickSearchMeta.textContent = `${matchedInstruments.length} instrumentos y ${matchedActions.length} accesos rápidos para "${raw}".`;
+      }
+    }
+
+    function appendSection(heading, entries) {
+      if (entries.length === 0) return;
+      const label = document.createElement("div");
+      label.className = "qs-section-label";
+      label.textContent = heading;
+      els.quickSearchResults.appendChild(label);
+
+      entries.forEach((entry) => {
+        const idx = flatItems.length;
+        flatItems.push(entry);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "qs-item" + (idx === state.quickSearchIndex ? " active" : "");
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(idx === state.quickSearchIndex));
+        btn.dataset.qsIndex = String(idx);
+
+        const main = document.createElement("div");
+        main.className = "qs-item-main";
+        const t = document.createElement("span");
+        t.className = "qs-item-title";
+        t.textContent = entry.title;
+        const s = document.createElement("span");
+        s.className = "qs-item-sub";
+        s.textContent = entry.sub;
+        main.append(t, s);
+
+        const right = document.createElement("div");
+        right.className = "qs-item-right";
+        const pill = document.createElement("span");
+        pill.className = entry.pillClass || "mini-tag";
+        pill.textContent = entry.badge;
+        right.appendChild(pill);
+
+        btn.append(main, right);
+        btn.addEventListener("mouseenter", () => {
+          state.quickSearchIndex = idx;
+          syncQuickSearchActiveItem();
+        });
+        btn.addEventListener("click", () => {
+          closeQuickSearch();
+          entry.run();
+        });
+        els.quickSearchResults.appendChild(btn);
+      });
+    }
+
+    const instEntries = matchedInstruments.map((inst) => {
+      const sem = getSemaphore(inst, "aplicativo");
+      return {
+        kind: "instrument",
+        title: `${inst.sigla} — ${inst.nombre}`,
+        sub: `${inst.id} · ${inst.dominio} · ${inst.tiempo} min · ${inst.constructo}`,
+        badge: sem.shortLabel,
+        pillClass: sem.pillClass,
+        run: () => {
+          activateCatalogTabVisual();
+          showResult(inst, allInstruments(), "catalog");
+        }
+      };
+    });
+
+    if (tokens.length > 0) {
+      appendSection("Instrumentos", instEntries);
+      appendSection("Accesos rápidos", matchedActions);
+    } else {
+      appendSection("Accesos rápidos", matchedActions);
+      appendSection("Destacados del catálogo", instEntries);
+    }
+
+    state.quickSearchItems = flatItems;
+    if (flatItems.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "qs-empty";
+      empty.textContent = `Sin coincidencias para "${raw}". Prueba con otra sigla, constructo o ciudad.`;
+      els.quickSearchResults.appendChild(empty);
+      state.quickSearchIndex = 0;
+    } else if (state.quickSearchIndex >= flatItems.length) {
+      state.quickSearchIndex = 0;
+      syncQuickSearchActiveItem();
+    }
+  }
+
+  function syncQuickSearchActiveItem() {
+    if (!els.quickSearchResults) return;
+    const nodes = els.quickSearchResults.querySelectorAll(".qs-item");
+    nodes.forEach((node, idx) => {
+      const isAct = idx === state.quickSearchIndex;
+      node.classList.toggle("active", isAct);
+      node.setAttribute("aria-selected", String(isAct));
+      if (isAct) {
+        node.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function openQuickSearch() {
+    if (!els.quickSearchModal || !els.quickSearchInput) return;
+    state.quickSearchOpen = true;
+    state.quickSearchIndex = 0;
+    els.quickSearchModal.hidden = false;
+    els.quickSearchInput.value = "";
+    renderQuickSearchResults();
+    setTimeout(() => els.quickSearchInput.focus(), 10);
+  }
+
+  function closeQuickSearch() {
+    if (!els.quickSearchModal) return;
+    state.quickSearchOpen = false;
+    els.quickSearchModal.hidden = true;
+  }
+
+  // --- PWA / MODO OFFLINE ---
+  let deferredInstallPrompt = null;
+
+  function syncOnlineBadge() {
+    if (!els.offlineBadge) return;
+    els.offlineBadge.hidden = navigator.onLine !== false;
+  }
+
+  function initPwaSupport() {
+    syncOnlineBadge();
+    window.addEventListener("online", syncOnlineBadge);
+    window.addEventListener("offline", syncOnlineBadge);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (els.pwaInstallBtn) els.pwaInstallBtn.hidden = false;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (els.pwaInstallBtn) els.pwaInstallBtn.hidden = true;
+    });
+
+    if (els.pwaInstallBtn) {
+      els.pwaInstallBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch {
+          // Ignore dismissed prompt
+        }
+        deferredInstallPrompt = null;
+        els.pwaInstallBtn.hidden = true;
+      });
+    }
+
+    if (
+      "serviceWorker" in navigator &&
+      (window.location.protocol === "https:" || window.location.hostname === "localhost")
+    ) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Fail silently if blocked by browser policy
+        });
+      });
+    }
+  }
+
   // Listeners
   if (els.themeToggleBtn) {
     els.themeToggleBtn.addEventListener("click", toggleTheme);
   }
+  if (els.quickSearchBtn) {
+    els.quickSearchBtn.addEventListener("click", openQuickSearch);
+  }
+  if (els.quickSearchBackdrop) {
+    els.quickSearchBackdrop.addEventListener("click", closeQuickSearch);
+  }
+  if (els.quickSearchCloseBtn) {
+    els.quickSearchCloseBtn.addEventListener("click", closeQuickSearch);
+  }
+  if (els.quickSearchInput) {
+    els.quickSearchInput.addEventListener("input", () => {
+      state.quickSearchIndex = 0;
+      renderQuickSearchResults();
+    });
+    els.quickSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeQuickSearch();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (state.quickSearchItems.length > 0) {
+          state.quickSearchIndex = (state.quickSearchIndex + 1) % state.quickSearchItems.length;
+          syncQuickSearchActiveItem();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (state.quickSearchItems.length > 0) {
+          state.quickSearchIndex =
+            (state.quickSearchIndex - 1 + state.quickSearchItems.length) %
+            state.quickSearchItems.length;
+          syncQuickSearchActiveItem();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const item = state.quickSearchItems[state.quickSearchIndex];
+        if (item) {
+          closeQuickSearch();
+          item.run();
+        }
+      }
+    });
+  }
+
+  if (els.toggleFiltersBtn && els.filtersCollapseWrap) {
+    els.toggleFiltersBtn.addEventListener("click", () => {
+      const open = els.filtersCollapseWrap.classList.toggle("is-open");
+      els.toggleFiltersBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+  if (els.viewCardsBtn) {
+    els.viewCardsBtn.addEventListener("click", () => setCatalogViewMode("cards"));
+  }
+  if (els.viewTableBtn) {
+    els.viewTableBtn.addEventListener("click", () => setCatalogViewMode("table"));
+  }
+
   els.tabWizard.addEventListener("click", () => switchMode("wizard"));
   els.tabCatalog.addEventListener("click", () => switchMode("catalog"));
   els.tabStats.addEventListener("click", () => switchMode("stats"));
 
   els.searchInput.addEventListener("input", (e) => {
     state.catalogFilters.search = e.target.value;
+    state.catalogLimit = CATALOG_PAGE_SIZE;
     renderCatalogGrid();
   });
 
@@ -2646,6 +3357,7 @@
   ].forEach(([elKey, filterKey]) => {
     els[elKey].addEventListener("change", (e) => {
       state.catalogFilters[filterKey] = e.target.value;
+      state.catalogLimit = CATALOG_PAGE_SIZE;
       renderCatalogGrid();
     });
   });
@@ -2660,11 +3372,32 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (state.quickSearchOpen) closeQuickSearch();
+      else openQuickSearch();
+      return;
+    }
+
+    if (e.key === "Escape" && state.quickSearchOpen) {
+      e.preventDefault();
+      closeQuickSearch();
+      return;
+    }
+
+    if (state.quickSearchOpen) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
       return;
     }
+
+    if (e.key === "/") {
+      e.preventDefault();
+      openQuickSearch();
+      return;
+    }
+
     if (state.mode === "wizard" && !els.wizardView.hidden && !els.questionView.hidden) {
       const idx = Number(e.key) - 1;
       if (Number.isInteger(idx) && idx >= 0 && idx < 9) {
@@ -2783,7 +3516,7 @@
   els.copyRepoCitationBtn.addEventListener("click", () => {
     const year = new Date().getFullYear();
     const total = allInstruments().length;
-    const cite = `Repositorio de Pruebas Psicológicas — Perú (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana. GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
+    const cite = `Repositorio de Pruebas Psicológicas — Perú (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana (v2.0). GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
     copyTextWithFeedback(els.copyRepoCitationBtn, cite);
   });
 
@@ -2876,14 +3609,22 @@
         hasCatalogParam = true;
       }
     });
+    const viewParam = params.get("view");
+    if (viewParam === "table" || viewParam === "cards") {
+      state.catalogViewMode = viewParam;
+      hasCatalogParam = true;
+    }
     if (hasCatalogParam) {
       syncCatalogControlsFromState();
+      syncCatalogViewButtons();
     }
     return hasCatalogParam;
   }
 
   // Init
   syncThemeButton();
+  syncCatalogViewButtons();
+  initPwaSupport();
   renderNotice();
   populateCatalogFilters();
   state.compareIds = loadStoredCompareIds();

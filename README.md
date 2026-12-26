@@ -4,10 +4,11 @@ Selector web interactivo de **254 instrumentos psicológicos** (`P002`–`P255`)
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 
-## Funcionalidades principales
+## Funcionalidades principales (v2.0)
 
+- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 254 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
 - **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas, chips de historial navegables y ficha final.
-- **Explorar catálogo:** búsqueda insensible a tildes y multipalabra, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con URL compartible de filtros.
+- **Explorar catálogo (Tarjetas y Tabla compacta):** búsqueda insensible a tildes y multipalabra, **chips de filtros activos removibles en 1 clic**, filtros colapsables en móvil, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con paginación progresiva y URL compartible (`?view=table`, etc.).
 - **Comparador lado a lado (2 a 3 pruebas):** bandeja flotante persistente (`localStorage`), tabla comparativa completa, selector para agregar una 3.ª prueba y exportación en texto plano o enlace directo (`?compare=P037,P038`).
 - **Mi batería (favoritos):** guarda tus instrumentos, estima ítems/tiempo total, comparte por enlace (`?battery=P037,P038`) y exporta a **resumen de texto**, **CSV (Excel)**, **RIS (Zotero/Mendeley)**, **BibTeX** o **impresión/PDF**.
 - **Enlaces directos por prueba:** `?id=P037` abre directamente la ficha del instrumento con recomendaciones relacionadas.

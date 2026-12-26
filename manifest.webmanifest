@@ -1,0 +1,21 @@
+{
+  "name": "Repositorio de Pruebas Psicológicas — Perú",
+  "short_name": "Pruebas Psi PE",
+  "description": "Selector interactivo de instrumentos psicológicos con evidencia psicométrica en población peruana (funciona sin conexión).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0f766e",
+  "lang": "es-PE",
+  "categories": ["education", "medical", "reference"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -15,7 +15,11 @@
   <meta name="twitter:title" content="Repositorio de Pruebas Psicológicas — Perú" />
   <meta name="twitter:description" content="Selector interactivo de instrumentos psicológicos validados en Perú para investigación y práctica aplicada." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=24" />
   <script>
     (function () {
       try {
@@ -32,13 +36,24 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-badge">v1.0</span>
+        <span class="brand-badge">v2.0</span>
         <div>
-          <h1>Selector de Pruebas Psicológicas</h1>
+          <div class="brand-title-row">
+            <h1>Selector de Pruebas Psicológicas</h1>
+            <span id="offlineBadge" class="offline-pill" hidden title="Trabajando con la copia local sin conexión">Sin conexión</span>
+          </div>
           <p class="subtitle" id="catalogSubtitle">Instrumentos con evidencia psicométrica en población peruana</p>
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="quickSearchBtn" class="btn btn-quick-search btn-sm" title="Búsqueda rápida global (Ctrl+K o /)" aria-label="Abrir búsqueda rápida">
+          <span class="quick-search-icon" aria-hidden="true">⌕</span>
+          <span>Buscar…</span>
+          <kbd class="shortcut-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" id="pwaInstallBtn" class="btn btn-outline btn-sm" hidden title="Instalar aplicación para uso sin conexión">
+          Instalar app
+        </button>
         <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">
           🌙 Oscuro
         </button>
@@ -118,113 +133,128 @@
               placeholder="Buscar por sigla, nombre, constructo, autor o ciudad (ej. PHQ-9, Arequipa, depresión, Ventura-León)..."
               aria-label="Buscar instrumento"
             />
+            <button type="button" id="toggleFiltersBtn" class="btn btn-secondary btn-sm filters-mobile-toggle" aria-expanded="false" aria-controls="filtersCollapseWrap">
+              Filtros <span id="filtersActiveBadge" class="filters-count-badge" hidden>0</span>
+            </button>
             <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">
               Limpiar filtros
             </button>
           </div>
 
-          <div class="filters-grid">
-            <label class="filter-field">
-              <span>Dominio</span>
-              <select id="filterDominio">
-                <option value="">Todos</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Propósito / Uso</span>
-              <select id="filterUso">
-                <option value="">Todos</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Grupo etario</span>
-              <select id="filterEdad">
-                <option value="">Todas las edades</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Tipo de permiso</span>
-              <select id="filterPermiso">
-                <option value="">Todos</option>
-                <option value="libre_directo">Libre directo (sin trámite)</option>
-                <option value="solicitud_autor">Solicitud al autor</option>
-                <option value="licencia_editorial">Licencia editorial</option>
-                <option value="solo_libre">Cualquier acceso libre (sin licencia)</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Semáforo normativo</span>
-              <select id="filterSemaforo">
-                <option value="">Todos</option>
-                <option value="verde">Verde · Vigente en Perú</option>
-                <option value="ambar">Ámbar · Tesis locales / Por actualizar</option>
-                <option value="rojo">Alerta · Desactualizado o sin baremos</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Nivel aplicador (A/B/C)</span>
-              <select id="filterNivel">
-                <option value="">Todos</option>
-                <option value="A">Apto Nivel A (A o A/B)</option>
-                <option value="B">Apto Nivel B (A, A/B o B)</option>
-                <option value="C_only">Especialista Nivel C (B/C o C)</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Duración</span>
-              <select id="filterTiempo">
-                <option value="">Todas</option>
-                <option value="breve">Breve (≤ 10 min)</option>
-                <option value="moderado">Moderado (11–25 min)</option>
-                <option value="extenso">Extenso (26+ min)</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Perfil</span>
-              <select id="filterPerfil">
-                <option value="">Todos</option>
-                <option value="aplicativo">Apto fines aplicativos</option>
-                <option value="solo_inv">Solo investigación / Tamizaje grupal</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Revisiones / Metaanálisis</span>
-              <select id="filterRevision">
-                <option value="">Todos</option>
-                <option value="con_evidencia">Con revisión o metaanálisis</option>
-                <option value="sin_sintesis_peru">Sin síntesis específica en Perú</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Contexto / Idioma</span>
-              <select id="filterContexto">
-                <option value="">Todos</option>
-                <option value="quechua">Con adaptación en quechua / lenguas originarias</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Enlace / DOI</span>
-              <select id="filterEnlace">
-                <option value="">Todos</option>
-                <option value="con_enlace">Con DOI o estudio público</option>
-              </select>
-            </label>
-            <label class="filter-field">
-              <span>Ordenar por</span>
-              <select id="sortCatalog">
-                <option value="default">Orden del catálogo (ID)</option>
-                <option value="semaforo">Semáforo verde primero</option>
-                <option value="tiempo_asc">Menor duración primero</option>
-                <option value="items_asc">Menor n.º de ítems primero</option>
-                <option value="revisiones">Con revisión / metaanálisis primero</option>
-                <option value="sigla_asc">Sigla (A–Z)</option>
-              </select>
-            </label>
+          <div id="filtersCollapseWrap" class="filters-collapse-wrap">
+            <div class="filters-grid">
+              <label class="filter-field">
+                <span>Dominio</span>
+                <select id="filterDominio">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Propósito / Uso</span>
+                <select id="filterUso">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Grupo etario</span>
+                <select id="filterEdad">
+                  <option value="">Todas las edades</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Tipo de permiso</span>
+                <select id="filterPermiso">
+                  <option value="">Todos</option>
+                  <option value="libre_directo">Libre directo (sin trámite)</option>
+                  <option value="solicitud_autor">Solicitud al autor</option>
+                  <option value="licencia_editorial">Licencia editorial</option>
+                  <option value="solo_libre">Cualquier acceso libre (sin licencia)</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Semáforo normativo</span>
+                <select id="filterSemaforo">
+                  <option value="">Todos</option>
+                  <option value="verde">Verde · Vigente en Perú</option>
+                  <option value="ambar">Ámbar · Tesis locales / Por actualizar</option>
+                  <option value="rojo">Alerta · Desactualizado o sin baremos</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Nivel aplicador (A/B/C)</span>
+                <select id="filterNivel">
+                  <option value="">Todos</option>
+                  <option value="A">Apto Nivel A (A o A/B)</option>
+                  <option value="B">Apto Nivel B (A, A/B o B)</option>
+                  <option value="C_only">Especialista Nivel C (B/C o C)</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Duración</span>
+                <select id="filterTiempo">
+                  <option value="">Todas</option>
+                  <option value="breve">Breve (≤ 10 min)</option>
+                  <option value="moderado">Moderado (11–25 min)</option>
+                  <option value="extenso">Extenso (26+ min)</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Perfil</span>
+                <select id="filterPerfil">
+                  <option value="">Todos</option>
+                  <option value="aplicativo">Apto fines aplicativos</option>
+                  <option value="solo_inv">Solo investigación / Tamizaje grupal</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Revisiones / Metaanálisis</span>
+                <select id="filterRevision">
+                  <option value="">Todos</option>
+                  <option value="con_evidencia">Con revisión o metaanálisis</option>
+                  <option value="sin_sintesis_peru">Sin síntesis específica en Perú</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Contexto / Idioma</span>
+                <select id="filterContexto">
+                  <option value="">Todos</option>
+                  <option value="quechua">Con adaptación en quechua / lenguas originarias</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Enlace / DOI</span>
+                <select id="filterEnlace">
+                  <option value="">Todos</option>
+                  <option value="con_enlace">Con DOI o estudio público</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Ordenar por</span>
+                <select id="sortCatalog">
+                  <option value="default">Orden del catálogo (ID)</option>
+                  <option value="semaforo">Semáforo verde primero</option>
+                  <option value="tiempo_asc">Menor duración primero</option>
+                  <option value="items_asc">Menor n.º de ítems primero</option>
+                  <option value="revisiones">Con revisión / metaanálisis primero</option>
+                  <option value="sigla_asc">Sigla (A–Z)</option>
+                </select>
+              </label>
+            </div>
           </div>
+
+          <div id="activeFilterChips" class="active-filter-chips" hidden aria-label="Filtros activos"></div>
 
           <div class="catalog-summary-bar">
             <span id="catalogCountLabel">Cargando catálogo...</span>
             <div class="catalog-summary-right">
+              <div class="view-switcher" role="group" aria-label="Modo de visualización del catálogo">
+                <button type="button" id="viewCardsBtn" class="view-switch-btn active" aria-pressed="true" title="Ver catálogo en tarjetas">
+                  Tarjetas
+                </button>
+                <button type="button" id="viewTableBtn" class="view-switch-btn" aria-pressed="false" title="Ver catálogo en tabla compacta">
+                  Tabla
+                </button>
+              </div>
               <button type="button" id="copyCatalogLinkBtn" class="btn btn-ghost btn-sm" title="Copiar enlace directo con los filtros actuales">
                 Copiar enlace
               </button>
@@ -241,6 +271,7 @@
         </div>
 
         <div id="catalogGrid" class="catalog-grid"></div>
+        <div id="catalogPagination" class="catalog-pagination" hidden></div>
       </section>
 
       <!-- MODO 3: MAPA / ESTADÍSTICAS DEL CATÁLOGO -->
@@ -433,7 +464,7 @@
     <footer class="app-footer">
       <div class="footer-inner">
         <div>
-          <strong>Selector de Pruebas Psicológicas — Perú (MVP)</strong>
+          <strong>Selector de Pruebas Psicológicas — Perú (v2.0)</strong>
           <p class="footer-note">
             Herramienta de apoyo para estudiantes e investigadores en psicología. Diferencia entre artículos revisados por pares, tesis locales y pruebas con reserva normativa; verifica siempre la fuente original, el nivel de cualificación (A/B/C) y los derechos de autor.
           </p>
@@ -465,9 +496,30 @@
         </div>
       </div>
     </div>
+
+    <!-- PALETA DE BÚSQUEDA RÁPIDA GLOBAL (CTRL+K / /) -->
+    <div id="quickSearchModal" class="qs-modal" hidden role="dialog" aria-modal="true" aria-labelledby="quickSearchLabel">
+      <div id="quickSearchBackdrop" class="qs-backdrop"></div>
+      <div class="qs-dialog">
+        <div class="qs-input-row">
+          <span class="qs-icon" aria-hidden="true">⌕</span>
+          <label id="quickSearchLabel" for="quickSearchInput" class="sr-only">Búsqueda rápida de instrumentos y acciones</label>
+          <input
+            type="search"
+            id="quickSearchInput"
+            class="qs-input"
+            placeholder="Ir rápido a una prueba (PHQ-9, RAVLT, quechua, Cusco, burnout) o acción…"
+            autocomplete="off"
+          />
+          <button type="button" id="quickSearchCloseBtn" class="btn btn-ghost btn-sm" aria-label="Cerrar búsqueda rápida">Esc</button>
+        </div>
+        <div id="quickSearchMeta" class="qs-meta">Usa ↑ ↓ para navegar, Enter para abrir y Esc para cerrar.</div>
+        <div id="quickSearchResults" class="qs-results" role="listbox" aria-label="Resultados de búsqueda rápida"></div>
+      </div>
+    </div>
   </div>
 
-  <script src="data.js?v=23"></script>
-  <script src="app.js?v=22"></script>
+  <script src="data.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
