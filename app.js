@@ -850,6 +850,7 @@
 
   function switchMode(newMode) {
     state.mode = newMode;
+    state.selectedResultId = null;
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
@@ -875,7 +876,7 @@
       els.resetBtn.hidden = true;
       renderCatalogGrid();
     } else {
-      setUrlParam(null);
+      setUrlParam({ tab: "stats" });
       els.resetBtn.hidden = true;
       renderStatsView();
     }
@@ -1635,9 +1636,13 @@
     state.resultOrigin = origin || state.mode;
     const activeTrack =
       state.resultOrigin === "wizard" && state.track ? state.track : "aplicativo";
-    const inst = state.selectedResultId
-      ? catalog.instruments[state.selectedResultId] || primary
-      : primary;
+    if (state.resultOrigin !== "wizard") {
+      state.selectedResultId = null;
+    }
+    const inst =
+      state.resultOrigin === "wizard" && state.selectedResultId
+        ? catalog.instruments[state.selectedResultId] || primary
+        : primary;
     if (!inst) return;
 
     els.wizardView.hidden = state.resultOrigin !== "wizard";
@@ -1661,6 +1666,12 @@
       renderHistoryChips();
       els.resultBackBtn.textContent = "← Cambiar última respuesta";
       els.restartResultBtn.hidden = false;
+    } else if (state.resultOrigin === "battery") {
+      els.resultBackBtn.textContent = "← Volver a mis baterías";
+      els.restartResultBtn.hidden = true;
+    } else if (state.resultOrigin === "compare") {
+      els.resultBackBtn.textContent = "← Volver al comparador";
+      els.restartResultBtn.hidden = true;
     } else {
       els.resultBackBtn.textContent = "← Volver al catálogo";
       els.restartResultBtn.hidden = true;
@@ -2036,10 +2047,14 @@
     if (!els.catalogView.hidden) {
       renderCatalogGrid();
     }
+    if (!els.batteryView.hidden) {
+      renderBatteryView();
+    }
     if (!els.compareView.hidden) {
       if (state.compareIds.length < 2) {
         closeCompareView();
       } else {
+        setUrlParam({ compare: state.compareIds.join(",") });
         renderCompareTable();
       }
     }
@@ -2050,8 +2065,9 @@
     renderCompareTray();
     if (!els.compareView.hidden) {
       closeCompareView();
-    } else if (!els.catalogView.hidden) {
-      renderCatalogGrid();
+    } else {
+      if (!els.catalogView.hidden) renderCatalogGrid();
+      if (!els.batteryView.hidden) renderBatteryView();
     }
   }
 
@@ -2072,10 +2088,13 @@
       goPickAnotherForCompare();
       return;
     }
+    state.selectedResultId = null;
     if (origin) {
       state.compareOrigin = origin;
     } else if (!els.resultView.hidden) {
       state.compareOrigin = "result";
+    } else if (!els.batteryView.hidden) {
+      state.compareOrigin = "battery";
     } else if (!els.catalogView.hidden) {
       state.compareOrigin = "catalog";
     } else {
@@ -2102,6 +2121,10 @@
         showResult(inst, allInstruments(), state.resultOrigin);
         return;
       }
+    }
+    if (state.compareOrigin === "battery") {
+      openBatteryView(state.batteryOrigin);
+      return;
     }
     if (state.compareOrigin === "wizard") {
       els.wizardView.hidden = false;
@@ -2145,7 +2168,7 @@
       viewBtn.className = "btn btn-outline btn-sm";
       viewBtn.textContent = "Ver ficha";
       viewBtn.addEventListener("click", () => {
-        showResult(inst, items, "catalog");
+        showResult(inst, items, "compare");
       });
 
       const rmBtn = document.createElement("button");
@@ -2542,6 +2565,7 @@
   }
 
   function openBatteryView(origin, openThesis = false) {
+    state.selectedResultId = null;
     if (origin) {
       state.batteryOrigin = origin;
     } else if (!els.resultView.hidden) {
@@ -3055,7 +3079,7 @@
       viewBtn.type = "button";
       viewBtn.className = "btn btn-outline btn-sm";
       viewBtn.textContent = "Ver ficha";
-      viewBtn.addEventListener("click", () => showResult(inst, items, "catalog"));
+      viewBtn.addEventListener("click", () => showResult(inst, items, "battery"));
 
       const isCmp = state.compareIds.includes(inst.id);
       const cmpBtn = document.createElement("button");
@@ -3464,6 +3488,16 @@
     ].join("\n");
   }
 
+  function lowercaseInitial(str) {
+    const clean = String(str || "").trim();
+    if (!clean) return "";
+    // Preserve acronyms at the start (e.g., IA, TDAH, TEPT, CIE-11, LGBTIQ+)
+    if (/^[A-ZÁÉÍÓÚÑ0-9+-]{2,}(?:\b|\/|-)/.test(clean)) {
+      return clean;
+    }
+    return clean.charAt(0).toLowerCase() + clean.slice(1);
+  }
+
   function buildThesisParagraph(inst) {
     const revNote =
       inst.revisionesMeta &&
@@ -3472,7 +3506,7 @@
         ? `Síntesis vinculadas: ${inst.revisionesMeta.referencias.map((r) => r.cita).join(" ")}`
         : "";
     return [
-      `Para evaluar ${inst.constructo.toLowerCase()}, se seleccionó el ${inst.nombre} (${inst.sigla}), desarrollado originalmente por ${inst.autores} (${inst.anioOriginal}) y compuesto por ${inst.numItems} ítems (${inst.tiempo} min aprox., aplicación ${inst.aplicacion.toLowerCase()}).`,
+      `Para evaluar ${lowercaseInitial(inst.constructo)}, se seleccionó el ${inst.nombre} (${inst.sigla}), desarrollado originalmente por ${inst.autores} (${inst.anioOriginal}) y compuesto por ${inst.numItems} ítems (${inst.tiempo} min aprox., aplicación ${lowercaseInitial(inst.aplicacion)}).`,
       `En el contexto peruano, el instrumento cuenta con antecedentes psicométricos reportados por ${inst.adaptacionPeru}.`,
       `En dichas muestras se informaron evidencias de confiabilidad (${inst.confiabilidad}) y de validez (${inst.validez}), con referencias normativas basadas en ${inst.baremos} [estado: ${inst.vigencia}].`,
       revNote,
@@ -3484,11 +3518,31 @@
 
   async function copyTextWithFeedback(buttonEl, text) {
     try {
-      await navigator.clipboard.writeText(text);
-      const original = buttonEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        if (!ok) throw new Error("copy failed");
+      }
+      if (!buttonEl.dataset.originalLabel) {
+        buttonEl.dataset.originalLabel = buttonEl.textContent;
+      }
+      if (buttonEl._copyTimer) {
+        clearTimeout(buttonEl._copyTimer);
+      }
       buttonEl.textContent = "Copiado";
-      setTimeout(() => {
-        buttonEl.textContent = original;
+      buttonEl._copyTimer = setTimeout(() => {
+        buttonEl.textContent = buttonEl.dataset.originalLabel || buttonEl.textContent;
+        delete buttonEl.dataset.originalLabel;
+        buttonEl._copyTimer = null;
       }, 1600);
     } catch {
       alert("No se pudo copiar automáticamente.");
@@ -3496,6 +3550,22 @@
   }
 
   function goBack() {
+    if (state.resultOrigin === "battery") {
+      state.selectedResultId = null;
+      els.resultView.hidden = true;
+      openBatteryView(state.batteryOrigin);
+      return;
+    }
+    if (state.resultOrigin === "compare") {
+      state.selectedResultId = null;
+      els.resultView.hidden = true;
+      if (state.compareIds.length >= 2) {
+        openCompareView(state.compareOrigin);
+      } else {
+        switchMode("catalog");
+      }
+      return;
+    }
     if (state.resultOrigin === "catalog") {
       state.selectedResultId = null;
       els.resultView.hidden = true;

@@ -1960,6 +1960,22 @@ kbd {
     align-items: stretch;
   }
 
+  .header-actions {
+    justify-content: flex-start;
+  }
+
+  .mode-tabs {
+    width: 100%;
+    display: flex;
+  }
+
+  .mode-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 0.82rem;
+  }
+
   .shortcut-kbd {
     display: none;
   }

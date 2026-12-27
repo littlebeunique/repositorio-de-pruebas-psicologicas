@@ -164,6 +164,50 @@ if (catalog && catalog.instruments) {
   if (typeof catalog.total === "number" && catalog.total !== total) {
     errors.push(`catalog.total (${catalog.total}) no coincide con el número real de instrumentos (${total})`);
   }
+
+  // 4. Verify duplicate HTML IDs
+  const htmlIds = [...htmlSrc.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const seenHtmlIds = new Set();
+  for (const hid of htmlIds) {
+    if (seenHtmlIds.has(hid)) {
+      errors.push(`ID duplicado en index.html: "${hid}"`);
+    }
+    seenHtmlIds.add(hid);
+  }
+
+  // 5. Verify BATTERY_TEMPLATES IDs in app.js exist in catalog
+  const tplMatch = appSrc.match(/const BATTERY_TEMPLATES = (\[[\s\S]*?\n  \]);/);
+  if (tplMatch) {
+    try {
+      const templates = vm.runInNewContext(tplMatch[1], {});
+      for (const tpl of templates) {
+        for (const tid of tpl.ids || []) {
+          if (!catalog.instruments[tid]) {
+            errors.push(`Plantilla "${tpl.id}" referencia ID inexistente: "${tid}"`);
+          }
+        }
+      }
+    } catch (err) {
+      warnings.push(`No se pudo analizar BATTERY_TEMPLATES: ${err.message}`);
+    }
+  }
+
+  // 6. Verify index.html and sw.js cache-busting versions match
+  if (fs.existsSync(path.join(rootDir, "sw.js"))) {
+    const swSrc = readRepoFile("sw.js");
+    const htmlAssets = [
+      ...htmlSrc.matchAll(/(?:href|src)="((?:styles\.css|data\.js|app\.js)\?v=\d+)"/g)
+    ].map((m) => m[1]);
+    const swAssets = [
+      ...swSrc.matchAll(/"\.\/((?:styles\.css|data\.js|app\.js)\?v=\d+)"/g)
+    ].map((m) => m[1]);
+    if (htmlAssets.join(",") !== swAssets.join(",")) {
+      errors.push(
+        `Desfase de versiones de caché entre index.html (${htmlAssets.join(", ")}) y sw.js (${swAssets.join(", ")})`
+      );
+    }
+  }
+
   console.log(
     `Catálogo verificado: ${total} instrumentos | ${referencedIds.length} IDs DOM | ${publicLinks} enlaces públicos/DOI`
   );
