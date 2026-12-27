@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
   <script>
     (function () {
       try {
@@ -39,40 +39,43 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-badge">v2.0</span>
-        <div>
+        <span class="brand-badge">PE</span>
+        <div class="brand-copy">
           <div class="brand-title-row">
-            <h1>Selector de Pruebas Psicológicas</h1>
+            <h1>Pruebas Psicológicas</h1>
             <span id="offlineBadge" class="offline-pill" hidden title="Trabajando con la copia local sin conexión">Sin conexión</span>
           </div>
-          <p class="subtitle" id="catalogSubtitle">Instrumentos con evidencia psicométrica en población peruana</p>
+          <p class="subtitle sr-only" id="catalogSubtitle">Instrumentos con evidencia psicométrica en población peruana</p>
         </div>
       </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Modo de uso">
+        <button type="button" id="tabWizard" class="mode-tab active" role="tab" aria-selected="true">
+          Asistente
+        </button>
+        <button type="button" id="tabCatalog" class="mode-tab" role="tab" aria-selected="false">
+          Catálogo
+        </button>
+        <button type="button" id="tabStats" class="mode-tab" role="tab" aria-selected="false">
+          Estadísticas
+        </button>
+      </nav>
+
       <div class="header-actions">
         <button type="button" id="quickSearchBtn" class="btn btn-quick-search btn-sm" title="Búsqueda rápida global (Ctrl+K o /)" aria-label="Abrir búsqueda rápida">
           <span class="quick-search-icon" aria-hidden="true">⌕</span>
-          <span>Buscar…</span>
+          <span class="qs-btn-label">Buscar</span>
           <kbd class="shortcut-kbd">Ctrl K</kbd>
         </button>
-        <button type="button" id="pwaInstallBtn" class="btn btn-outline btn-sm" hidden title="Instalar aplicación para uso sin conexión">
-          Instalar app
-        </button>
-        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">
-          🌙 Oscuro
-        </button>
         <button type="button" id="batteryHeaderBtn" class="btn btn-outline btn-sm" title="Ver mi batería de pruebas guardadas">
-          ★ Mi batería (0)
+          ★ Batería (0)
         </button>
-        <a
-          id="suggestIssueLink"
-          class="btn btn-ghost btn-sm"
-          href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new?title=Sugerencia%20de%20prueba%3A%20&body=**Nombre%20y%20sigla%3A**%0A**Constructo%20%2F%20Dominio%3A**%0A**Referencia%20o%20enlace%20de%20validaci%C3%B3n%20en%20Per%C3%BA%3A**%0A**Tipo%20de%20acceso%20(libre%20%2F%20solicitud%20autor%20%2F%20licencia)%3A**%0A**Observaciones%20o%20baremos%3A**"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Sugerir una nueva prueba en GitHub"
-        >
-          + Sugerir prueba
-        </a>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm btn-icon-toggle" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">
+          🌙
+        </button>
+        <button type="button" id="pwaInstallBtn" class="btn btn-ghost btn-sm" hidden title="Instalar aplicación para uso sin conexión">
+          Instalar
+        </button>
         <button type="button" id="resetBtn" class="btn btn-ghost btn-sm" hidden>Reiniciar</button>
       </div>
     </header>
@@ -81,18 +84,13 @@
       <div class="notice-banner info-banner" id="catalogNotice" hidden>
         Cargando catálogo...
       </div>
-
-      <nav class="mode-tabs" role="tablist" aria-label="Modo de uso">
-        <button type="button" id="tabWizard" class="mode-tab active" role="tab" aria-selected="true">
-          Asistente guiado
-        </button>
-        <button type="button" id="tabCatalog" class="mode-tab" role="tab" aria-selected="false">
-          Explorar catálogo
-        </button>
-        <button type="button" id="tabStats" class="mode-tab" role="tab" aria-selected="false">
-          Estadísticas
-        </button>
-      </nav>
+      <a
+        id="suggestIssueLink"
+        class="sr-only"
+        href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new?title=Sugerencia%20de%20prueba%3A%20&body=**Nombre%20y%20sigla%3A**%0A**Constructo%20%2F%20Dominio%3A**%0A**Referencia%20o%20enlace%20de%20validaci%C3%B3n%20en%20Per%C3%BA%3A**%0A**Tipo%20de%20acceso%20(libre%20%2F%20solicitud%20autor%20%2F%20licencia)%3A**%0A**Observaciones%20o%20baremos%3A**"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Sugerir prueba</a>
     </div>
 
     <main class="main-container">
@@ -588,6 +586,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

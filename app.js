@@ -701,7 +701,9 @@
   function syncThemeButton() {
     if (!els.themeToggleBtn) return;
     const dark = isDarkTheme();
-    els.themeToggleBtn.textContent = dark ? "☀️ Claro" : "🌙 Oscuro";
+    els.themeToggleBtn.textContent = dark ? "☀️" : "🌙";
+    els.themeToggleBtn.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    els.themeToggleBtn.title = dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
     els.themeToggleBtn.setAttribute("aria-pressed", String(dark));
   }
 
@@ -1538,48 +1540,36 @@
       top.append(idSpan, semPill);
 
       const title = document.createElement("h3");
-      title.textContent = `${inst.sigla} — ${inst.nombre}`;
+      title.textContent = inst.sigla;
+
+      const fullName = document.createElement("p");
+      fullName.className = "catalog-fullname";
+      fullName.textContent = inst.nombre;
 
       const construct = document.createElement("p");
       construct.className = "catalog-construct";
       construct.textContent = inst.constructo;
 
-      const tags = document.createElement("div");
-      tags.className = "catalog-tags";
-      [
-        inst.estado === "libre" ? "Acceso libre" : "Comercial/Pend.",
+      const metaLine = document.createElement("p");
+      metaLine.className = "catalog-meta-line";
+      const metaParts = [
         `${inst.tiempo} min`,
-        `Edad: ${inst.rangoEdad}`,
-        `Nivel ${inst.nivel}`
-      ].forEach((tagText) => {
-        const tag = document.createElement("span");
-        tag.className = "mini-tag";
-        tag.textContent = tagText;
-        tags.appendChild(tag);
-      });
-
-      if (inst.tipoPermiso === "solicitud_autor") {
-        const pTag = document.createElement("span");
-        pTag.className = "mini-tag mini-tag-accent";
-        pTag.textContent = "Permiso autor";
-        tags.appendChild(pTag);
-      }
-
+        `Nivel ${inst.nivel}`,
+        inst.estado === "libre" ? "Acceso libre" : "Comercial/Pend."
+      ];
       if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
-        const revTag = document.createElement("span");
-        revTag.className = "mini-tag mini-tag-accent";
-        revTag.textContent = `${(inst.revisionesMeta.referencias || []).length} revisión/meta`;
-        tags.appendChild(revTag);
+        metaParts.push(`${(inst.revisionesMeta.referencias || []).length} revisión`);
       }
+      metaLine.textContent = metaParts.join(" · ");
 
-      body.append(top, title, construct, tags);
+      body.append(top, title, fullName, construct, metaLine);
 
       const footer = document.createElement("div");
       footer.className = "catalog-card-footer";
 
       const usoSpan = document.createElement("span");
-      usoSpan.className = "catalog-id";
-      usoSpan.textContent = inst.uso;
+      usoSpan.className = "catalog-age-label";
+      usoSpan.textContent = inst.rangoEdad;
 
       const actions = document.createElement("div");
       actions.className = "catalog-card-actions";
@@ -1588,24 +1578,27 @@
       const batBtn = document.createElement("button");
       batBtn.type = "button";
       batBtn.className = isSaved
-        ? "btn btn-secondary btn-sm btn-compare-active"
-        : "btn btn-ghost btn-sm";
-      batBtn.textContent = isSaved ? "★ Guardada" : "☆ Guardar";
+        ? "btn btn-secondary btn-sm btn-card-icon btn-compare-active"
+        : "btn btn-ghost btn-sm btn-card-icon";
+      batBtn.textContent = isSaved ? "★" : "☆";
       batBtn.title = isSaved ? "Quitar de mi batería" : "Guardar en mi batería";
+      batBtn.setAttribute("aria-label", batBtn.title);
       batBtn.addEventListener("click", () => toggleBattery(inst.id));
 
       const isCompared = state.compareIds.includes(inst.id);
       const cmpBtn = document.createElement("button");
       cmpBtn.type = "button";
       cmpBtn.className = isCompared
-        ? "btn btn-secondary btn-sm btn-compare-active"
-        : "btn btn-ghost btn-sm";
-      cmpBtn.textContent = isCompared ? "✓ Comparar" : "+ Comparar";
+        ? "btn btn-secondary btn-sm btn-card-icon btn-compare-active"
+        : "btn btn-ghost btn-sm btn-card-icon";
+      cmpBtn.textContent = isCompared ? "✓" : "⇄";
+      cmpBtn.title = isCompared ? "Quitar del comparador" : "Añadir al comparador";
+      cmpBtn.setAttribute("aria-label", cmpBtn.title);
       cmpBtn.addEventListener("click", () => toggleCompare(inst.id));
 
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
-      viewBtn.className = "btn btn-outline btn-sm";
+      viewBtn.className = "btn btn-primary btn-sm";
       viewBtn.textContent = "Ver ficha";
       viewBtn.addEventListener("click", () => {
         showResult(inst, filtered, "catalog");
