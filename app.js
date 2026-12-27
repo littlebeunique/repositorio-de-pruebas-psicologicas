@@ -854,6 +854,7 @@
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
+    renderCompareTray();
 
     const isWizard = newMode === "wizard";
     const isCatalog = newMode === "catalog";
@@ -1652,6 +1653,7 @@
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
+    renderCompareTray();
     setUrlParam({ id: inst.id });
 
     if (state.resultOrigin === "wizard") {
@@ -1954,8 +1956,9 @@
     state.compareIds = validIds;
     saveStoredCompareIds();
     const hasAny = validIds.length > 0;
-    els.compareTray.hidden = !hasAny;
-    document.body.classList.toggle("has-compare-tray", hasAny);
+    const showTray = hasAny && els.compareView.hidden;
+    els.compareTray.hidden = !showTray;
+    document.body.classList.toggle("has-compare-tray", showTray);
 
     els.compareTrayLabel.textContent =
       validIds.length === 1
@@ -2091,14 +2094,16 @@
     state.selectedResultId = null;
     if (origin) {
       state.compareOrigin = origin;
-    } else if (!els.resultView.hidden) {
-      state.compareOrigin = "result";
-    } else if (!els.batteryView.hidden) {
-      state.compareOrigin = "battery";
-    } else if (!els.catalogView.hidden) {
-      state.compareOrigin = "catalog";
-    } else {
-      state.compareOrigin = "wizard";
+    } else if (els.compareView.hidden) {
+      if (!els.resultView.hidden) {
+        state.compareOrigin = state.resultOrigin === "compare" ? state.compareOrigin || "catalog" : "result";
+      } else if (!els.batteryView.hidden) {
+        state.compareOrigin = "battery";
+      } else if (!els.catalogView.hidden) {
+        state.compareOrigin = "catalog";
+      } else {
+        state.compareOrigin = "wizard";
+      }
     }
 
     els.wizardView.hidden = true;
@@ -2107,6 +2112,17 @@
     els.resultView.hidden = true;
     els.batteryView.hidden = true;
     els.compareView.hidden = false;
+    if (els.compareBackBtn) {
+      els.compareBackBtn.textContent =
+        state.compareOrigin === "battery"
+          ? "← Volver a mis baterías"
+          : state.compareOrigin === "result"
+            ? "← Volver a la ficha"
+            : state.compareOrigin === "wizard"
+              ? "← Volver al asistente"
+              : "← Volver al catálogo";
+    }
+    renderCompareTray();
     setUrlParam({ compare: valid.map((p) => p.id).join(",") });
     renderCompareTable();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2114,8 +2130,13 @@
 
   function closeCompareView() {
     els.compareView.hidden = true;
+    renderCompareTray();
     setUrlParam(null);
-    if (state.compareOrigin === "result" && els.copyLinkBtn.dataset.instrumentId) {
+    if (
+      state.compareOrigin === "result" &&
+      state.resultOrigin !== "compare" &&
+      els.copyLinkBtn.dataset.instrumentId
+    ) {
       const inst = catalog.instruments[els.copyLinkBtn.dataset.instrumentId];
       if (inst) {
         showResult(inst, allInstruments(), state.resultOrigin);
@@ -2568,14 +2589,16 @@
     state.selectedResultId = null;
     if (origin) {
       state.batteryOrigin = origin;
-    } else if (!els.resultView.hidden) {
-      state.batteryOrigin = "result";
-    } else if (!els.compareView.hidden) {
-      state.batteryOrigin = "compare";
-    } else if (!els.catalogView.hidden) {
-      state.batteryOrigin = "catalog";
-    } else {
-      state.batteryOrigin = "wizard";
+    } else if (els.batteryView.hidden) {
+      if (!els.resultView.hidden) {
+        state.batteryOrigin = state.resultOrigin === "battery" ? state.batteryOrigin || "catalog" : "result";
+      } else if (!els.compareView.hidden) {
+        state.batteryOrigin = "compare";
+      } else if (!els.catalogView.hidden) {
+        state.batteryOrigin = "catalog";
+      } else {
+        state.batteryOrigin = "wizard";
+      }
     }
 
     if (openThesis) {
@@ -2588,6 +2611,7 @@
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = false;
+    renderCompareTray();
     syncBatteryUrl();
     renderBatteryView();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2595,7 +2619,11 @@
 
   function closeBatteryView() {
     els.batteryView.hidden = true;
-    if (state.batteryOrigin === "result" && els.copyLinkBtn.dataset.instrumentId) {
+    if (
+      state.batteryOrigin === "result" &&
+      state.resultOrigin !== "battery" &&
+      els.copyLinkBtn.dataset.instrumentId
+    ) {
       const inst = catalog.instruments[els.copyLinkBtn.dataset.instrumentId];
       if (inst) {
         showResult(inst, allInstruments(), state.resultOrigin);
