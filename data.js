@@ -1,5 +1,5 @@
 window.PRUEBAS_CATALOG = {
-  "source": "Repositorio de Pruebas Psicológicas — Perú (actualizado 2026-12-26)",
+  "source": "Repositorio de Pruebas Psicológicas — Perú (actualizado 2026-12-28)",
   "total": 254,
   "instruments": {
     "P002": {
@@ -857,7 +857,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Verificar titular de derechos / editorial correspondiente (distribuidores autorizados en Perú: Librería EYA / Giunti)"
+      "contactoPermiso": "PAR Inc. — https://www.parinc.com/products/IPDE | Correo: copyright@parinc.com | OMS (permisos de traducción/uso internacional)"
     },
     "P023": {
       "id": "P023",
@@ -1424,7 +1424,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Verificar titular de derechos / editorial correspondiente (distribuidores autorizados en Perú: Librería EYA / Giunti)"
+      "contactoPermiso": "Manual Moderno / distribuidor autorizado en Perú: Librería EYA — info@libreriaeya.com | https://libreriaeya.com"
     },
     "P037": {
       "id": "P037",
@@ -4045,7 +4045,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Life Innovations / Prepare-Enrich (titular oficial de FACES IV). Verificar condiciones de licencia para uso clínico o de investigación."
+      "contactoPermiso": "Life Innovations / Prepare-Enrich (David H. Olson) — https://www.facesiv.com | https://www.prepare-enrich.com"
     },
     "P100": {
       "id": "P100",
@@ -5230,7 +5230,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Western Psychological Services (WPS) — titular comercial oficial de CTS2."
+      "contactoPermiso": "Western Psychological Services (WPS) — https://www.wpspublish.com/cts-conflict-tactics-scales | Correo: custsvc@wpspublish.com"
     },
     "P129": {
       "id": "P129",
@@ -5273,7 +5273,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Riverside Insights (titular oficial de Bender-II) o editoriales distribuidoras autorizadas en Perú."
+      "contactoPermiso": "Riverside Insights (titular oficial Bender-II) — https://store.riversideinsights.com/shop/bender-gestalt-ii | Distribuidor Perú: Librería EYA (info@libreriaeya.com)"
     },
     "P130": {
       "id": "P130",
@@ -5442,7 +5442,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Optum / QualityMetric (titular oficial de SF-36). Verificar condiciones para uso académico."
+      "contactoPermiso": "QualityMetric / IQVIA (SF-36v2) — https://eprovide.mapi-trust.org/instruments/sf-36-health-survey (versión SF-36 v1.0 RAND libre en https://www.rand.org/health/surveys/mos/36-item-short-form/scoring.html)"
     },
     "P134": {
       "id": "P134",
@@ -6123,7 +6123,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial / Uso institucional CRED",
-      "contactoPermiso": "Ediciones Universidad Católica de Chile (manual original) / Protocolo operativo CRED disponible en normativa pública MINSA y EsSalud."
+      "contactoPermiso": "Ediciones UC (Pontificia Universidad Católica de Chile) — https://lea.uc.cl/tepsi-test-de-desarrollo-psicomotor-2-5-anos-primera-edicion-2017/p | Protocolo operativo CRED público (MINSA / EsSalud)"
     },
     "P151": {
       "id": "P151",
@@ -6162,7 +6162,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial / Uso institucional CRED",
-      "contactoPermiso": "Protocolo de aplicación incluido en la Norma Técnica CRED del MINSA y documentos técnicos de EsSalud; verificar manual original para fines editoriales."
+      "contactoPermiso": "Ediciones UC (Pontificia Universidad Católica de Chile) — https://lea.uc.cl (buscar EEDP) | Protocolo operativo CRED en Norma Técnica del MINSA / EsSalud"
     },
     "P152": {
       "id": "P152",
@@ -6852,7 +6852,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Western Psychological Services (WPS) — https://www.wpspublish.com (custsvc@wpspublish.com) | Editorial El Manual Moderno (distribuidor Perú: Librería EYA, info@libreriaeya.com)"
     },
     "P169": {
       "id": "P169",
@@ -6893,7 +6893,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Mapi Research Trust (ePROVIDE, licenciatario oficial de GL Assessment) — https://eprovide.mapi-trust.org/instruments/general-health-questionnaire | Correo: PROinformation@mapi-trust.org"
     },
     "P170": {
       "id": "P170",
@@ -6934,7 +6934,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Giunti Psychometrics Perú (Pearson Clinical) — https://www.giuntipsy.com | Pearson Assessments (https://www.pearsonassessments.com)"
     },
     "P171": {
       "id": "P171",
@@ -6975,7 +6975,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "Mapi Research Trust (ePROVIDE, licenciatario mundial del Dr. Murray W. Johns) — https://eprovide.mapi-trust.org/instruments/epworth-sleepiness-scale | https://epworthsleepinessscale.com/licenses/ | Correo: PROinformation@mapi-trust.org (licencia gratuita para investigadores/clínicos individuales)"
     },
     "P172": {
       "id": "P172",
@@ -7141,7 +7141,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Giunti Psychometrics Perú (Pearson Clinical) — https://www.giuntipsy.com | Editorial Paidós (distribuidor Perú: Librería EYA, info@libreriaeya.com)"
     },
     "P176": {
       "id": "P176",
@@ -7223,7 +7223,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | PAR Inc.: copyright@parinc.com (https://www.parinc.com)"
     },
     "P178": {
       "id": "P178",
@@ -7303,7 +7303,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | PAR Inc.: copyright@parinc.com (https://www.parinc.com)"
     },
     "P180": {
       "id": "P180",
@@ -7344,7 +7344,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "Mapi Research Trust (ePROVIDE, distribuidor oficial de la Zarit Burden Interview) — https://eprovide.mapi-trust.org/catalog | Correo: PROinformation@mapi-trust.org"
     },
     "P181": {
       "id": "P181",
@@ -7424,7 +7424,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Mind Garden, Inc. — https://www.mindgarden.com/117-maslach-burnout-inventory-mbi | Correo: info@mindgarden.com (licencia por aplicación; descuentos académicos)"
     },
     "P183": {
       "id": "P183",
@@ -7585,7 +7585,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Mind Garden, Inc. — https://www.mindgarden.com/16-multifactor-leadership-questionnaire | Correo: info@mindgarden.com"
     },
     "P187": {
       "id": "P187",
@@ -7989,7 +7989,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Research Press — https://www.researchpress.com/product/hit-how-i-think-questionnaire-2/ | Referencia ePROVIDE: https://eprovide.mapi-trust.org/instruments/how-i-think-questionnaire"
     },
     "P197": {
       "id": "P197",
@@ -8109,7 +8109,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | https://web.teaediciones.com"
     },
     "P200": {
       "id": "P200",
@@ -8230,7 +8230,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | Editorial Paidós (Librería EYA, info@libreriaeya.com)"
     },
     "P203": {
       "id": "P203",
@@ -8270,7 +8270,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | PAR Inc.: copyright@parinc.com (https://www.parinc.com)"
     },
     "P204": {
       "id": "P204",
@@ -8552,7 +8552,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Editorial Paidós (adaptación hispanoamericana) / Distribuidor en Perú: Librería EYA — info@libreriaeya.com | https://libreriaeya.com"
     },
     "P211": {
       "id": "P211",
@@ -8874,7 +8874,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | https://web.teaediciones.com"
     },
     "P219": {
       "id": "P219",
@@ -9038,7 +9038,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | https://web.teaediciones.com"
     },
     "P223": {
       "id": "P223",
@@ -9161,7 +9161,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "PRO-ED, Inc. — https://proedinc.com/products-11870.html | Correo: testquestion@proedinc.com | Editorial Médica Panamericana (versión española)"
     },
     "P226": {
       "id": "P226",
@@ -9279,7 +9279,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "Mapi Research Trust (ePROVIDE, distribución oficial del manual © Mount Sinai School of Medicine) — https://eprovide.mapi-trust.org/instruments/alzheimer-s-disease-assessment-scale-cognitive-part | Correo: PROinformation@mapi-trust.org"
     },
     "P229": {
       "id": "P229",
@@ -9438,7 +9438,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "Autores: David R. Pederson y Greg Moran (Department of Psychology, Western University, Canadá) — https://www.researchgate.net/profile/Greg-Moran (solicitar materiales y entrenamiento de codificación)"
     },
     "P233": {
       "id": "P233",
@@ -9477,7 +9477,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "Autor: Everett Waters (Department of Psychology, Stony Brook University) — Correo: everett.waters@sunysb.edu | Guía metodológica: https://resref.com/database/psychology/attachment-q-sort-aqs-guide"
     },
     "P234": {
       "id": "P234",
@@ -9760,7 +9760,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Tel: (+51) 912 662 543 | https://web.teaediciones.com"
     },
     "P241": {
       "id": "P241",
@@ -9801,7 +9801,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "licencia_editorial",
       "permisoEtiqueta": "Licencia editorial",
-      "contactoPermiso": "Instrumento bajo licencia comercial o editorial; adquirir protocolos originales a través del editor o distribuidor autorizado."
+      "contactoPermiso": "Hogrefe TEA Ediciones Perú (Nexus Vitalis S.A.C.) — info@nexusvitalis.pe | Autor (investigación): Dr. Pedro R. Gil-Monte (UNIPSICO, Universitat de València) — pedro.gil-monte@uv.es | https://www.uv.es/~unipsico/"
     },
     "P242": {
       "id": "P242",
@@ -10044,7 +10044,7 @@ window.PRUEBAS_CATALOG = {
       },
       "tipoPermiso": "solicitud_autor",
       "permisoEtiqueta": "Solicitud al autor",
-      "contactoPermiso": "Verificar condiciones de uso y solicitar autorización a los autores originales o titulares de derechos cuando aplique uso institucional o comercial."
+      "contactoPermiso": "EuroQol Research Foundation — Registro gratuito para uso académico no comercial en https://euroqol.org/register/ | Guía: https://euroqol.org/register/obtain-eq-5d/how-to-obtain-eq-5d/"
     },
     "P248": {
       "id": "P248",

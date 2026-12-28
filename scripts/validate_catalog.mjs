@@ -158,6 +158,15 @@ if (catalog && catalog.instruments) {
         warnings.push(`[${key}] revisionesMeta marcado con_evidencia pero sin array referencias`);
       }
     }
+
+    if (inst.tipoPermiso !== "libre_directo") {
+      const contact = String(inst.contactoPermiso || "").trim();
+      if (!/https?:\/\/|@|www\.|\.(com|org|pe|es|edu|net)\b/i.test(contact)) {
+        errors.push(
+          `[${key}] Requiere permiso (${inst.tipoPermiso}) pero contactoPermiso no incluye correo ni portal oficial`
+        );
+      }
+    }
   }
 
   const total = Object.keys(catalog.instruments).length;

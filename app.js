@@ -2078,8 +2078,10 @@
       els.recPermissionBadge.textContent = "Licencia editorial";
       els.copyRequestEmailBtn.hidden = false;
     }
-    els.recPermissionContact.textContent =
-      inst.contactoPermiso || "Sin datos de contacto registrados aún.";
+    renderTextWithSafeLinks(
+      els.recPermissionContact,
+      inst.contactoPermiso || "Sin datos de contacto registrados aún."
+    );
     els.copyRequestEmailBtn.dataset.instrumentId = inst.id;
 
     els.recLocationRow.replaceChildren();
@@ -4241,8 +4243,59 @@
     URL.revokeObjectURL(url);
   }
 
+  function renderTextWithSafeLinks(container, text) {
+    container.replaceChildren();
+    const str = String(text || "");
+    const tokenRe = /(https?:\/\/[^\s|()]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+    let lastIdx = 0;
+    let match;
+
+    while ((match = tokenRe.exec(str)) !== null) {
+      if (match.index > lastIdx) {
+        container.appendChild(document.createTextNode(str.slice(lastIdx, match.index)));
+      }
+      let token = match[0];
+      let trailing = "";
+      while (/[.,;:)]$/.test(token)) {
+        trailing = token.slice(-1) + trailing;
+        token = token.slice(0, -1);
+      }
+
+      if (/^https?:\/\//i.test(token) && isSafeHttpUrl(token)) {
+        const a = document.createElement("a");
+        a.href = token;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "inline-issue-link";
+        a.textContent = token;
+        container.appendChild(a);
+      } else if (token.includes("@")) {
+        const a = document.createElement("a");
+        a.href = `mailto:${token}`;
+        a.className = "inline-issue-link";
+        a.textContent = token;
+        container.appendChild(a);
+      } else {
+        container.appendChild(document.createTextNode(token));
+      }
+
+      if (trailing) {
+        container.appendChild(document.createTextNode(trailing));
+      }
+      lastIdx = tokenRe.lastIndex;
+    }
+
+    if (lastIdx < str.length) {
+      container.appendChild(document.createTextNode(str.slice(lastIdx)));
+    }
+  }
+
   function buildPermissionEmail(inst) {
+    const contactLine = inst.contactoPermiso
+      ? `Contacto / Portal registrado: ${inst.contactoPermiso}`
+      : "";
     return [
+      contactLine,
       `Asunto: Solicitud de autorización para uso académico del instrumento ${inst.sigla} (${inst.nombre})`,
       "",
       `Estimado/a ${inst.autores || "titular de derechos"} / equipo responsable:`,
@@ -4259,7 +4312,9 @@
       `[TU NOMBRE]`,
       `[CARRERA / PROGRAMA — UNIVERSIDAD]`,
       `[CORREO INSTITUCIONAL] | [TELÉFONO]`
-    ].join("\n");
+    ]
+      .filter((line, idx) => idx > 0 || Boolean(line))
+      .join("\n");
   }
 
   function lowercaseInitial(str) {
