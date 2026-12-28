@@ -2676,19 +2676,36 @@
 
   function renameActiveBattery() {
     const active = getActiveBattery();
-    const next = window.prompt("Nuevo nombre para esta batería:", active.name);
+    const next = window.prompt(
+      `Nuevo nombre para esta batería (déjalo vacío para volver a "${DEFAULT_BATTERY_NAME}"):`,
+      active.name
+    );
     if (next === null) return;
     const clean = next.trim();
-    if (!clean) return;
-    active.name = clean.slice(0, 80);
+    active.name = clean ? clean.slice(0, 80) : DEFAULT_BATTERY_NAME;
     saveStoredBatteryIds();
+    renderBatteryHeaderCount();
     syncBatteryUrl();
     renderBatteryView();
   }
 
   function deleteActiveBattery() {
-    if (state.batteries.length <= 1) return;
     const active = getActiveBattery();
+    if (state.batteries.length <= 1) {
+      if (active.name === DEFAULT_BATTERY_NAME && active.ids.length === 0) return;
+      const ok = window.confirm(
+        `¿Eliminar la batería "${active.name}" (${active.ids.length} instrumentos) y volver a "${DEFAULT_BATTERY_NAME}" vacía?`
+      );
+      if (!ok) return;
+      state.batteries = [{ id: "default", name: DEFAULT_BATTERY_NAME, ids: [] }];
+      state.activeBatteryId = "default";
+      state.batteryIds = [];
+      renderBatteryHeaderCount();
+      syncBatteryUrl();
+      renderBatteryView();
+      if (!els.catalogView.hidden) renderCatalogGrid();
+      return;
+    }
     const ok = window.confirm(
       `¿Eliminar la batería "${active.name}" (${active.ids.length} instrumentos)? Esta acción no borra tus otras baterías.`
     );
@@ -3142,7 +3159,13 @@
       els.batteryHeading.textContent = active.name;
     }
     if (els.deleteBatteryBtn) {
-      els.deleteBatteryBtn.hidden = state.batteries.length <= 1;
+      const canResetSingle =
+        active.name !== DEFAULT_BATTERY_NAME || active.ids.length > 0;
+      els.deleteBatteryBtn.hidden = state.batteries.length <= 1 && !canResetSingle;
+      els.deleteBatteryBtn.title =
+        state.batteries.length > 1
+          ? "Eliminar esta batería"
+          : "Eliminar esta batería y volver a la batería principal vacía";
     }
   }
 
