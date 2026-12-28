@@ -3475,65 +3475,253 @@
     const semCounts = { verde: 0, ambar: 0, rojo: 0 };
     const permCounts = { libre_directo: 0, solicitud_autor: 0, licencia_editorial: 0 };
     let conRev = 0;
-    let aptoAplicativo = 0;
+    let conEnlace = 0;
     items.forEach((p) => {
       semCounts[getSemaphore(p, "aplicativo").level]++;
       const perm = p.tipoPermiso || (p.estado === "libre" ? "libre_directo" : "licencia_editorial");
       permCounts[perm] = (permCounts[perm] || 0) + 1;
       if (p.revisionesMeta && p.revisionesMeta.estado === "con_evidencia") conRev++;
-      if (isAppliedSuitable(p)) aptoAplicativo++;
+      if (hasPublicLink(p)) conEnlace++;
     });
 
-    els.statsMeta.textContent = `Distribución actual de ${total} instrumentos indexados en ${domainRows.length} dominios.`;
+    const pct = (n) => (total > 0 ? Math.round((n / total) * 100) : 0);
+    const pct1 = (n) => (total > 0 ? ((n / total) * 100).toFixed(1) : "0.0");
 
+    els.statsMeta.textContent = `Cobertura, vigencia normativa y brechas de investigación en ${total} instrumentos.`;
+
+    // 4 KPI Bento cards with SVG icon badges
     els.statsSummaryCards.innerHTML = "";
-    [
-      ["Total instrumentos", `${total}`],
-      ["Dominios cubiertos", `${domainRows.length}`],
-      ["Aptos uso aplicativo", `${aptoAplicativo}`],
-      ["Con revisión / meta", `${conRev}`],
-      ["Baremos vigentes", `${semCounts.verde}`]
-    ].forEach(([lbl, val]) => {
-      const box = document.createElement("div");
-      box.className = "battery-stat";
-      const l = document.createElement("span");
-      l.className = "battery-stat-label";
-      l.textContent = lbl;
+    const kpiDefs = [
+      {
+        tone: "indigo",
+        val: `${total}`,
+        title: "Instrumentos",
+        sub: "Catalogados en Perú",
+        svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+        onClick: null
+      },
+      {
+        tone: "cyan",
+        val: `${domainRows.length}`,
+        title: "Dominios",
+        sub: "Áreas de evaluación",
+        svg: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        onClick: null
+      },
+      {
+        tone: "emerald",
+        val: `${pct(semCounts.verde)}%`,
+        title: "Con baremo vigente",
+        sub: `${semCounts.verde} pruebas vigentes`,
+        svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+        onClick: () => applyStatsFilter("semaforo", "verde")
+      },
+      {
+        tone: "violet",
+        val: `${conEnlace}`,
+        title: "Con DOI / enlace",
+        sub: `${conRev} con revisión o meta`,
+        svg: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        onClick: () => applyStatsFilter("enlace", "con_enlace")
+      }
+    ];
+
+    kpiDefs.forEach((k) => {
+      const box = document.createElement(k.onClick ? "button" : "div");
+      if (k.onClick) {
+        box.type = "button";
+        box.addEventListener("click", k.onClick);
+      }
+      box.className = `stats-kpi-card${k.onClick ? " stats-kpi-clickable" : ""}`;
+
+      const icon = document.createElement("span");
+      icon.className = `domain-icon-badge domain-icon-sm tone-${k.tone}`;
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${k.svg}</svg>`;
+
+      const copy = document.createElement("div");
+      copy.className = "stats-kpi-copy";
       const v = document.createElement("span");
-      v.className = "battery-stat-val";
-      v.textContent = val;
-      box.append(l, v);
+      v.className = "stats-kpi-val";
+      v.textContent = k.val;
+      const t = document.createElement("span");
+      t.className = "stats-kpi-title";
+      t.textContent = k.title;
+      const s = document.createElement("span");
+      s.className = "stats-kpi-sub";
+      s.textContent = k.sub;
+      copy.append(v, t, s);
+
+      box.append(icon, copy);
       els.statsSummaryCards.appendChild(box);
     });
 
-    renderBarChart(els.statsDomainChart, domainRows, total, "", (row) => {
-      applyStatsFilter("dominio", row.value);
+    // Enhanced Domain horizontal bars with domain color dots + percentages
+    const domainColorMap = {
+      indigo: "#818cf8",
+      violet: "#a78bfa",
+      emerald: "#34d399",
+      teal: "#2dd4bf",
+      sky: "#38bdf8",
+      amber: "#fbbf24",
+      blue: "#60a5fa",
+      rose: "#fb7185",
+      orange: "#fb923c",
+      pink: "#f472b6",
+      slate: "#94a3b8",
+      fuchsia: "#e879f9",
+      cyan: "#22d3ee"
+    };
+    const maxDom = Math.max(1, ...domainRows.map((d) => d.count));
+    els.statsDomainChart.innerHTML = "";
+    domainRows.forEach((row) => {
+      const iconMeta = getDomainIconMeta(row.value);
+      const color = domainColorMap[iconMeta.tone] || "#818cf8";
+      const btn = document.createElement("div");
+      btn.className = "bar-row bar-row-clickable stats-domain-row";
+      btn.setAttribute("role", "button");
+      btn.setAttribute("tabindex", "0");
+      btn.setAttribute("aria-label", `Filtrar por dominio ${row.label}: ${row.count} instrumentos`);
+      btn.addEventListener("click", () => applyStatsFilter("dominio", row.value));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          applyStatsFilter("dominio", row.value);
+        }
+      });
+
+      const lblRow = document.createElement("div");
+      lblRow.className = "bar-label-row";
+
+      const left = document.createElement("span");
+      left.className = "stats-domain-name";
+      const dot = document.createElement("span");
+      dot.className = "stats-dot";
+      dot.style.background = color;
+      const txt = document.createElement("span");
+      txt.textContent = row.label;
+      left.append(dot, txt);
+
+      const right = document.createElement("span");
+      right.className = "stats-domain-nums";
+      right.innerHTML = `<span class="stats-muted-num">${row.count}</span> <strong>${pct1(row.count)}%</strong>`;
+
+      lblRow.append(left, right);
+
+      const track = document.createElement("div");
+      track.className = "bar-track stats-bento-track";
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = `${Math.max(4, Math.round((row.count / maxDom) * 100))}%`;
+      fill.style.background = `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 72%, #ffffff))`;
+      track.appendChild(fill);
+
+      btn.append(lblRow, track);
+      els.statsDomainChart.appendChild(btn);
     });
 
-    renderBarChart(
-      els.statsSemaphoreChart,
-      [
-        { label: "Verde · Vigente Perú", value: "verde", count: semCounts.verde, fillClass: "fill-green" },
-        { label: "Ámbar · Tesis local / Por actualizar", value: "ambar", count: semCounts.ambar, fillClass: "fill-amber" },
-        { label: "Alerta · Desactualizado / Sin baremos", value: "rojo", count: semCounts.rojo, fillClass: "fill-red" }
-      ],
-      total,
-      "",
-      (row) => applyStatsFilter("semaforo", row.value)
-    );
+    // Luminous SVG Donut Ring Chart for Semáforo normativo
+    const semDefs = [
+      { key: "verde", label: "Vigente Perú", count: semCounts.verde, color: "#34d399" },
+      { key: "ambar", label: "Tesis / Por actualizar", count: semCounts.ambar, color: "#fbbf24" },
+      { key: "rojo", label: "Alerta / Sin baremos", count: semCounts.rojo, color: "#fb7185" }
+    ];
+    const r = 42;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const segmentsSvg = semDefs
+      .map((seg) => {
+        const frac = total > 0 ? seg.count / total : 0;
+        const len = frac * circ;
+        const dash = `${Math.max(0, len - 2)} ${circ}`;
+        const out = `<circle cx="56" cy="56" r="${r}" fill="none" stroke="${seg.color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 56 56)"/>`;
+        offset += len;
+        return out;
+      })
+      .join("");
 
-    renderBarChart(
-      els.statsPermissionChart,
-      [
-        { label: "Libre directo", value: "libre_directo", count: permCounts.libre_directo, fillClass: "fill-green" },
-        { label: "Solicitud al autor", value: "solicitud_autor", count: permCounts.solicitud_autor, fillClass: "fill-amber" },
-        { label: "Licencia editorial", value: "licencia_editorial", count: permCounts.licencia_editorial, fillClass: "fill-red" }
-      ],
-      total,
-      "",
-      (row) => applyStatsFilter("permiso", row.value)
-    );
+    els.statsSemaphoreChart.innerHTML = "";
+    const donutWrap = document.createElement("div");
+    donutWrap.className = "stats-donut-wrap";
 
+    const svgBox = document.createElement("div");
+    svgBox.className = "stats-donut-svg";
+    svgBox.innerHTML = `
+      <svg viewBox="0 0 112 112" aria-label="Distribución del semáforo normativo">
+        <circle cx="56" cy="56" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="12"/>
+        ${segmentsSvg}
+      </svg>
+      <div class="stats-donut-center">
+        <strong>${pct(semCounts.verde)}%</strong>
+        <span>Vigente</span>
+      </div>
+    `;
+
+    const legend = document.createElement("div");
+    legend.className = "stats-donut-legend";
+    semDefs.forEach((seg) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stats-legend-row";
+      btn.addEventListener("click", () => applyStatsFilter("semaforo", seg.key));
+
+      const left = document.createElement("span");
+      left.className = "stats-legend-label";
+      const dot = document.createElement("span");
+      dot.className = "stats-dot";
+      dot.style.background = seg.color;
+      const txt = document.createElement("span");
+      txt.textContent = seg.label;
+      left.append(dot, txt);
+
+      const val = document.createElement("span");
+      val.className = "stats-legend-val";
+      val.textContent = `${seg.count} (${pct(seg.count)}%)`;
+
+      btn.append(left, val);
+      legend.appendChild(btn);
+    });
+
+    donutWrap.append(svgBox, legend);
+    els.statsSemaphoreChart.appendChild(donutWrap);
+
+    // Segmented Proportional Bar for Acceso y permisos
+    const permDefs = [
+      { key: "libre_directo", label: "Libre directo", count: permCounts.libre_directo, color: "#34d399" },
+      { key: "solicitud_autor", label: "Solicitud autor", count: permCounts.solicitud_autor, color: "#a78bfa" },
+      { key: "licencia_editorial", label: "Licencia", count: permCounts.licencia_editorial, color: "#fb7185" }
+    ];
+
+    els.statsPermissionChart.innerHTML = "";
+    const segBar = document.createElement("div");
+    segBar.className = "stats-seg-bar";
+    permDefs.forEach((seg) => {
+      if (seg.count <= 0) return;
+      const piece = document.createElement("button");
+      piece.type = "button";
+      piece.className = "stats-seg-piece";
+      piece.style.flexGrow = String(seg.count);
+      piece.style.background = seg.color;
+      piece.title = `${seg.label}: ${seg.count} (${pct(seg.count)}%)`;
+      piece.setAttribute("aria-label", `Filtrar por ${seg.label}`);
+      piece.addEventListener("click", () => applyStatsFilter("permiso", seg.key));
+      segBar.appendChild(piece);
+    });
+
+    const permLegend = document.createElement("div");
+    permLegend.className = "stats-perm-legend";
+    permDefs.forEach((seg) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stats-perm-item";
+      btn.addEventListener("click", () => applyStatsFilter("permiso", seg.key));
+      btn.innerHTML = `<span class="stats-perm-top"><span class="stats-dot" style="background:${seg.color}"></span>${seg.label}</span><span class="stats-perm-num">${seg.count} · ${pct(seg.count)}%</span>`;
+      permLegend.appendChild(btn);
+    });
+
+    els.statsPermissionChart.append(segBar, permLegend);
+
+    // Age group coverage
     const ageRows = Object.entries(AGE_LABELS).map(([k, info]) => ({
       label: info.label,
       value: k,
@@ -3544,17 +3732,26 @@
       applyStatsFilter("edad", row.value);
     });
 
+    // Enhanced Brechas insight banner
     const lowDomains = domainRows.filter((d) => d.count <= 4).map((d) => `${d.label} (${d.count})`);
     const sinSintesis = total - conRev;
     els.statsGapsBox.innerHTML = "";
+    const gBody = document.createElement("div");
+    gBody.className = "stats-gaps-copy";
     const gTitle = document.createElement("strong");
-    gTitle.textContent = "Brechas detectadas (oportunidades de investigación en Perú)";
+    gTitle.textContent = "Brechas en Perú · Oportunidades para tesis e investigación";
     const gText = document.createElement("span");
     gText.textContent =
       `Dominios con menor cobertura (≤ 4 pruebas): ${lowDomains.length ? lowDomains.join(", ") : "ninguno"}. ` +
-      `Además, ${sinSintesis} de ${total} instrumentos aún no tienen revisión sistemática o metaanálisis específico en Perú, ` +
-      `y ${semCounts.rojo} requieren cautela normativa (desactualizados o sin baremos locales).`;
-    els.statsGapsBox.append(gTitle, gText);
+      `${sinSintesis} de ${total} instrumentos aún no cuentan con revisión sistemática o metaanálisis en Perú, ` +
+      `y ${semCounts.rojo} requieren cautela normativa.`;
+    gBody.append(gTitle, gText);
+
+    const gBadge = document.createElement("span");
+    gBadge.className = "stats-gap-pill";
+    gBadge.textContent = "Prioridad alta";
+
+    els.statsGapsBox.append(gBody, gBadge);
   }
 
   function csvCell(val) {
