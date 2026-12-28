@@ -1519,8 +1519,73 @@
       return;
     }
 
+    const DOMAIN_ICON_META = {
+      "Emocional/Clínico": {
+        tone: "indigo",
+        svg: '<path d="M22 12h-4l-3 7-4-14-3 7H2"/>'
+      },
+      "Personalidad": {
+        tone: "violet",
+        svg: '<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-7 7-7s7 3.2 7 7"/>'
+      },
+      "Bienestar psicológico": {
+        tone: "emerald",
+        svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+      },
+      "Neuropsicológica": {
+        tone: "teal",
+        svg: '<path d="M9.5 4A2.5 2.5 0 0 0 7 6.5V7a3 3 0 0 0-2 5.2A3 3 0 0 0 7 17v.5A2.5 2.5 0 0 0 9.5 20H12V4H9.5Z"/><path d="M14.5 4A2.5 2.5 0 0 1 17 6.5V7a3 3 0 0 1 2 5.2A3 3 0 0 1 17 17v.5a2.5 2.5 0 0 1-2.5 2.5H12V4h2.5Z"/>'
+      },
+      "Cognitiva": {
+        tone: "sky",
+        svg: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2Z"/>'
+      },
+      "Inteligencia": {
+        tone: "amber",
+        svg: '<polygon points="12 2 15 9 22 9.5 16.8 14.2 18.4 21 12 17.3 5.6 21 7.2 14.2 2 9.5 9 9 12 2"/>'
+      },
+      "Organizacional / Académico": {
+        tone: "blue",
+        svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'
+      },
+      "Adicciones / Conductas de riesgo": {
+        tone: "rose",
+        svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4M12 16h.01"/>'
+      },
+      "Familia": {
+        tone: "orange",
+        svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5M9.5 20v-6h5v6"/>'
+      },
+      "Pareja / Amor e infidelidad": {
+        tone: "pink",
+        svg: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>'
+      },
+      "Forense / Riesgo de violencia": {
+        tone: "slate",
+        svg: '<path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7ZM17 7l-3 7h6l-3-7ZM8 21h8"/>'
+      },
+      "Diversidad sexual y LGBTIQ+": {
+        tone: "fuchsia",
+        svg: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="17" r="1"/>'
+      },
+      "Tecnología / IA": {
+        tone: "cyan",
+        svg: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'
+      }
+    };
+
+    function getDomainIconMeta(domain) {
+      return (
+        DOMAIN_ICON_META[domain] || {
+          tone: "indigo",
+          svg: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'
+        }
+      );
+    }
+
     visible.forEach((inst) => {
       const sem = getSemaphore(inst, "aplicativo");
+      const iconMeta = getDomainIconMeta(inst.dominio);
       const card = document.createElement("article");
       card.className = "catalog-card";
 
@@ -1529,15 +1594,17 @@
       const top = document.createElement("div");
       top.className = "catalog-card-top";
 
-      const idSpan = document.createElement("span");
-      idSpan.className = "catalog-id";
-      idSpan.textContent = `${inst.id} · ${inst.dominio}`;
+      const headLeft = document.createElement("div");
+      headLeft.className = "catalog-card-head";
 
-      const semPill = document.createElement("span");
-      semPill.className = sem.pillClass;
-      semPill.textContent = sem.shortLabel;
+      const iconBadge = document.createElement("span");
+      iconBadge.className = `domain-icon-badge tone-${iconMeta.tone}`;
+      iconBadge.setAttribute("aria-hidden", "true");
+      iconBadge.title = inst.dominio;
+      iconBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
 
-      top.append(idSpan, semPill);
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "catalog-title-wrap";
 
       const title = document.createElement("h3");
       title.textContent = inst.sigla;
@@ -1546,6 +1613,15 @@
       fullName.className = "catalog-fullname";
       fullName.textContent = inst.nombre;
 
+      titleWrap.append(title, fullName);
+      headLeft.append(iconBadge, titleWrap);
+
+      const semPill = document.createElement("span");
+      semPill.className = sem.pillClass;
+      semPill.textContent = sem.shortLabel;
+
+      top.append(headLeft, semPill);
+
       const construct = document.createElement("p");
       construct.className = "catalog-construct";
       construct.textContent = inst.constructo;
@@ -1553,6 +1629,7 @@
       const metaLine = document.createElement("p");
       metaLine.className = "catalog-meta-line";
       const metaParts = [
+        inst.dominio,
         `${inst.tiempo} min`,
         `Nivel ${inst.nivel}`,
         inst.estado === "libre" ? "Acceso libre" : "Comercial/Pend."
@@ -1562,14 +1639,14 @@
       }
       metaLine.textContent = metaParts.join(" · ");
 
-      body.append(top, title, fullName, construct, metaLine);
+      body.append(top, construct, metaLine);
 
       const footer = document.createElement("div");
       footer.className = "catalog-card-footer";
 
       const usoSpan = document.createElement("span");
       usoSpan.className = "catalog-age-label";
-      usoSpan.textContent = inst.rangoEdad;
+      usoSpan.textContent = `${inst.id} · ${inst.rangoEdad}`;
 
       const actions = document.createElement("div");
       actions.className = "catalog-card-actions";
