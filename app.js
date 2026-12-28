@@ -1776,8 +1776,26 @@
       });
     }
 
-    els.recSemaphoreBanner.className = sem.bannerClass;
-    els.recSemaphoreBanner.textContent = sem.explanation;
+    els.recSemaphoreBanner.className = `result-status-inline is-${sem.level}`;
+    els.recSemaphoreBanner.innerHTML = "";
+    const statusDot = document.createElement("span");
+    statusDot.className = "result-status-dot";
+    statusDot.setAttribute("aria-hidden", "true");
+    const statusCopy = document.createElement("span");
+    const statusStrong = document.createElement("strong");
+    statusStrong.textContent =
+      sem.level === "verde"
+        ? "Evidencia vigente en Perú: "
+        : sem.level === "ambar"
+        ? "Evidencia por actualizar: "
+        : "Cautela normativa: ";
+    const statusDetail = document.createTextNode(
+      inst.vigencia
+        ? `${inst.vigencia}.`
+        : sem.explanation.replace(/^Semáforo normativo [A-Z]+[^:]*:\s*/i, "")
+    );
+    statusCopy.append(statusStrong, statusDetail);
+    els.recSemaphoreBanner.append(statusDot, statusCopy);
 
     appendSpecs(els.recSpecs, [
       ["Constructo", inst.constructo],
@@ -1937,11 +1955,14 @@
         ? (pool || []).filter((p) => p.id !== inst.id).slice(0, 6)
         : getRelatedInstruments(inst, pool && pool.length > 1 ? pool : allInstruments(), 6);
     if (els.alternativesHeading) {
-      els.alternativesHeading.textContent =
+      const baseTitle =
         state.resultOrigin === "wizard"
           ? "Otras pruebas que también cumplen tus criterios"
           : "Pruebas relacionadas o alternativas similares";
+      els.alternativesHeading.textContent = `${baseTitle} (${others.length})`;
     }
+    const altDetails = document.getElementById("alternativesDetails");
+    if (altDetails) altDetails.open = false;
     if (others.length > 0) {
       els.alternativesBlock.hidden = false;
       els.alternativesList.innerHTML = "";

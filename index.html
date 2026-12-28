@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=37" />
   <script>
     (function () {
       try {
@@ -365,6 +365,20 @@
 
       <!-- VISTA COMPARTIDA DE FICHA / RECOMENDACIÓN -->
       <section class="card result-card result-dossier" id="resultView" hidden aria-live="polite">
+        <div class="result-top-bar">
+          <button type="button" id="resultBackBtn" class="result-back-pill">
+            ← Volver
+          </button>
+          <div class="result-top-bar-right">
+            <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm">
+              Copiar enlace
+            </button>
+            <button type="button" id="restartResultBtn" class="btn btn-secondary btn-sm">
+              Nueva consulta
+            </button>
+          </div>
+        </div>
+
         <div class="result-hero-bar">
           <div class="result-hero-left">
             <span class="domain-icon-badge result-hero-icon" id="recIconBadge" aria-hidden="true"></span>
@@ -396,7 +410,7 @@
 
         <div class="result-kpi-row" id="recKpis"></div>
 
-        <div class="semaphore-banner" id="recSemaphoreBanner"></div>
+        <div class="result-status-inline" id="recSemaphoreBanner"></div>
 
         <div class="result-grid">
           <div class="info-block">
@@ -436,22 +450,13 @@
         </div>
 
         <div class="alternatives-block" id="alternativesBlock" hidden>
-          <h3 id="alternativesHeading">Otras pruebas que también cumplen tus criterios</h3>
-          <div class="alternatives-list" id="alternativesList"></div>
-        </div>
-
-        <div class="card-footer result-actions">
-          <button type="button" id="resultBackBtn" class="btn btn-ghost btn-sm">
-            ← Volver
-          </button>
-          <div class="right-actions">
-            <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm">
-              Copiar enlace
-            </button>
-            <button type="button" id="restartResultBtn" class="btn btn-secondary btn-sm">
-              Nueva consulta
-            </button>
-          </div>
+          <details class="alternatives-collapse" id="alternativesDetails">
+            <summary class="alternatives-summary">
+              <span id="alternativesHeading">Pruebas relacionadas o alternativas similares</span>
+              <span class="alternatives-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="alternatives-list alternatives-grid" id="alternativesList"></div>
+          </details>
         </div>
       </section>
 
@@ -653,6 +658,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=36"></script>
+  <script src="app.js?v=37"></script>
 </body>
 </html>
