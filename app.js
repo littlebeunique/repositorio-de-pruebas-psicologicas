@@ -1002,11 +1002,33 @@
       els.questionHelp.textContent = step.help;
     }
 
+    const DOMAIN_SHORT_META = {
+      "Emocional/Clínico": "Depresión · ansiedad · estrés",
+      "Bienestar psicológico": "Resiliencia · apoyo · vida",
+      "Organizacional / Académico": "Clima · burnout · estudio",
+      "Personalidad": "Rasgos · estilos · perfil",
+      "Neuropsicológica": "Funciones · desarrollo",
+      "Cognitiva": "Tamizaje · lectura · atención",
+      "Pareja / Amor e infidelidad": "Apego · celos · noviazgo",
+      "Familia": "Funcionalidad · clima",
+      "Adicciones / Conductas de riesgo": "Alcohol · internet · juego",
+      "Forense / Riesgo de violencia": "Riesgo · agresividad",
+      "Inteligencia": "Factor g · aptitudes",
+      "Tecnología / IA": "Uso y actitudes hacia IA",
+      "Diversidad sexual y LGBTIQ+": "Actitudes y discriminación"
+    };
+
+    const isDomainStep = step.id === "dominio";
+    els.optionsContainer.classList.toggle("options-domain-grid", isDomainStep);
     els.optionsContainer.innerHTML = "";
     options.forEach((opt, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = isWelcome ? "option-btn welcome-route-btn" : "option-btn";
+      btn.className = isWelcome
+        ? "option-btn welcome-route-btn"
+        : isDomainStep
+        ? "option-btn domain-choice-card"
+        : "option-btn";
 
       if (isWelcome) {
         const isInv = opt.track === "investigacion";
@@ -1029,6 +1051,33 @@
         copy.append(lbl, sub);
 
         btn.append(ico, copy);
+      } else if (isDomainStep) {
+        const iconMeta = getDomainIconMeta(opt.value);
+        if (opt.description) btn.title = opt.description;
+
+        const dTop = document.createElement("span");
+        dTop.className = "domain-choice-top";
+
+        const ico = document.createElement("span");
+        ico.className = `domain-icon-badge domain-icon-sm tone-${iconMeta.tone}`;
+        ico.setAttribute("aria-hidden", "true");
+        ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
+
+        const cnt = document.createElement("span");
+        cnt.className = "domain-choice-count";
+        cnt.textContent = `${opt.count}`;
+
+        dTop.append(ico, cnt);
+
+        const copy = document.createElement("span");
+        copy.className = "domain-choice-copy";
+        const lbl = document.createElement("strong");
+        lbl.textContent = opt.label;
+        const sub = document.createElement("small");
+        sub.textContent = DOMAIN_SHORT_META[opt.value] || "Ver instrumentos";
+        copy.append(lbl, sub);
+
+        btn.append(dTop, copy);
       } else {
         const keySpan = document.createElement("span");
         keySpan.className = "option-key";

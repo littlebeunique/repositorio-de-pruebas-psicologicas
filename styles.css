@@ -4749,6 +4749,102 @@ kbd {
   border-color: rgba(129, 140, 248, 0.4);
 }
 
+/* =========================================================
+   SELECTOR DE DOMINIOS — GRILLA 3 COLUMNAS (v41)
+   ========================================================= */
+
+.options-domain-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.domain-choice-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.domain-choice-card:hover,
+.domain-choice-card:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(79, 70, 229, 0.42);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.12);
+}
+
+.domain-choice-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.domain-choice-count {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--hairline);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.domain-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.domain-choice-copy strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.domain-choice-copy small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+[data-theme="dark"] .domain-choice-card {
+  background: rgba(22, 31, 58, 0.64);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .domain-choice-card:hover,
+[data-theme="dark"] .domain-choice-card:focus-visible {
+  background: rgba(30, 42, 74, 0.88);
+  border-color: rgba(129, 140, 248, 0.48);
+}
+
+[data-theme="dark"] .domain-choice-count {
+  background: rgba(13, 20, 38, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 900px) {
+  .options-domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .options-domain-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 
 
