@@ -4180,94 +4180,7 @@
 
   // --- BÚSQUEDA RÁPIDA GLOBAL (CTRL+K / /) ---
   function getQuickSearchActions() {
-    return [
-      {
-        kind: "action",
-        title: "Explorar catálogo completo",
-        sub: `Ver las ${allInstruments().length} pruebas con filtros avanzados`,
-        badge: "Navegación",
-        keywords: "catalogo explorar todas pruebas lista tabla tarjetas",
-        run: () => switchMode("catalog")
-      },
-      {
-        kind: "action",
-        title: "Abrir Asistente guiado",
-        sub: "Recomendación paso a paso (investigación o aplicativo)",
-        badge: "Navegación",
-        keywords: "asistente guiado wizard preguntas recomendacion",
-        run: () => switchMode("wizard")
-      },
-      {
-        kind: "action",
-        title: "Ver Estadísticas y brechas en Perú",
-        sub: "Distribución por 13 dominios, semáforo normativo y permisos",
-        badge: "Navegación",
-        keywords: "estadisticas graficos mapa brechas dominios",
-        run: () => switchMode("stats")
-      },
-      {
-        kind: "action",
-        title: `Abrir Mis baterías (${state.batteryIds.length} en activa)`,
-        sub: "Gestiona varias baterías, carga plantillas o exporta a CSV, RIS, BibTeX y Word",
-        badge: "Herramienta",
-        keywords: "bateria baterias favoritos guardadas plantillas exportar ris bibtex csv pdf word",
-        run: () => openBatteryView(state.mode)
-      },
-      {
-        kind: "action",
-        title: "Generar sección «Instrumentos» (APA 7 / Word)",
-        sub: "Redacta el apartado de instrumentos, Tabla 1 y Referencias desde tu batería activa",
-        badge: "Tesis · APA 7",
-        keywords: "apa7 apa 7 word doc tesis instrumentos capitulo tabla referencias generador",
-        run: () => openBatteryView(state.mode, true)
-      },
-      {
-        kind: "action",
-        title: "Ver plantillas de baterías listas para Perú",
-        sub: "6 protocolos en 1 clic: APS, Quechua, Burnout docente, Adulto mayor, Pareja e IA",
-        badge: "Plantillas",
-        keywords: "plantillas protocolos prearmados aps quechua burnout adulto mayor violencia ia",
-        run: () => {
-          openBatteryView(state.mode, false);
-          if (els.batteryTemplatesBlock) {
-            setTimeout(
-              () => els.batteryTemplatesBlock.scrollIntoView({ behavior: "smooth", block: "start" }),
-              60
-            );
-          }
-        }
-      },
-      {
-        kind: "action",
-        title: "Filtrar: Adaptaciones en quechua / lenguas originarias",
-        sub: "Pruebas validadas en contextos interculturales del Perú",
-        badge: "Filtro rápido",
-        keywords: "quechua idioma lenguas originarias cusco puno intercultural",
-        run: () => applyStatsFilter("contexto", "quechua")
-      },
-      {
-        kind: "action",
-        title: "Filtrar: Semáforo verde (Vigente en Perú)",
-        sub: "Solo instrumentos con evidencia y baremos vigentes en Perú",
-        badge: "Filtro rápido",
-        keywords: "verde vigente baremos peru actualizado",
-        run: () => applyStatsFilter("semaforo", "verde")
-      },
-      {
-        kind: "action",
-        title:
-          state.catalogViewMode === "table"
-            ? "Cambiar catálogo a vista Tarjetas"
-            : "Cambiar catálogo a vista Tabla compacta",
-        sub: "Alterna entre tarjetas detalladas y tabla rápida",
-        badge: "Vista",
-        keywords: "vista tabla tarjetas compacta cambiar modo",
-        run: () => {
-          setCatalogViewMode(state.catalogViewMode === "table" ? "cards" : "table");
-          switchMode("catalog");
-        }
-      }
-    ];
+    return [];
   }
 
   function scoreInstrumentQuickSearch(inst, rawNorm, tokens) {
@@ -4340,7 +4253,7 @@
       if (tokens.length === 0) {
         els.quickSearchMeta.textContent = `Catálogo de ${allInstruments().length} pruebas · Usa ↑ ↓ para navegar, Enter para abrir y Esc para cerrar.`;
       } else {
-        els.quickSearchMeta.textContent = `${matchedInstruments.length} instrumentos y ${matchedActions.length} accesos rápidos para "${raw}".`;
+        els.quickSearchMeta.textContent = `${matchedInstruments.length} ${matchedInstruments.length === 1 ? "instrumento" : "instrumentos"} para "${raw}".`;
       }
     }
 
