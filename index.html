@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
   <script>
     (function () {
       try {
@@ -433,23 +433,37 @@
       </section>
       <!-- VISTA MI BATERÍA / FAVORITOS -->
       <section class="card battery-card" id="batteryView" hidden aria-live="polite" aria-label="Mi batería de pruebas">
-        <div class="compare-header">
-          <div>
-            <span class="result-tag">Mis baterías</span>
-            <h2 id="batteryHeading">Instrumentos guardados</h2>
-            <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
+        <div class="compare-header battery-hero-header">
+          <div class="battery-header-left">
+            <span class="battery-header-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="2" width="8" height="4" rx="1"/>
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <path d="m9 14 2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="battery-header-copy">
+              <span class="result-tag">Mis baterías</span>
+              <h2 id="batteryHeading">Instrumentos guardados</h2>
+              <p class="rec-meta" id="batteryMeta">Reúne los instrumentos de tu caso, proyecto o protocolo de tesis.</p>
+            </div>
           </div>
-          <div class="compare-header-actions">
+          <div class="compare-header-actions battery-action-bar">
             <button type="button" id="toggleThesisBuilderBtn" class="btn btn-primary btn-sm" title="Redactar automáticamente el apartado Instrumentos (APA 7) y exportar a Word">
-              Sección Instrumentos (APA 7 / Word)
+              APA 7 / Word
             </button>
-            <button type="button" id="copyBatteryLinkBtn" class="btn btn-secondary btn-sm" title="Copiar enlace compartible con los instrumentos de esta batería">Copiar enlace</button>
-            <button type="button" id="exportBatteryCsvBtn" class="btn btn-secondary btn-sm">Exportar CSV</button>
-            <button type="button" id="exportBatteryRisBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato RIS (Zotero / Mendeley)">Exportar RIS</button>
-            <button type="button" id="exportBatteryBibtexBtn" class="btn btn-secondary btn-sm" title="Descargar referencias en formato BibTeX">Exportar BibTeX</button>
-            <button type="button" id="copyBatteryBtn" class="btn btn-outline btn-sm">Copiar resumen</button>
-            <button type="button" id="printBatteryBtn" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
-            <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm">Vaciar</button>
+            <details class="export-dropdown">
+              <summary class="btn btn-secondary btn-sm">Exportar ▾</summary>
+              <div class="export-dropdown-menu" role="menu">
+                <button type="button" id="exportBatteryCsvBtn" class="export-menu-item" role="menuitem">Exportar CSV</button>
+                <button type="button" id="exportBatteryRisBtn" class="export-menu-item" role="menuitem" title="Descargar referencias en formato RIS (Zotero / Mendeley)">Exportar RIS</button>
+                <button type="button" id="exportBatteryBibtexBtn" class="export-menu-item" role="menuitem" title="Descargar referencias en formato BibTeX">Exportar BibTeX</button>
+                <button type="button" id="copyBatteryBtn" class="export-menu-item" role="menuitem">Copiar resumen</button>
+                <button type="button" id="printBatteryBtn" class="export-menu-item" role="menuitem">Imprimir / PDF</button>
+              </div>
+            </details>
+            <button type="button" id="copyBatteryLinkBtn" class="btn btn-ghost btn-sm" title="Copiar enlace compartible con los instrumentos de esta batería">Enlace</button>
+            <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm" title="Vaciar batería activa">Vaciar</button>
           </div>
         </div>
 
@@ -586,6 +600,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

@@ -1519,70 +1519,6 @@
       return;
     }
 
-    const DOMAIN_ICON_META = {
-      "Emocional/Clínico": {
-        tone: "indigo",
-        svg: '<path d="M22 12h-4l-3 7-4-14-3 7H2"/>'
-      },
-      "Personalidad": {
-        tone: "violet",
-        svg: '<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-7 7-7s7 3.2 7 7"/>'
-      },
-      "Bienestar psicológico": {
-        tone: "emerald",
-        svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
-      },
-      "Neuropsicológica": {
-        tone: "teal",
-        svg: '<path d="M9.5 4A2.5 2.5 0 0 0 7 6.5V7a3 3 0 0 0-2 5.2A3 3 0 0 0 7 17v.5A2.5 2.5 0 0 0 9.5 20H12V4H9.5Z"/><path d="M14.5 4A2.5 2.5 0 0 1 17 6.5V7a3 3 0 0 1 2 5.2A3 3 0 0 1 17 17v.5a2.5 2.5 0 0 1-2.5 2.5H12V4h2.5Z"/>'
-      },
-      "Cognitiva": {
-        tone: "sky",
-        svg: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2Z"/>'
-      },
-      "Inteligencia": {
-        tone: "amber",
-        svg: '<polygon points="12 2 15 9 22 9.5 16.8 14.2 18.4 21 12 17.3 5.6 21 7.2 14.2 2 9.5 9 9 12 2"/>'
-      },
-      "Organizacional / Académico": {
-        tone: "blue",
-        svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'
-      },
-      "Adicciones / Conductas de riesgo": {
-        tone: "rose",
-        svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4M12 16h.01"/>'
-      },
-      "Familia": {
-        tone: "orange",
-        svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5M9.5 20v-6h5v6"/>'
-      },
-      "Pareja / Amor e infidelidad": {
-        tone: "pink",
-        svg: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>'
-      },
-      "Forense / Riesgo de violencia": {
-        tone: "slate",
-        svg: '<path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7ZM17 7l-3 7h6l-3-7ZM8 21h8"/>'
-      },
-      "Diversidad sexual y LGBTIQ+": {
-        tone: "fuchsia",
-        svg: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="17" r="1"/>'
-      },
-      "Tecnología / IA": {
-        tone: "cyan",
-        svg: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'
-      }
-    };
-
-    function getDomainIconMeta(domain) {
-      return (
-        DOMAIN_ICON_META[domain] || {
-          tone: "indigo",
-          svg: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'
-        }
-      );
-    }
-
     visible.forEach((inst) => {
       const sem = getSemaphore(inst, "aplicativo");
       const iconMeta = getDomainIconMeta(inst.dominio);
@@ -3088,6 +3024,70 @@
     });
   }
 
+  const DOMAIN_ICON_META = {
+    "Emocional/Clínico": {
+      tone: "indigo",
+      svg: '<path d="M22 12h-4l-3 7-4-14-3 7H2"/>'
+    },
+    "Personalidad": {
+      tone: "violet",
+      svg: '<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-7 7-7s7 3.2 7 7"/>'
+    },
+    "Bienestar psicológico": {
+      tone: "emerald",
+      svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+    },
+    "Neuropsicológica": {
+      tone: "teal",
+      svg: '<path d="M9.5 4A2.5 2.5 0 0 0 7 6.5V7a3 3 0 0 0-2 5.2A3 3 0 0 0 7 17v.5A2.5 2.5 0 0 0 9.5 20H12V4H9.5Z"/><path d="M14.5 4A2.5 2.5 0 0 1 17 6.5V7a3 3 0 0 1 2 5.2A3 3 0 0 1 17 17v.5a2.5 2.5 0 0 1-2.5 2.5H12V4h2.5Z"/>'
+    },
+    "Cognitiva": {
+      tone: "sky",
+      svg: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2Z"/>'
+    },
+    "Inteligencia": {
+      tone: "amber",
+      svg: '<polygon points="12 2 15 9 22 9.5 16.8 14.2 18.4 21 12 17.3 5.6 21 7.2 14.2 2 9.5 9 9 12 2"/>'
+    },
+    "Organizacional / Académico": {
+      tone: "blue",
+      svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'
+    },
+    "Adicciones / Conductas de riesgo": {
+      tone: "rose",
+      svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4M12 16h.01"/>'
+    },
+    "Familia": {
+      tone: "orange",
+      svg: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5M9.5 20v-6h5v6"/>'
+    },
+    "Pareja / Amor e infidelidad": {
+      tone: "pink",
+      svg: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>'
+    },
+    "Forense / Riesgo de violencia": {
+      tone: "slate",
+      svg: '<path d="M12 3v18M5 7h14M7 7l-3 7h6l-3-7ZM17 7l-3 7h6l-3-7ZM8 21h8"/>'
+    },
+    "Diversidad sexual y LGBTIQ+": {
+      tone: "fuchsia",
+      svg: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="17" r="1"/>'
+    },
+    "Tecnología / IA": {
+      tone: "cyan",
+      svg: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'
+    }
+  };
+
+  function getDomainIconMeta(domain) {
+    return (
+      DOMAIN_ICON_META[domain] || {
+        tone: "indigo",
+        svg: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'
+      }
+    );
+  }
+
   function renderBatteryView() {
     renderBatterySelector();
     renderBatteryTemplates();
@@ -3113,17 +3113,17 @@
     const reqPerm = items.filter((p) => p.tipoPermiso !== "libre_directo").length;
     const conAlerta = items.filter((p) => getSemaphore(p, "aplicativo").level === "rojo").length;
 
-    els.batteryMeta.textContent = `Resumen listo para protocolo, comité de ética o capítulo de Instrumentos (${items.length} ${items.length === 1 ? "instrumento" : "instrumentos"}).`;
+    els.batteryMeta.textContent = `${items.length} ${items.length === 1 ? "prueba" : "pruebas"} · ${itemsSummary.label} ítems · ${totalMin > 0 ? `~${totalMin} min` : "N/D"} · ${conAlerta} ${conAlerta === 1 ? "alerta" : "alertas"}`;
 
     [
-      ["Total pruebas", `${items.length}`],
-      ["Ítems estimados", itemsSummary.label],
-      ["Tiempo estimado", totalMin > 0 ? `~${totalMin} min` : "N/D"],
-      ["Requieren permiso", `${reqPerm} de ${items.length}`],
-      ["Alerta normativa", `${conAlerta}`]
-    ].forEach(([lbl, val]) => {
+      ["Total pruebas", `${items.length}`, "neutral"],
+      ["Ítems estimados", itemsSummary.label, "neutral"],
+      ["Tiempo estimado", totalMin > 0 ? `~${totalMin} min` : "N/D", "neutral"],
+      ["Requieren permiso", `${reqPerm} de ${items.length}`, reqPerm === 0 ? "ok" : "warn"],
+      ["Alerta normativa", `${conAlerta}`, conAlerta === 0 ? "ok" : "danger"]
+    ].forEach(([lbl, val, tone]) => {
       const box = document.createElement("div");
-      box.className = "battery-stat";
+      box.className = `battery-stat battery-stat-${tone}`;
       const l = document.createElement("span");
       l.className = "battery-stat-label";
       l.textContent = lbl;
@@ -3136,42 +3136,66 @@
 
     renderThesisBuilder(items);
 
-    items.forEach((inst) => {
+    items.forEach((inst, idx) => {
       const sem = getSemaphore(inst, "aplicativo");
       const pm = getPermisoMeta(inst);
-      const card = document.createElement("div");
-      card.className = "battery-item";
+      const iconMeta = getDomainIconMeta(inst.dominio);
+      const isExpanded = idx === 0;
 
-      const main = document.createElement("div");
-      main.className = "battery-item-main";
+      const row = document.createElement("div");
+      row.className = `battery-check-row${isExpanded ? " is-open" : ""}`;
 
-      const badges = document.createElement("div");
-      badges.className = "catalog-tags";
-      badges.style.marginTop = "0";
-      const bId = document.createElement("span");
-      bId.className = "mini-tag";
-      bId.textContent = `${inst.id} · ${inst.dominio}`;
+      const head = document.createElement("div");
+      head.className = "battery-check-head";
+
+      const checkMark = document.createElement("span");
+      checkMark.className = "battery-check-mark";
+      checkMark.setAttribute("aria-hidden", "true");
+      checkMark.textContent = "✓";
+
+      const iconBadge = document.createElement("span");
+      iconBadge.className = `domain-icon-badge domain-icon-sm tone-${iconMeta.tone}`;
+      iconBadge.setAttribute("aria-hidden", "true");
+      iconBadge.title = inst.dominio;
+      iconBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
+
+      const info = document.createElement("div");
+      info.className = "battery-check-info";
+
+      const titleLine = document.createElement("div");
+      titleLine.className = "battery-check-title-line";
+
+      const title = document.createElement("strong");
+      title.textContent = inst.sigla;
+
+      const fullName = document.createElement("span");
+      fullName.className = "battery-check-fullname";
+      fullName.textContent = inst.nombre;
+
+      titleLine.append(title, fullName);
+      info.appendChild(titleLine);
+
+      const statusWrap = document.createElement("div");
+      statusWrap.className = "battery-check-meta";
+
       const bSem = document.createElement("span");
       bSem.className = sem.pillClass;
       bSem.textContent = sem.shortLabel;
-      const bPerm = document.createElement("span");
-      bPerm.className = pm.pillClass;
-      bPerm.textContent = pm.label;
-      badges.append(bId, bSem, bPerm);
 
-      const h3 = document.createElement("h3");
-      h3.textContent = `${inst.sigla} — ${inst.nombre}`;
+      const countSpan = document.createElement("span");
+      countSpan.className = "battery-check-count";
+      countSpan.textContent = `${inst.numItems} ítems · ${inst.tiempo} min`;
 
-      const p1 = document.createElement("p");
-      p1.textContent = `Constructo: ${inst.constructo} · Edad: ${inst.rangoEdad} · ${inst.numItems} ítems · ${inst.tiempo} min · Nivel ${inst.nivel}`;
-
-      const p2 = document.createElement("p");
-      p2.textContent = `Evidencia Perú: ${inst.adaptacionPeru} | ${inst.confiabilidad}`;
-
-      main.append(badges, h3, p1, p2);
+      statusWrap.append(bSem, countSpan);
 
       const actions = document.createElement("div");
-      actions.className = "battery-item-actions";
+      actions.className = "battery-check-actions";
+
+      const detailBtn = document.createElement("button");
+      detailBtn.type = "button";
+      detailBtn.className = "btn btn-ghost btn-sm battery-detail-toggle";
+      detailBtn.textContent = isExpanded ? "Detalle ▴" : "Detalle ▾";
+      detailBtn.setAttribute("aria-expanded", String(isExpanded));
 
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
@@ -3182,8 +3206,12 @@
       const isCmp = state.compareIds.includes(inst.id);
       const cmpBtn = document.createElement("button");
       cmpBtn.type = "button";
-      cmpBtn.className = isCmp ? "btn btn-secondary btn-sm btn-compare-active" : "btn btn-ghost btn-sm";
-      cmpBtn.textContent = isCmp ? "✓ Comparar" : "+ Comparar";
+      cmpBtn.className = isCmp
+        ? "btn btn-secondary btn-sm btn-card-icon btn-compare-active"
+        : "btn btn-ghost btn-sm btn-card-icon";
+      cmpBtn.textContent = isCmp ? "✓" : "⇄";
+      cmpBtn.title = isCmp ? "Quitar del comparador" : "Añadir al comparador";
+      cmpBtn.setAttribute("aria-label", cmpBtn.title);
       cmpBtn.addEventListener("click", () => {
         toggleCompare(inst.id);
         renderBatteryView();
@@ -3191,13 +3219,51 @@
 
       const rmBtn = document.createElement("button");
       rmBtn.type = "button";
-      rmBtn.className = "btn btn-ghost btn-sm";
-      rmBtn.textContent = "Quitar";
+      rmBtn.className = "btn btn-ghost btn-sm btn-card-icon battery-remove-btn";
+      rmBtn.textContent = "✕";
+      rmBtn.title = "Quitar de esta batería";
+      rmBtn.setAttribute("aria-label", `Quitar ${inst.sigla} de esta batería`);
       rmBtn.addEventListener("click", () => toggleBattery(inst.id));
 
-      actions.append(viewBtn, cmpBtn, rmBtn);
-      card.append(main, actions);
-      els.batteryList.appendChild(card);
+      actions.append(detailBtn, viewBtn, cmpBtn, rmBtn);
+      head.append(checkMark, iconBadge, info, statusWrap, actions);
+
+      const detail = document.createElement("div");
+      detail.className = "battery-check-detail";
+      detail.hidden = !isExpanded;
+
+      const dBadges = document.createElement("div");
+      dBadges.className = "catalog-tags";
+      dBadges.style.marginTop = "0";
+      const dId = document.createElement("span");
+      dId.className = "mini-tag";
+      dId.textContent = `${inst.id} · ${inst.dominio} · Nivel ${inst.nivel}`;
+      const dAge = document.createElement("span");
+      dAge.className = "mini-tag";
+      dAge.textContent = `Edad: ${inst.rangoEdad}`;
+      const dPerm = document.createElement("span");
+      dPerm.className = pm.pillClass;
+      dPerm.textContent = pm.label;
+      dBadges.append(dId, dAge, dPerm);
+
+      const p1 = document.createElement("p");
+      p1.textContent = `Constructo: ${inst.constructo}`;
+
+      const p2 = document.createElement("p");
+      p2.textContent = `Evidencia Perú: ${inst.adaptacionPeru} | ${inst.confiabilidad}`;
+
+      detail.append(dBadges, p1, p2);
+
+      detailBtn.addEventListener("click", () => {
+        const open = !detail.hidden;
+        detail.hidden = open;
+        row.classList.toggle("is-open", !open);
+        detailBtn.textContent = open ? "Detalle ▾" : "Detalle ▴";
+        detailBtn.setAttribute("aria-expanded", String(!open));
+      });
+
+      row.append(head, detail);
+      els.batteryList.appendChild(row);
     });
   }
 
@@ -4564,4 +4630,13 @@
   } else {
     renderWizardStep();
   }
+
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll("details.export-dropdown[open]").forEach((dd) => {
+      const clickedItem = e.target.closest(".export-menu-item");
+      if (!dd.contains(e.target) || (clickedItem && dd.contains(clickedItem))) {
+        dd.open = false;
+      }
+    });
+  });
 })();

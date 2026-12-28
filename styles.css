@@ -3323,4 +3323,341 @@ kbd {
 [data-theme="dark"] .domain-icon-badge.tone-fuchsia { background: rgba(217, 70, 239, 0.2);  color: #f0abfc; }
 [data-theme="dark"] .domain-icon-badge.tone-cyan    { background: rgba(6, 182, 212, 0.2);   color: #67e8f9; }
 
+/* =========================================================
+   MIS BATERÍAS — PROPUESTA 3 (CHECKLIST COMPACTA) (v32)
+   Encabezado con ícono, menú Exportar ▾, filas compactas
+   desplegables y corrección de ajuste en cabecera.
+   ========================================================= */
+
+/* Corrección de ajuste en cabecera superior (Ctrl K y Batería) */
+.btn-quick-search,
+.shortcut-kbd {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#batteryHeaderBtn {
+  max-width: 175px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#pwaInstallBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Encabezado hero de Mis baterías */
+.battery-hero-header {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.battery-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.battery-header-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 70, 229, 0.14);
+  border: 1px solid rgba(79, 70, 229, 0.26);
+  color: var(--primary);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.battery-header-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.battery-header-copy h2 {
+  margin: 4px 0 2px;
+  font-size: 1.38rem;
+}
+
+.battery-header-copy .rec-meta {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.battery-action-bar {
+  align-items: center;
+  gap: 8px;
+}
+
+/* Menú desplegable Exportar ▾ */
+.export-dropdown {
+  position: relative;
+}
+
+.export-dropdown > summary {
+  list-style: none;
+  user-select: none;
+}
+
+.export-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.export-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 178px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  display: grid;
+  gap: 2px;
+}
+
+.export-menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.export-menu-item:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* KPIs sutiles con acento semántico */
+.battery-stat-ok {
+  border-color: var(--sem-green-border);
+  background: var(--sem-green-bg);
+}
+
+.battery-stat-warn {
+  border-color: var(--sem-amber-border);
+  background: var(--sem-amber-bg);
+}
+
+.battery-stat-danger {
+  border-color: var(--sem-red-border);
+  background: var(--sem-red-bg);
+}
+
+/* Checklist compacta desplegable */
+.battery-list {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.battery-check-row {
+  border-bottom: 1px solid var(--hairline);
+  transition: background-color 0.14s ease;
+}
+
+.battery-check-row:last-child {
+  border-bottom: none;
+}
+
+.battery-check-row:hover,
+.battery-check-row.is-open {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.battery-check-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  flex-wrap: wrap;
+}
+
+.battery-check-mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.domain-icon-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.domain-icon-sm svg {
+  width: 17px;
+  height: 17px;
+}
+
+.battery-check-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.battery-check-title-line {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.battery-check-title-line strong {
+  font-size: 0.96rem;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.battery-check-fullname {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+}
+
+.battery-check-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.battery-check-count {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.battery-check-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.battery-detail-toggle {
+  font-size: 0.78rem;
+  padding: 5px 10px;
+}
+
+.battery-remove-btn:hover {
+  color: #dc2626;
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(254, 242, 242, 0.85);
+}
+
+.battery-check-detail {
+  padding: 2px 16px 15px 82px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  animation: fadeSlide 0.14s ease-out;
+}
+
+.battery-check-detail p {
+  margin: 7px 0 0;
+}
+
+/* Modo oscuro para Propuesta 3 */
+[data-theme="dark"] .battery-header-icon {
+  background: rgba(129, 140, 248, 0.18);
+  border-color: rgba(129, 140, 248, 0.34);
+  color: #c7d2fe;
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .battery-stat-ok {
+  border-color: var(--sem-green-border);
+  background: var(--sem-green-bg);
+}
+
+[data-theme="dark"] .battery-stat-warn {
+  border-color: var(--sem-amber-border);
+  background: var(--sem-amber-bg);
+}
+
+[data-theme="dark"] .battery-stat-danger {
+  border-color: var(--sem-red-border);
+  background: var(--sem-red-bg);
+}
+
+[data-theme="dark"] .export-dropdown-menu {
+  background: rgba(18, 25, 46, 0.96);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme="dark"] .battery-list {
+  background: rgba(14, 21, 39, 0.54);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .battery-check-row {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .battery-check-row:hover,
+[data-theme="dark"] .battery-check-row.is-open {
+  background: rgba(26, 36, 66, 0.62);
+}
+
+[data-theme="dark"] .battery-remove-btn:hover {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(239, 68, 68, 0.16);
+}
+
+@media (max-width: 720px) {
+  .battery-check-detail {
+    padding: 4px 14px 14px 14px;
+  }
+  .battery-check-fullname {
+    max-width: 220px;
+  }
+  .battery-check-meta {
+    width: 100%;
+    padding-left: 32px;
+  }
+  .battery-check-actions {
+    width: 100%;
+    padding-left: 32px;
+    justify-content: flex-start;
+  }
+}
+
+
 
