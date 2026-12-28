@@ -976,6 +976,9 @@
     els.questionView.hidden = false;
     els.resultView.hidden = true;
 
+    const isWelcome = state.history.length === 0 && !state.track;
+    els.wizardView.classList.toggle("is-welcome-step", isWelcome);
+
     const trackLabel =
       state.track === "investigacion"
         ? " · Investigación"
@@ -989,60 +992,90 @@
       els.progressTrack.setAttribute("aria-valuenow", String(pct));
     }
 
-    els.questionContext.textContent = step.context;
-    els.questionTitle.textContent = step.question;
-    els.questionHelp.textContent = step.help;
+    if (isWelcome) {
+      els.questionContext.textContent = `${candidates.length} instrumentos validados en Perú`;
+      els.questionTitle.textContent = "¿Qué instrumento buscas?";
+      els.questionHelp.textContent = "Elige tu enfoque para recibir recomendaciones claras en pocos pasos.";
+    } else {
+      els.questionContext.textContent = step.context;
+      els.questionTitle.textContent = step.question;
+      els.questionHelp.textContent = step.help;
+    }
 
     els.optionsContainer.innerHTML = "";
     options.forEach((opt, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "option-btn";
+      btn.className = isWelcome ? "option-btn welcome-route-btn" : "option-btn";
 
-      const keySpan = document.createElement("span");
-      keySpan.className = "option-key";
-      keySpan.textContent = String(idx + 1);
+      if (isWelcome) {
+        const isInv = opt.track === "investigacion";
+        const ico = document.createElement("span");
+        ico.className = `welcome-route-icon${isInv ? "" : " is-emerald"}`;
+        ico.setAttribute("aria-hidden", "true");
+        ico.innerHTML = isInv
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 7-4-14-3 7H2"/></svg>';
 
-      const content = document.createElement("span");
-      content.className = "option-content";
+        const copy = document.createElement("span");
+        copy.className = "welcome-route-copy";
+        const lbl = document.createElement("strong");
+        lbl.textContent = isInv ? "Investigación" : "Aplicativo";
+        const sub = document.createElement("small");
+        const countTxt = typeof opt.count === "number" ? ` · ${opt.count} pruebas` : "";
+        sub.textContent = isInv
+          ? `Tesis y artículos${countTxt}`
+          : `Clínica, escolar u org.${countTxt}`;
+        copy.append(lbl, sub);
 
-      const top = document.createElement("span");
-      top.className = "option-top";
+        btn.append(ico, copy);
+      } else {
+        const keySpan = document.createElement("span");
+        keySpan.className = "option-key";
+        keySpan.textContent = String(idx + 1);
 
-      const label = document.createElement("span");
-      label.className = "option-label";
-      label.textContent = opt.label;
-      top.appendChild(label);
+        const content = document.createElement("span");
+        content.className = "option-content";
 
-      const metaRight = document.createElement("span");
-      metaRight.className = "option-meta-right";
+        const top = document.createElement("span");
+        top.className = "option-top";
 
-      if (opt.semaphore) {
-        const sem = document.createElement("span");
-        sem.className = opt.semaphore.pillClass;
-        sem.textContent = opt.semaphore.shortLabel;
-        metaRight.appendChild(sem);
+        const label = document.createElement("span");
+        label.className = "option-label";
+        label.textContent = opt.label;
+        top.appendChild(label);
+
+        const metaRight = document.createElement("span");
+        metaRight.className = "option-meta-right";
+
+        if (opt.semaphore) {
+          const sem = document.createElement("span");
+          sem.className = opt.semaphore.pillClass;
+          sem.textContent = opt.semaphore.shortLabel;
+          metaRight.appendChild(sem);
+        }
+
+        if (typeof opt.count === "number" && step.id !== "seleccion_final") {
+          const countBadge = document.createElement("span");
+          countBadge.className = "option-count";
+          countBadge.textContent = `${opt.count} ${opt.count === 1 ? "prueba" : "pruebas"}`;
+          metaRight.appendChild(countBadge);
+        }
+
+        top.appendChild(metaRight);
+        content.appendChild(top);
+
+        if (opt.description) {
+          const desc = document.createElement("span");
+          desc.className = "option-desc";
+          desc.textContent = opt.description;
+          content.appendChild(desc);
+        }
+
+        btn.appendChild(keySpan);
+        btn.appendChild(content);
       }
 
-      if (typeof opt.count === "number" && step.id !== "seleccion_final") {
-        const countBadge = document.createElement("span");
-        countBadge.className = "option-count";
-        countBadge.textContent = `${opt.count} ${opt.count === 1 ? "prueba" : "pruebas"}`;
-        metaRight.appendChild(countBadge);
-      }
-
-      top.appendChild(metaRight);
-      content.appendChild(top);
-
-      if (opt.description) {
-        const desc = document.createElement("span");
-        desc.className = "option-desc";
-        desc.textContent = opt.description;
-        content.appendChild(desc);
-      }
-
-      btn.appendChild(keySpan);
-      btn.appendChild(content);
       btn.addEventListener("click", () => {
         if (opt.track) state.track = opt.track;
         state.history.push({
@@ -1653,6 +1686,7 @@
     if (!inst) return;
 
     els.wizardView.hidden = state.resultOrigin !== "wizard";
+    els.wizardView.classList.remove("is-welcome-step");
     els.questionView.hidden = true;
     els.catalogView.hidden = true;
     els.statsView.hidden = true;
@@ -4826,6 +4860,11 @@
     switchMode("stats");
   } else {
     renderWizardStep();
+  }
+
+  const welcomeSearchBtn = document.getElementById("welcomeSearchBtn");
+  if (welcomeSearchBtn) {
+    welcomeSearchBtn.addEventListener("click", () => openQuickSearch());
   }
 
   document.addEventListener("click", (e) => {

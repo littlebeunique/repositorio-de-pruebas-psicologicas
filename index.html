@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
   <script>
     (function () {
       try {
@@ -143,6 +143,14 @@
           <p class="question-help" id="questionHelp"></p>
 
           <div class="options-grid" id="optionsContainer" role="radiogroup"></div>
+
+          <div class="welcome-search-wrap">
+            <button type="button" id="welcomeSearchBtn" class="welcome-search-pill" aria-label="Buscar por sigla, constructo o ciudad">
+              <span class="welcome-search-icon" aria-hidden="true">⌕</span>
+              <span>O buscar por sigla, constructo o ciudad…</span>
+              <kbd class="shortcut-kbd">Ctrl K</kbd>
+            </button>
+          </div>
 
           <div class="card-footer">
             <button type="button" id="backBtn" class="btn btn-secondary" hidden>
@@ -641,6 +649,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

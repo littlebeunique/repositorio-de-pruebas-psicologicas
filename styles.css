@@ -4085,6 +4085,207 @@ kbd {
   }
 }
 
+/* =========================================================
+   INICIO MINIMALISTA SERENO (v35)
+   Sin barra de progreso ni caja pesada en el paso inicial.
+   ========================================================= */
+
+.welcome-search-wrap {
+  display: none;
+}
+
+#wizardView.is-welcome-step #progressSection {
+  display: none;
+}
+
+#wizardView.is-welcome-step #questionView {
+  max-width: 720px;
+  margin: 56px auto 64px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-align: center;
+}
+
+#wizardView.is-welcome-step .question-context {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+#wizardView.is-welcome-step .question-title {
+  font-size: clamp(1.8rem, 3.6vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+
+#wizardView.is-welcome-step .question-help {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin: 0 auto 34px;
+  max-width: 640px;
+}
+
+#wizardView.is-welcome-step .options-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  text-align: left;
+  margin-bottom: 26px;
+}
+
+.welcome-route-btn {
+  align-items: center;
+  gap: 14px;
+  padding: 19px 22px;
+  border-radius: 20px;
+  background: var(--surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.welcome-route-btn:hover,
+.welcome-route-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.42);
+  box-shadow: var(--shadow-hover);
+}
+
+.welcome-route-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 70, 229, 0.12);
+  color: #4f46e5;
+}
+
+.welcome-route-icon.is-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.welcome-route-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.welcome-route-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.welcome-route-copy strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.welcome-route-copy small {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+#wizardView.is-welcome-step .welcome-search-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.welcome-search-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.welcome-search-pill:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(79, 70, 229, 0.3);
+  color: var(--text);
+}
+
+.welcome-search-icon {
+  color: var(--primary);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+#wizardView.is-welcome-step .card-footer {
+  display: none;
+}
+
+/* Dark mode */
+[data-theme="dark"] .welcome-route-btn {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .welcome-route-btn:hover,
+[data-theme="dark"] .welcome-route-btn:focus-visible {
+  background: rgba(26, 36, 66, 0.82);
+  border-color: rgba(129, 140, 248, 0.48);
+}
+
+[data-theme="dark"] .welcome-route-icon {
+  background: rgba(129, 140, 248, 0.2);
+  color: #a5b4fc;
+}
+
+[data-theme="dark"] .welcome-route-icon.is-emerald {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .welcome-search-pill {
+  background: rgba(24, 34, 60, 0.56);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .welcome-search-pill:hover {
+  background: rgba(34, 48, 82, 0.82);
+  border-color: rgba(129, 140, 248, 0.38);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  #wizardView.is-welcome-step #questionView {
+    margin: 28px auto 40px;
+  }
+  #wizardView.is-welcome-step .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .welcome-search-pill {
+    font-size: 0.78rem;
+    padding: 9px 14px;
+  }
+}
+
+
 
 
 
