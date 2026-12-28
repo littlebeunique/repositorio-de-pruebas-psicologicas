@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
   <script>
     (function () {
       try {
@@ -452,6 +452,9 @@
             <p class="rec-meta" id="compareMeta">Contrasta hasta 3 pruebas según criterios técnicos, evidencia peruana y permisos.</p>
           </div>
           <div class="compare-header-actions">
+            <button type="button" id="compareDiffToggleBtn" class="btn btn-secondary btn-sm compare-diff-toggle is-active" aria-pressed="true" title="Resaltar las filas donde las pruebas difieren">
+              ✓ Resaltar diferencias
+            </button>
             <select id="compareAddSelect" class="compare-add-select" aria-label="Agregar otra prueba al comparador" hidden>
               <option value="">+ Agregar otra prueba...</option>
             </select>
@@ -692,9 +695,12 @@
         </div>
       </form>
     </div>
+
+    <!-- NOTIFICACIONES TOAST AURORA GLASS -->
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=47"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>

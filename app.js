@@ -529,6 +529,7 @@
     history: [],
     selectedResultId: null,
     compareIds: [],
+    compareHighlightDiffs: true,
     batteryIds: [],
     batteries: [],
     activeBatteryId: "default",
@@ -685,6 +686,7 @@
     compareView: document.getElementById("compareView"),
     compareMeta: document.getElementById("compareMeta"),
     compareTable: document.getElementById("compareTable"),
+    compareDiffToggleBtn: document.getElementById("compareDiffToggleBtn"),
     compareAddSelect: document.getElementById("compareAddSelect"),
     compareBackBtn: document.getElementById("compareBackBtn"),
     copyCompareLinkBtn: document.getElementById("copyCompareLinkBtn"),
@@ -702,10 +704,52 @@
     quickSearchInput: document.getElementById("quickSearchInput"),
     quickSearchCloseBtn: document.getElementById("quickSearchCloseBtn"),
     quickSearchMeta: document.getElementById("quickSearchMeta"),
-    quickSearchResults: document.getElementById("quickSearchResults")
+    quickSearchResults: document.getElementById("quickSearchResults"),
+
+    toastStack: document.getElementById("toastStack")
   };
 
   const THEME_STORAGE_KEY = "selector_theme_v1";
+
+  const TOAST_ICONS = {
+    ok: "✓",
+    warn: "!",
+    danger: "✕",
+    info: "★"
+  };
+
+  function showToast(message, tone = "info", duration = 3200) {
+    if (!els.toastStack) return;
+    const item = document.createElement("div");
+    item.className = `toast-item is-${tone}`;
+    item.setAttribute("role", tone === "danger" || tone === "warn" ? "alert" : "status");
+
+    const ico = document.createElement("span");
+    ico.className = "toast-icon";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = TOAST_ICONS[tone] || TOAST_ICONS.info;
+
+    const text = document.createElement("span");
+    text.textContent = message;
+
+    item.append(ico, text);
+    els.toastStack.appendChild(item);
+
+    while (els.toastStack.children.length > 4) {
+      els.toastStack.firstElementChild.remove();
+    }
+
+    let removed = false;
+    const dismiss = () => {
+      if (removed) return;
+      removed = true;
+      item.classList.add("is-leaving");
+      setTimeout(() => item.remove(), 220);
+    };
+
+    item.addEventListener("click", dismiss);
+    setTimeout(dismiss, duration);
+  }
 
   function isDarkTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark";
@@ -936,23 +980,36 @@
     return null;
   }
 
-  function renderHistoryChips() {
+  function renderHistoryChips(currentStepTitle) {
+    if (!els.historyChips) return;
     els.historyChips.innerHTML = "";
+    els.historyChips.classList.add("wizard-stepper");
+
+    const addSep = () => {
+      const sep = document.createElement("span");
+      sep.className = "step-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "›";
+      els.historyChips.appendChild(sep);
+    };
+
     state.history.forEach((entry, idx) => {
+      if (idx > 0) addSep();
       const chip = document.createElement("button");
       chip.type = "button";
-      chip.className = "history-chip history-chip-btn";
+      chip.className = "step-pill is-done";
       chip.title = `Volver a la pregunta "${entry.question}"`;
       chip.setAttribute("aria-label", `Cambiar respuesta: ${entry.option.label}`);
 
-      const txt = document.createElement("span");
-      txt.textContent = entry.option.label;
-      const rm = document.createElement("span");
-      rm.className = "history-chip-remove";
-      rm.setAttribute("aria-hidden", "true");
-      rm.textContent = "×";
+      const check = document.createElement("span");
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
 
-      chip.append(txt, rm);
+      const txt = document.createElement("span");
+      const rawLabel = String(entry.option.label || "");
+      txt.textContent = rawLabel.length > 26 ? `${rawLabel.slice(0, 25)}…` : rawLabel;
+
+      chip.append(check, txt);
       chip.addEventListener("click", () => {
         state.history = state.history.slice(0, idx);
         if (idx === 0 || !state.history.some((h) => h.stepId === "enfoque")) {
@@ -964,6 +1021,20 @@
       });
       els.historyChips.appendChild(chip);
     });
+
+    if (currentStepTitle) {
+      if (state.history.length > 0) addSep();
+      const nowPill = document.createElement("span");
+      nowPill.className = "step-pill is-now";
+      nowPill.textContent = `${state.history.length + 1} · ${currentStepTitle}`;
+      els.historyChips.appendChild(nowPill);
+
+      addSep();
+      const nextPill = document.createElement("span");
+      nextPill.className = "step-pill is-next";
+      nextPill.textContent = "Resultado";
+      els.historyChips.appendChild(nextPill);
+    }
   }
 
   function renderWizardStep() {
@@ -1154,7 +1225,20 @@
     const hasHistory = state.history.length > 0;
     els.backBtn.hidden = !hasHistory;
     els.resetBtn.hidden = !hasHistory;
-    renderHistoryChips();
+    const stepShortLabel = isWelcome
+      ? ""
+      : step.id === "dominio"
+      ? "Dominio"
+      : step.id === "edad"
+      ? "Población"
+      : step.id === "uso"
+      ? "Uso"
+      : step.id === "tiempo"
+      ? "Duración"
+      : step.id === "permiso"
+      ? "Permiso"
+      : String(step.context || "").replace(/^Paso\s+\d+\s*·?\s*/i, "").trim() || `Pregunta ${stepNum}`;
+    renderHistoryChips(stepShortLabel);
   }
 
   // --- MODO 2: EXPLORADOR DIRECTO DEL CATÁLOGO ---
@@ -2245,7 +2329,7 @@
       state.compareIds.splice(idx, 1);
     } else {
       if (state.compareIds.length >= 3) {
-        alert("Puedes comparar hasta 3 pruebas a la vez. Quita una para agregar otra.");
+        showToast("Puedes comparar hasta 3 pruebas a la vez. Quita una para agregar otra.", "warn");
         return;
       }
       state.compareIds.push(id);
@@ -2364,6 +2448,14 @@
     els.compareMeta.textContent = `Comparando ${items.length} instrumentos: ${items.map((i) => i.sigla).join(" vs. ")}.`;
     populateCompareAddSelect(items);
     els.compareTable.innerHTML = "";
+    els.compareTable.classList.toggle("is-highlight-diffs", Boolean(state.compareHighlightDiffs));
+    if (els.compareDiffToggleBtn) {
+      els.compareDiffToggleBtn.classList.toggle("is-active", Boolean(state.compareHighlightDiffs));
+      els.compareDiffToggleBtn.setAttribute("aria-pressed", String(Boolean(state.compareHighlightDiffs)));
+      els.compareDiffToggleBtn.textContent = state.compareHighlightDiffs
+        ? "✓ Resaltar diferencias"
+        : "Resaltar diferencias";
+    }
 
     const thead = document.createElement("thead");
     const headRow = document.createElement("tr");
@@ -2377,9 +2469,20 @@
       const wrap = document.createElement("div");
       wrap.className = "compare-col-head";
 
+      const headTop = document.createElement("div");
+      headTop.className = "compare-col-head-top";
+
+      const iconMeta = getDomainIconMeta(inst.dominio);
+      const iconBadge = document.createElement("span");
+      iconBadge.className = `domain-icon-badge compare-col-icon tone-${iconMeta.tone}`;
+      iconBadge.setAttribute("aria-hidden", "true");
+      iconBadge.innerHTML = iconMeta.svg;
+
       const title = document.createElement("span");
       title.className = "compare-col-title";
       title.textContent = `${inst.sigla} (${inst.id})`;
+
+      headTop.append(iconBadge, title);
 
       const sub = document.createElement("span");
       sub.className = "compare-col-sub";
@@ -2403,7 +2506,7 @@
       rmBtn.addEventListener("click", () => toggleCompare(inst.id));
 
       actions.append(viewBtn, rmBtn);
-      wrap.append(title, sub, actions);
+      wrap.append(headTop, sub, actions);
       th.appendChild(wrap);
       headRow.appendChild(th);
     });
@@ -2476,11 +2579,18 @@
       th.textContent = row.label;
       tr.appendChild(th);
 
+      const cellValues = [];
       items.forEach((inst) => {
         const td = document.createElement("td");
         td.appendChild(row.render(inst));
+        cellValues.push(normalizeText(td.textContent || "").trim());
         tr.appendChild(td);
       });
+
+      if (items.length >= 2 && new Set(cellValues).size > 1) {
+        tr.classList.add("is-diff-row");
+      }
+
       tbody.appendChild(tr);
     });
 
@@ -4064,7 +4174,7 @@
 
   function downloadInstrumentsCsv(items, filename) {
     if (!items || items.length === 0) {
-      alert("No hay instrumentos para exportar.");
+      showToast("No hay instrumentos para exportar.", "warn");
       return;
     }
     const headers = [
@@ -4203,13 +4313,14 @@
         clearTimeout(buttonEl._copyTimer);
       }
       buttonEl.textContent = "Copiado";
+      showToast("Copiado al portapapeles.", "ok", 2200);
       buttonEl._copyTimer = setTimeout(() => {
         buttonEl.textContent = buttonEl.dataset.originalLabel || buttonEl.textContent;
         delete buttonEl.dataset.originalLabel;
         buttonEl._copyTimer = null;
       }, 1600);
     } catch {
-      alert("No se pudo copiar automáticamente.");
+      showToast("No se pudo copiar automáticamente.", "danger");
     }
   }
 
@@ -4290,7 +4401,7 @@
         renderStatsView();
         resetAll();
       } catch (err) {
-        alert(`Error al leer JSON: ${err.message}`);
+        showToast(`Error al leer JSON: ${err.message}`, "danger", 4500);
       } finally {
         event.target.value = "";
       }
@@ -4803,7 +4914,7 @@
   if (els.toggleThesisBuilderBtn) {
     els.toggleThesisBuilderBtn.addEventListener("click", () => {
       if (state.batteryIds.length === 0) {
-        alert("Agrega al menos un instrumento a la batería (o carga una plantilla) para generar la sección APA 7.");
+        showToast("Agrega al menos un instrumento a la batería (o carga una plantilla) para generar la sección APA 7.", "warn");
         return;
       }
       state.thesisPanelOpen = !state.thesisPanelOpen;
@@ -4840,7 +4951,7 @@
     els.exportBatteryWordBtn.addEventListener("click", () => {
       const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
       if (items.length === 0) {
-        alert("No hay instrumentos en tu batería para exportar a Word.");
+        showToast("No hay instrumentos en tu batería para exportar a Word.", "warn");
         return;
       }
       const active = getActiveBattery();
@@ -4858,7 +4969,7 @@
 
   els.copyBatteryLinkBtn.addEventListener("click", () => {
     if (state.batteryIds.length === 0) {
-      alert("Agrega al menos una prueba a tu batería para compartir el enlace.");
+      showToast("Agrega al menos una prueba a tu batería para compartir el enlace.", "warn");
       return;
     }
     const active = getActiveBattery();
@@ -4871,7 +4982,7 @@
   els.exportBatteryRisBtn.addEventListener("click", () => {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     if (items.length === 0) {
-      alert("No hay instrumentos en tu batería para exportar.");
+      showToast("No hay instrumentos en tu batería para exportar.", "warn");
       return;
     }
     const content = items.map(buildRisEntry).join("\r\n\r\n") + "\r\n";
@@ -4884,7 +4995,7 @@
   els.exportBatteryBibtexBtn.addEventListener("click", () => {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     if (items.length === 0) {
-      alert("No hay instrumentos en tu batería para exportar.");
+      showToast("No hay instrumentos en tu batería para exportar.", "warn");
       return;
     }
     const content = items.map(buildBibtexEntry).join("\n\n") + "\n";
@@ -4926,6 +5037,12 @@
   });
 
   els.compareOpenBtn.addEventListener("click", () => openCompareView());
+  if (els.compareDiffToggleBtn) {
+    els.compareDiffToggleBtn.addEventListener("click", () => {
+      state.compareHighlightDiffs = !state.compareHighlightDiffs;
+      renderCompareTable();
+    });
+  }
   els.compareClearBtn.addEventListener("click", clearCompare);
   els.clearCompareViewBtn.addEventListener("click", clearCompare);
   els.compareBackBtn.addEventListener("click", closeCompareView);

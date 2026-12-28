@@ -5115,6 +5115,259 @@ kbd {
   box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.22);
 }
 
+/* =========================================================
+   STEPPER CLICABLE DEL ASISTENTE (v48)
+   ========================================================= */
+
+.history-chips.wizard-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.step-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.56);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+button.step-pill.is-done {
+  cursor: pointer;
+  background: rgba(16, 185, 129, 0.13);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: #047857;
+}
+
+button.step-pill.is-done:hover {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.45);
+  transform: translateY(-1px);
+}
+
+.step-pill.is-now {
+  background: var(--primary-soft);
+  border-color: rgba(79, 70, 229, 0.42);
+  color: var(--primary);
+}
+
+.step-pill.is-next {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.step-sep {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  opacity: 0.55;
+  user-select: none;
+}
+
+[data-theme="dark"] .step-pill {
+  background: rgba(22, 31, 56, 0.54);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] button.step-pill.is-done {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.34);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] button.step-pill.is-done:hover {
+  background: rgba(16, 185, 129, 0.26);
+}
+
+[data-theme="dark"] .step-pill.is-now {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.52);
+  color: #c7d2fe;
+}
+
+/* =========================================================
+   COMPARADOR LADO A LADO — DIFERENCIAS E ÍCONOS (v48)
+   ========================================================= */
+
+.compare-diff-toggle.is-active {
+  background: var(--primary-soft);
+  border-color: rgba(79, 70, 229, 0.45);
+  color: var(--primary);
+}
+
+[data-theme="dark"] .compare-diff-toggle.is-active {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.52);
+  color: #c7d2fe;
+}
+
+.compare-col-head-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.compare-col-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.compare-col-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.compare-table.is-highlight-diffs tbody tr.is-diff-row th,
+.compare-table.is-highlight-diffs tbody tr.is-diff-row td {
+  background: rgba(79, 70, 229, 0.055);
+}
+
+[data-theme="dark"] .compare-table.is-highlight-diffs tbody tr.is-diff-row th,
+[data-theme="dark"] .compare-table.is-highlight-diffs tbody tr.is-diff-row td {
+  background: rgba(129, 140, 248, 0.11);
+}
+
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* =========================================================
+   NOTIFICACIONES TOAST AURORA GLASS (v48)
+   ========================================================= */
+
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 140;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  animation: toastIn 0.18s ease-out;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.toast-item.is-ok .toast-icon {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+.toast-item.is-warn .toast-icon {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+
+.toast-item.is-danger .toast-icon {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+.toast-item.is-info .toast-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+[data-theme="dark"] .toast-item {
+  background: rgba(17, 24, 39, 0.94);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .toast-item.is-ok .toast-icon {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .toast-item.is-warn .toast-icon {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .toast-item.is-danger .toast-icon {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .toast-item.is-info .toast-icon {
+  background: rgba(129, 140, 248, 0.2);
+  color: #a5b4fc;
+}
+
+@media (max-width: 640px) {
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
+
 
 
 
