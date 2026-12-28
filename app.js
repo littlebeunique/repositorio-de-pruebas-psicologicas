@@ -1954,32 +1954,64 @@
       state.resultOrigin === "wizard"
         ? (pool || []).filter((p) => p.id !== inst.id).slice(0, 6)
         : getRelatedInstruments(inst, pool && pool.length > 1 ? pool : allInstruments(), 6);
+    const openDrawerBtn = document.getElementById("openSimilarDrawerBtn");
+    const drawerSub = document.getElementById("similarDrawerSub");
     if (els.alternativesHeading) {
-      const baseTitle =
+      els.alternativesHeading.textContent =
         state.resultOrigin === "wizard"
-          ? "Otras pruebas que también cumplen tus criterios"
-          : "Pruebas relacionadas o alternativas similares";
-      els.alternativesHeading.textContent = `${baseTitle} (${others.length})`;
+          ? `Similares a ${inst.sigla}`
+          : `Alternativas a ${inst.sigla}`;
     }
-    const altDetails = document.getElementById("alternativesDetails");
-    if (altDetails) altDetails.open = false;
+    if (drawerSub) {
+      drawerSub.textContent = `${others.length} ${others.length === 1 ? "prueba recomendada" : "pruebas recomendadas"}`;
+    }
+    // Siempre inicia cerrado al abrir una ficha
+    els.alternativesBlock.hidden = true;
+    els.alternativesList.innerHTML = "";
+    if (openDrawerBtn) {
+      if (others.length > 0) {
+        openDrawerBtn.hidden = false;
+        openDrawerBtn.textContent = `Similares (${others.length})`;
+      } else {
+        openDrawerBtn.hidden = true;
+      }
+    }
     if (others.length > 0) {
-      els.alternativesBlock.hidden = false;
-      els.alternativesList.innerHTML = "";
       others.forEach((alt) => {
         const altSem = getSemaphore(alt, activeTrack);
+        const altIcon = getDomainIconMeta(alt.dominio);
         const card = document.createElement("div");
-        card.className = "alt-card";
+        card.className = "drawer-rec-card";
+
+        const top = document.createElement("div");
+        top.className = "drawer-rec-top";
+
+        const iconBadge = document.createElement("span");
+        iconBadge.className = `domain-icon-badge domain-icon-sm tone-${altIcon.tone}`;
+        iconBadge.setAttribute("aria-hidden", "true");
+        iconBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${altIcon.svg}</svg>`;
 
         const info = document.createElement("div");
+        info.className = "drawer-rec-info";
         const title = document.createElement("strong");
-        title.textContent = `${alt.id} · ${alt.nombre} (${alt.sigla})`;
-        const sub = document.createElement("span");
-        sub.textContent = `${alt.constructo} · ${alt.tiempo} min · ${altSem.shortLabel}`;
-        info.append(title, sub);
+        title.textContent = alt.sigla;
+        const name = document.createElement("span");
+        name.className = "drawer-rec-name";
+        name.textContent = alt.nombre;
+        const meta = document.createElement("div");
+        meta.className = "drawer-rec-meta";
+        const metaText = document.createElement("small");
+        metaText.textContent = `${alt.id} · ${alt.tiempo} min`;
+        const semBadge = document.createElement("span");
+        semBadge.className = altSem.pillClass;
+        semBadge.textContent = altSem.shortLabel;
+        meta.append(metaText, semBadge);
+        info.append(title, name, meta);
+
+        top.append(iconBadge, info);
 
         const altActions = document.createElement("div");
-        altActions.className = "alt-card-actions";
+        altActions.className = "drawer-rec-actions";
 
         const isAltCompared = state.compareIds.includes(alt.id);
         const cmpAltBtn = document.createElement("button");
@@ -1987,31 +2019,30 @@
         cmpAltBtn.className = isAltCompared
           ? "btn btn-secondary btn-sm btn-compare-active"
           : "btn btn-ghost btn-sm";
-        cmpAltBtn.textContent = isAltCompared ? "✓ Comparar" : "+ Comparar";
+        cmpAltBtn.textContent = isAltCompared ? "✓ Comparando" : "+ Comparar";
         cmpAltBtn.addEventListener("click", () => {
           toggleCompare(alt.id);
           const nowIn = state.compareIds.includes(alt.id);
           cmpAltBtn.className = nowIn
             ? "btn btn-secondary btn-sm btn-compare-active"
             : "btn btn-ghost btn-sm";
-          cmpAltBtn.textContent = nowIn ? "✓ Comparar" : "+ Comparar";
+          cmpAltBtn.textContent = nowIn ? "✓ Comparando" : "+ Comparar";
         });
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "btn btn-secondary btn-sm";
-        btn.textContent = "Ver ficha";
+        btn.className = "btn btn-primary btn-sm";
+        btn.textContent = "Ver ficha →";
         btn.addEventListener("click", () => {
+          els.alternativesBlock.hidden = true;
           state.selectedResultId = alt.id;
           showResult(alt, pool, state.resultOrigin);
         });
 
         altActions.append(cmpAltBtn, btn);
-        card.append(info, altActions);
+        card.append(top, altActions);
         els.alternativesList.appendChild(card);
       });
-    } else {
-      els.alternativesBlock.hidden = true;
     }
 
     els.batteryResultBtn.dataset.instrumentId = inst.id;
@@ -4937,6 +4968,30 @@
   if (welcomeSearchBtn) {
     welcomeSearchBtn.addEventListener("click", () => openQuickSearch());
   }
+
+  const openSimilarDrawerBtn = document.getElementById("openSimilarDrawerBtn");
+  const closeSimilarDrawerBtn = document.getElementById("closeSimilarDrawerBtn");
+  const similarDrawerBackdrop = document.getElementById("similarDrawerBackdrop");
+  const closeSimilarDrawer = () => {
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
+  };
+  if (openSimilarDrawerBtn && els.alternativesBlock) {
+    openSimilarDrawerBtn.addEventListener("click", () => {
+      els.alternativesBlock.hidden = false;
+      if (closeSimilarDrawerBtn) closeSimilarDrawerBtn.focus();
+    });
+  }
+  if (closeSimilarDrawerBtn) {
+    closeSimilarDrawerBtn.addEventListener("click", closeSimilarDrawer);
+  }
+  if (similarDrawerBackdrop) {
+    similarDrawerBackdrop.addEventListener("click", closeSimilarDrawer);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.alternativesBlock && !els.alternativesBlock.hidden) {
+      closeSimilarDrawer();
+    }
+  });
 
   document.addEventListener("click", (e) => {
     document.querySelectorAll("details.export-dropdown[open]").forEach((dd) => {

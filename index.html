@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=38" />
   <script>
     (function () {
       try {
@@ -370,6 +370,9 @@
             ← Volver
           </button>
           <div class="result-top-bar-right">
+            <button type="button" id="openSimilarDrawerBtn" class="btn btn-outline btn-sm" hidden>
+              Similares (0)
+            </button>
             <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm">
               Copiar enlace
             </button>
@@ -447,16 +450,6 @@
             <strong>Nota ética:</strong> Esta recomendación es un apoyo técnico basado en tu índice. Verifica la cualificación del aplicador (Nivel A/B/C), los derechos editoriales y recuerda que ningún test reemplaza la entrevista ni el juicio clínico.
             <a id="reportErrorLink" class="inline-issue-link" href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new" target="_blank" rel="noopener noreferrer">Reportar error en esta ficha ↗</a>
           </p>
-        </div>
-
-        <div class="alternatives-block" id="alternativesBlock" hidden>
-          <details class="alternatives-collapse" id="alternativesDetails">
-            <summary class="alternatives-summary">
-              <span id="alternativesHeading">Pruebas relacionadas o alternativas similares</span>
-              <span class="alternatives-chevron" aria-hidden="true">▾</span>
-            </summary>
-            <div class="alternatives-list alternatives-grid" id="alternativesList"></div>
-          </details>
         </div>
       </section>
 
@@ -655,9 +648,24 @@
         <div id="quickSearchResults" class="qs-results" role="listbox" aria-label="Resultados de búsqueda rápida"></div>
       </div>
     </div>
+
+    <!-- PANEL LATERAL DESLIZABLE DE RECOMENDACIONES / SIMILARES -->
+    <div class="similar-drawer-overlay" id="alternativesBlock" hidden role="dialog" aria-modal="true" aria-labelledby="alternativesHeading">
+      <div class="similar-drawer-backdrop" id="similarDrawerBackdrop"></div>
+      <aside class="similar-drawer-panel">
+        <div class="similar-drawer-head">
+          <div>
+            <h3 id="alternativesHeading">Pruebas similares</h3>
+            <p class="similar-drawer-sub" id="similarDrawerSub">Alternativas recomendadas</p>
+          </div>
+          <button type="button" id="closeSimilarDrawerBtn" class="btn btn-ghost btn-sm btn-card-icon" aria-label="Cerrar panel de pruebas similares">✕</button>
+        </div>
+        <div class="similar-drawer-list" id="alternativesList"></div>
+      </aside>
+    </div>
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=37"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>
