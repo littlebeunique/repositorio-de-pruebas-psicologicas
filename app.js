@@ -1971,7 +1971,7 @@
     if (openDrawerBtn) {
       if (others.length > 0) {
         openDrawerBtn.hidden = false;
-        openDrawerBtn.textContent = `Similares (${others.length})`;
+        openDrawerBtn.textContent = "Similares";
       } else {
         openDrawerBtn.hidden = true;
       }
