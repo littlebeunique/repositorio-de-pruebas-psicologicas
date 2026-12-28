@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
   <script>
     (function () {
       try {
@@ -364,24 +364,49 @@
       </section>
 
       <!-- VISTA COMPARTIDA DE FICHA / RECOMENDACIÓN -->
-      <section class="card result-card" id="resultView" hidden aria-live="polite">
-        <div class="result-header">
-          <div class="result-badges" id="recBadges"></div>
-          <h2 id="recTitle"></h2>
-          <p class="rec-meta" id="recMeta"></p>
+      <section class="card result-card result-dossier" id="resultView" hidden aria-live="polite">
+        <div class="result-hero-bar">
+          <div class="result-hero-left">
+            <span class="domain-icon-badge result-hero-icon" id="recIconBadge" aria-hidden="true"></span>
+            <div class="result-header">
+              <h2 id="recTitle"></h2>
+              <p class="rec-meta" id="recMeta"></p>
+              <div class="result-badges" id="recBadges"></div>
+            </div>
+          </div>
+          <div class="result-hero-actions">
+            <button type="button" id="batteryResultBtn" class="btn btn-secondary btn-sm">
+              ☆ Guardar
+            </button>
+            <button type="button" id="compareResultBtn" class="btn btn-secondary btn-sm">
+              ⇄ Comparar
+            </button>
+            <details class="export-dropdown">
+              <summary class="btn btn-primary btn-sm">Citar y exportar ▾</summary>
+              <div class="export-dropdown-menu" role="menu">
+                <button type="button" id="copyApaBtn" class="export-menu-item" role="menuitem">Copiar cita APA 7</button>
+                <button type="button" id="copyCitationBtn" class="export-menu-item" role="menuitem">Copiar justificación (tesis)</button>
+                <button type="button" id="copyResultBibtexBtn" class="export-menu-item" role="menuitem" title="Copiar referencia en formato BibTeX (LaTeX / Zotero)">Copiar BibTeX</button>
+                <button type="button" id="downloadResultRisBtn" class="export-menu-item" role="menuitem" title="Descargar archivo RIS (Zotero / Mendeley / EndNote)">Exportar RIS</button>
+                <button type="button" id="copySummaryBtn" class="export-menu-item" role="menuitem">Copiar ficha técnica</button>
+              </div>
+            </details>
+          </div>
         </div>
+
+        <div class="result-kpi-row" id="recKpis"></div>
 
         <div class="semaphore-banner" id="recSemaphoreBanner"></div>
 
         <div class="result-grid">
           <div class="info-block">
-            <h3>Resumen técnico del instrumento</h3>
+            <h3>Resumen técnico</h3>
             <dl class="specs-list" id="recSpecs"></dl>
           </div>
 
           <div class="info-block highlight-block">
-            <h3 id="reasonsHeading">¿Por qué es adecuado para tu caso?</h3>
-            <ul class="reasons-list" id="recReasons"></ul>
+            <h3 id="reasonsHeading">Puntos clave para tu tesis</h3>
+            <ul class="reasons-list result-key-list" id="recReasons"></ul>
           </div>
         </div>
 
@@ -416,35 +441,14 @@
         </div>
 
         <div class="card-footer result-actions">
-          <button type="button" id="resultBackBtn" class="btn btn-secondary">
+          <button type="button" id="resultBackBtn" class="btn btn-ghost btn-sm">
             ← Volver
           </button>
           <div class="right-actions">
-            <button type="button" id="batteryResultBtn" class="btn btn-secondary">
-              ☆ Mi batería
-            </button>
-            <button type="button" id="compareResultBtn" class="btn btn-secondary">
-              + Comparar
-            </button>
-            <button type="button" id="copyLinkBtn" class="btn btn-secondary">
+            <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm">
               Copiar enlace
             </button>
-            <button type="button" id="copyApaBtn" class="btn btn-secondary">
-              Copiar cita APA 7
-            </button>
-            <button type="button" id="copyResultBibtexBtn" class="btn btn-secondary" title="Copiar referencia en formato BibTeX (LaTeX / Zotero)">
-              Copiar BibTeX
-            </button>
-            <button type="button" id="downloadResultRisBtn" class="btn btn-secondary" title="Descargar archivo RIS (Zotero / Mendeley / EndNote)">
-              Exportar RIS
-            </button>
-            <button type="button" id="copyCitationBtn" class="btn btn-outline">
-              Copiar justificación (tesis/informe)
-            </button>
-            <button type="button" id="copySummaryBtn" class="btn btn-secondary">
-              Copiar ficha técnica
-            </button>
-            <button type="button" id="restartResultBtn" class="btn btn-primary">
+            <button type="button" id="restartResultBtn" class="btn btn-secondary btn-sm">
               Nueva consulta
             </button>
           </div>
@@ -649,6 +653,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=35"></script>
+  <script src="app.js?v=36"></script>
 </body>
 </html>

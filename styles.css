@@ -4285,6 +4285,159 @@ kbd {
   }
 }
 
+/* =========================================================
+   FICHA DOSSIER LIMPIA (v36) — Sin redundancias
+   Hero con ícono de dominio, 4 KPIs, puntos clave nuevos
+   y acciones agrupadas en «Citar y exportar ▾».
+   ========================================================= */
+
+.result-hero-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.result-hero-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.result-hero-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  flex-shrink: 0;
+}
+
+.result-hero-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.result-dossier .result-header h2 {
+  margin: 0 0 3px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.result-dossier .rec-meta {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+}
+
+.result-dossier .result-badges {
+  margin-bottom: 0;
+  gap: 6px;
+}
+
+.result-hero-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.result-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.result-kpi-tile {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--hairline);
+  border-radius: 15px;
+  padding: 12px 14px;
+}
+
+.result-kpi-tile small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.result-kpi-tile strong {
+  display: block;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-key-list {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.result-key-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 !important;
+  font-size: 0.87rem;
+  line-height: 1.48;
+}
+
+.result-key-dot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+.result-key-dot.is-ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+.result-key-dot.is-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+
+[data-theme="dark"] .result-kpi-tile {
+  background: rgba(22, 31, 56, 0.62);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .result-key-dot.is-ok {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .result-key-dot.is-warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+@media (max-width: 760px) {
+  .result-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
 
 
 

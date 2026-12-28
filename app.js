@@ -1720,74 +1720,124 @@
     }
 
     const sem = getSemaphore(inst, activeTrack);
-    els.recBadges.innerHTML = "";
-    const badges = [
-      { text: `${inst.id} · ${inst.dominio}`, cls: "result-tag" },
-      {
-        text: inst.estado === "libre" ? "Acceso libre" : "Comercial / Pendiente",
-        cls: inst.estado === "libre" ? "result-tag" : "result-tag tag-warn"
-      },
-      { text: `Nivel ${inst.nivel}`, cls: "result-tag tag-neutral" }
-    ];
-    if (activeTrack === "investigacion") {
-      badges.push({ text: "Vista: Investigación", cls: "result-tag" });
-    } else if (!isAppliedSuitable(inst)) {
-      badges.push({ text: "Solo investigación / reserva clínica", cls: "result-tag tag-warn" });
+    const pm = getPermisoMeta(inst);
+    const iconMeta = getDomainIconMeta(inst.dominio);
+
+    const recIconBadge = document.getElementById("recIconBadge");
+    if (recIconBadge) {
+      recIconBadge.className = `domain-icon-badge result-hero-icon tone-${iconMeta.tone}`;
+      recIconBadge.title = inst.dominio;
+      recIconBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
     }
-    if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
-      badges.push({ text: "Con revisión / metaanálisis", cls: "result-tag" });
-    }
-    badges.forEach((b) => {
-      const span = document.createElement("span");
-      span.className = b.cls;
-      span.textContent = b.text;
-      els.recBadges.appendChild(span);
-    });
 
     els.recTitle.textContent = `${inst.nombre} (${inst.sigla})`;
-    els.recMeta.textContent = `Constructo: ${inst.constructo}`;
+    els.recMeta.textContent = `${inst.autores} (${inst.anioOriginal}) · ${inst.dominio}`;
+
+    els.recBadges.innerHTML = "";
+    const semSpan = document.createElement("span");
+    semSpan.className = sem.pillClass;
+    semSpan.textContent = sem.shortLabel;
+    els.recBadges.appendChild(semSpan);
+
+    const permSpan = document.createElement("span");
+    permSpan.className = pm.pillClass;
+    permSpan.textContent = pm.label;
+    els.recBadges.appendChild(permSpan);
+
+    const idSpan = document.createElement("span");
+    idSpan.className = "result-tag tag-neutral";
+    idSpan.textContent = inst.id;
+    els.recBadges.appendChild(idSpan);
+
+    if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
+      const revSpan = document.createElement("span");
+      revSpan.className = "result-tag";
+      revSpan.textContent = "Con revisión / meta";
+      els.recBadges.appendChild(revSpan);
+    }
+
+    const recKpis = document.getElementById("recKpis");
+    if (recKpis) {
+      recKpis.innerHTML = "";
+      [
+        ["Ítems", inst.numItems ? `${inst.numItems} ítems` : "N/D"],
+        ["Duración", inst.tiempo ? `${inst.tiempo} min` : "N/D"],
+        ["Cualificación", inst.nivel ? `Nivel ${inst.nivel}` : "N/D"],
+        ["Población", inst.rangoEdad || "N/D"]
+      ].forEach(([lbl, val]) => {
+        const box = document.createElement("div");
+        box.className = "result-kpi-tile";
+        const s = document.createElement("small");
+        s.textContent = lbl;
+        const st = document.createElement("strong");
+        st.textContent = val;
+        box.append(s, st);
+        recKpis.appendChild(box);
+      });
+    }
 
     els.recSemaphoreBanner.className = sem.bannerClass;
     els.recSemaphoreBanner.textContent = sem.explanation;
 
     appendSpecs(els.recSpecs, [
-      ["Autores / Año", `${inst.autores} (${inst.anioOriginal})`],
+      ["Constructo", inst.constructo],
       ["Uso recomendado", inst.uso],
-      ["Rango de edad", inst.rangoEdad],
-      ["N.º ítems", inst.numItems],
-      ["Duración (min)", inst.tiempo],
       ["Aplicación", inst.aplicacion],
       ["Tipo de licencia", inst.licencia]
     ]);
 
     els.recReasons.innerHTML = "";
-    let reasons;
-    if (state.resultOrigin === "wizard" && state.history.length > 0) {
-      els.reasonsHeading.textContent =
-        activeTrack === "investigacion"
-          ? "¿Por qué encaja en tu investigación?"
-          : "¿Por qué es adecuado para tu caso aplicado?";
-      reasons = [
-        ...state.history.map((h) => `Coincide con "${h.question}" → ${h.option.label}.`),
-        `Uso catalogado en tu índice: ${inst.uso}.`,
-        activeTrack === "investigacion"
-          ? `Confiabilidad/validez reportadas: ${inst.confiabilidad}`
-          : `Nivel de aplicador: ${inst.nivel} · Baremos: ${inst.vigencia}.`
-      ];
-    } else {
-      els.reasonsHeading.textContent = "Puntos clave para decidir su uso";
-      reasons = [
-        `Finalidad recomendada: ${inst.uso}.`,
-        `Población objetivo: ${inst.rangoEdad} (${inst.tiempo} min aprox.).`,
-        `Disponibilidad: ${inst.licencia} (${inst.estado}).`
-      ];
-    }
+    els.reasonsHeading.textContent =
+      activeTrack === "investigacion"
+        ? "Puntos clave para tu tesis"
+        : "Puntos clave para tu aplicación";
+
+    const keyPoints = [
+      {
+        mark: "✓",
+        tone: "ok",
+        label: activeTrack === "investigacion" ? "Confiabilidad y validez:" : "Vigencia y baremos:",
+        text: activeTrack === "investigacion"
+          ? `${inst.confiabilidad}`
+          : `${inst.vigencia || sem.shortLabel} · ${inst.baremos || "Consultar baremos locales"}`
+      },
+      {
+        mark: "✓",
+        tone: "ok",
+        label: activeTrack === "investigacion" ? "Vigencia en Perú:" : "Nivel de aplicador:",
+        text: activeTrack === "investigacion"
+          ? `${inst.vigencia || sem.shortLabel}`
+          : `Nivel ${inst.nivel} · ${inst.uso}`
+      },
+      {
+        mark: inst.tipoPermiso === "libre_directo" ? "✓" : "!",
+        tone: inst.tipoPermiso === "libre_directo" ? "ok" : "warn",
+        label: "Acceso y permisos:",
+        text: inst.tipoPermiso === "libre_directo"
+          ? "Acceso libre directo, sin trámite previo."
+          : `${pm.label} (${inst.licencia}). Revisa la sección de contacto abajo.`
+      }
+    ];
     if (inst.observaciones) {
-      reasons.push(`Advertencia / nota técnica: ${inst.observaciones}`);
+      keyPoints.push({
+        mark: "!",
+        tone: "warn",
+        label: "Nota técnica:",
+        text: inst.observaciones
+      });
     }
-    reasons.forEach((r) => {
+    keyPoints.forEach((kp) => {
       const li = document.createElement("li");
-      li.textContent = r;
+      li.className = "result-key-item";
+      const dot = document.createElement("span");
+      dot.className = `result-key-dot is-${kp.tone}`;
+      dot.setAttribute("aria-hidden", "true");
+      dot.textContent = kp.mark;
+      const body = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = kp.label + " ";
+      body.append(strong, document.createTextNode(kp.text));
+      li.append(dot, body);
       els.recReasons.appendChild(li);
     });
 
