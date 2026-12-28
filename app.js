@@ -659,7 +659,6 @@
     batteryStats: document.getElementById("batteryStats"),
     batteryList: document.getElementById("batteryList"),
     copyBatteryLinkBtn: document.getElementById("copyBatteryLinkBtn"),
-    exportBatteryCsvBtn: document.getElementById("exportBatteryCsvBtn"),
     exportBatteryRisBtn: document.getElementById("exportBatteryRisBtn"),
     exportBatteryBibtexBtn: document.getElementById("exportBatteryBibtexBtn"),
     copyBatteryBtn: document.getElementById("copyBatteryBtn"),
@@ -4797,10 +4796,6 @@
       params.bname = active.name;
     }
     copyTextWithFeedback(els.copyBatteryLinkBtn, buildShareUrl(params));
-  });
-  els.exportBatteryCsvBtn.addEventListener("click", () => {
-    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
-    downloadInstrumentsCsv(items, "mi_bateria_pruebas_peru.csv");
   });
   els.exportBatteryRisBtn.addEventListener("click", () => {
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
