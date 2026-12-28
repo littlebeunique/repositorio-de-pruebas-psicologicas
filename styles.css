@@ -4844,6 +4844,22 @@ kbd {
   }
 }
 
+/* Botón lupa compacto en la cabecera (v44) */
+.btn-quick-search-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-quick-search-icon svg {
+  display: block;
+}
+
+
 
 
 

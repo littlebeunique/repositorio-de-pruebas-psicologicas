@@ -5004,11 +5004,6 @@
     renderWizardStep();
   }
 
-  const welcomeSearchBtn = document.getElementById("welcomeSearchBtn");
-  if (welcomeSearchBtn) {
-    welcomeSearchBtn.addEventListener("click", () => openQuickSearch());
-  }
-
   const openSimilarDrawerBtn = document.getElementById("openSimilarDrawerBtn");
   const closeSimilarDrawerBtn = document.getElementById("closeSimilarDrawerBtn");
   const similarDrawerBackdrop = document.getElementById("similarDrawerBackdrop");

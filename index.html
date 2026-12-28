@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=44" />
   <script>
     (function () {
       try {
@@ -92,10 +92,11 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="quickSearchBtn" class="btn btn-quick-search btn-sm" title="Búsqueda rápida global (Ctrl+K o /)" aria-label="Abrir búsqueda rápida">
-          <span class="quick-search-icon" aria-hidden="true">⌕</span>
-          <span class="qs-btn-label">Buscar</span>
-          <kbd class="shortcut-kbd">Ctrl K</kbd>
+        <button type="button" id="quickSearchBtn" class="btn btn-ghost btn-sm btn-icon-toggle btn-quick-search-icon" title="Búsqueda rápida (Ctrl+K o /)" aria-label="Abrir búsqueda rápida">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
         </button>
         <button type="button" id="batteryHeaderBtn" class="btn btn-outline btn-sm" title="Ver mi batería de pruebas guardadas">
           ★ Batería (0)
@@ -143,14 +144,6 @@
           <p class="question-help" id="questionHelp"></p>
 
           <div class="options-grid" id="optionsContainer" role="radiogroup"></div>
-
-          <div class="welcome-search-wrap">
-            <button type="button" id="welcomeSearchBtn" class="welcome-search-pill" aria-label="Buscar por sigla, constructo o ciudad">
-              <span class="welcome-search-icon" aria-hidden="true">⌕</span>
-              <span>O buscar por sigla, constructo o ciudad…</span>
-              <kbd class="shortcut-kbd">Ctrl K</kbd>
-            </button>
-          </div>
 
           <div class="card-footer">
             <button type="button" id="backBtn" class="btn btn-secondary" hidden>
@@ -661,6 +654,6 @@
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=43"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>
