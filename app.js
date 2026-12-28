@@ -645,6 +645,21 @@
     newBatteryBtn: document.getElementById("newBatteryBtn"),
     renameBatteryBtn: document.getElementById("renameBatteryBtn"),
     deleteBatteryBtn: document.getElementById("deleteBatteryBtn"),
+    batteryModal: document.getElementById("batteryModal"),
+    batteryModalBackdrop: document.getElementById("batteryModalBackdrop"),
+    batteryModalForm: document.getElementById("batteryModalForm"),
+    batteryModalIcon: document.getElementById("batteryModalIcon"),
+    batteryModalTitle: document.getElementById("batteryModalTitle"),
+    batteryModalSubtitle: document.getElementById("batteryModalSubtitle"),
+    batteryModalMessage: document.getElementById("batteryModalMessage"),
+    batteryModalInputGroup: document.getElementById("batteryModalInputGroup"),
+    batteryModalInput: document.getElementById("batteryModalInput"),
+    batteryModalClearBtn: document.getElementById("batteryModalClearBtn"),
+    batteryModalHint: document.getElementById("batteryModalHint"),
+    batteryModalCount: document.getElementById("batteryModalCount"),
+    batteryModalCloseBtn: document.getElementById("batteryModalCloseBtn"),
+    batteryModalCancelBtn: document.getElementById("batteryModalCancelBtn"),
+    batteryModalConfirmBtn: document.getElementById("batteryModalConfirmBtn"),
     toggleThesisBuilderBtn: document.getElementById("toggleThesisBuilderBtn"),
     batteryThesisPanel: document.getElementById("batteryThesisPanel"),
     copyBatteryThesisBtn: document.getElementById("copyBatteryThesisBtn"),
@@ -2674,49 +2689,131 @@
     return entry;
   }
 
+  const BATTERY_MODAL_ICONS = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+  };
+
+  let batteryModalOnConfirm = null;
+
+  function updateBatteryModalCount() {
+    if (!els.batteryModalInput || !els.batteryModalCount) return;
+    els.batteryModalCount.textContent = `${els.batteryModalInput.value.length} / 80`;
+  }
+
+  function closeBatteryModal() {
+    if (!els.batteryModal) return;
+    els.batteryModal.hidden = true;
+    batteryModalOnConfirm = null;
+  }
+
+  function openBatteryModal({
+    mode = "input",
+    icon = "edit",
+    title = "",
+    subtitle = "",
+    messageHtml = "",
+    initialValue = "",
+    placeholder = "",
+    hint = "",
+    confirmLabel = "Guardar",
+    danger = false,
+    onConfirm
+  }) {
+    if (!els.batteryModal) return;
+    els.batteryModalTitle.textContent = title;
+    els.batteryModalSubtitle.textContent = subtitle;
+    els.batteryModalIcon.innerHTML = BATTERY_MODAL_ICONS[icon] || BATTERY_MODAL_ICONS.edit;
+    els.batteryModalIcon.classList.toggle("is-danger", Boolean(danger));
+
+    const isConfirm = mode === "confirm";
+    els.batteryModalInputGroup.hidden = isConfirm;
+    els.batteryModalMessage.hidden = !isConfirm;
+    if (isConfirm) {
+      els.batteryModalMessage.innerHTML = messageHtml;
+    } else {
+      els.batteryModalInput.value = initialValue;
+      els.batteryModalInput.placeholder = placeholder;
+      els.batteryModalHint.textContent = hint;
+      updateBatteryModalCount();
+    }
+
+    els.batteryModalConfirmBtn.textContent = confirmLabel;
+    els.batteryModalConfirmBtn.className = danger
+      ? "btn btn-danger-solid btn-sm"
+      : "btn btn-primary btn-sm";
+
+    batteryModalOnConfirm = typeof onConfirm === "function" ? onConfirm : null;
+    els.batteryModal.hidden = false;
+
+    window.requestAnimationFrame(() => {
+      if (isConfirm) {
+        els.batteryModalCancelBtn.focus();
+      } else {
+        els.batteryModalInput.focus();
+        els.batteryModalInput.select();
+      }
+    });
+  }
+
   function renameActiveBattery() {
     const active = getActiveBattery();
-    const next = window.prompt(
-      `Nuevo nombre para esta batería (déjalo vacío para volver a "${DEFAULT_BATTERY_NAME}"):`,
-      active.name
-    );
-    if (next === null) return;
-    const clean = next.trim();
-    active.name = clean ? clean.slice(0, 80) : DEFAULT_BATTERY_NAME;
-    saveStoredBatteryIds();
-    renderBatteryHeaderCount();
-    syncBatteryUrl();
-    renderBatteryView();
+    openBatteryModal({
+      mode: "input",
+      icon: "edit",
+      title: "Renombrar batería",
+      subtitle: "Personaliza cómo se mostrará en tu lista y enlaces",
+      initialValue: active.name,
+      placeholder: DEFAULT_BATTERY_NAME,
+      hint: `Déjalo vacío para volver a «${DEFAULT_BATTERY_NAME}».`,
+      confirmLabel: "Guardar nombre",
+      onConfirm: (rawValue) => {
+        const clean = String(rawValue || "").trim();
+        active.name = clean ? clean.slice(0, 80) : DEFAULT_BATTERY_NAME;
+        saveStoredBatteryIds();
+        renderBatteryHeaderCount();
+        syncBatteryUrl();
+        renderBatteryView();
+      }
+    });
   }
 
   function deleteActiveBattery() {
     const active = getActiveBattery();
-    if (state.batteries.length <= 1) {
-      if (active.name === DEFAULT_BATTERY_NAME && active.ids.length === 0) return;
-      const ok = window.confirm(
-        `¿Eliminar la batería "${active.name}" (${active.ids.length} instrumentos) y volver a "${DEFAULT_BATTERY_NAME}" vacía?`
-      );
-      if (!ok) return;
-      state.batteries = [{ id: "default", name: DEFAULT_BATTERY_NAME, ids: [] }];
-      state.activeBatteryId = "default";
-      state.batteryIds = [];
-      renderBatteryHeaderCount();
-      syncBatteryUrl();
-      renderBatteryView();
-      if (!els.catalogView.hidden) renderCatalogGrid();
+    const isLast = state.batteries.length <= 1;
+    if (isLast && active.name === DEFAULT_BATTERY_NAME && active.ids.length === 0) {
       return;
     }
-    const ok = window.confirm(
-      `¿Eliminar la batería "${active.name}" (${active.ids.length} instrumentos)? Esta acción no borra tus otras baterías.`
-    );
-    if (!ok) return;
-    state.batteries = state.batteries.filter((b) => b.id !== active.id);
-    state.activeBatteryId = state.batteries[0].id;
-    state.batteryIds = state.batteries[0].ids;
-    renderBatteryHeaderCount();
-    syncBatteryUrl();
-    renderBatteryView();
-    if (!els.catalogView.hidden) renderCatalogGrid();
+    const countLabel = `${active.ids.length} ${active.ids.length === 1 ? "instrumento" : "instrumentos"}`;
+    const safeName = escapeHtml(active.name);
+    const safeDefault = escapeHtml(DEFAULT_BATTERY_NAME);
+    openBatteryModal({
+      mode: "confirm",
+      icon: "trash",
+      title: "Eliminar batería",
+      subtitle: isLast ? "Se restablecerá la batería principal vacía" : "Esta acción no borra tus otras baterías",
+      messageHtml: isLast
+        ? `¿Eliminar la batería <strong>«${safeName}»</strong> (${countLabel}) y volver a <strong>«${safeDefault}»</strong> vacía?`
+        : `¿Eliminar la batería <strong>«${safeName}»</strong> (${countLabel})? Esta acción no se puede deshacer.`,
+      confirmLabel: "Eliminar batería",
+      danger: true,
+      onConfirm: () => {
+        if (isLast) {
+          state.batteries = [{ id: "default", name: DEFAULT_BATTERY_NAME, ids: [] }];
+          state.activeBatteryId = "default";
+          state.batteryIds = [];
+        } else {
+          state.batteries = state.batteries.filter((b) => b.id !== active.id);
+          state.activeBatteryId = state.batteries[0].id;
+          state.batteryIds = state.batteries[0].ids;
+        }
+        renderBatteryHeaderCount();
+        syncBatteryUrl();
+        renderBatteryView();
+        if (!els.catalogView.hidden) renderCatalogGrid();
+      }
+    });
   }
 
   function loadBatteryTemplate(tpl) {
@@ -4650,12 +4747,20 @@
   }
   if (els.newBatteryBtn) {
     els.newBatteryBtn.addEventListener("click", () => {
-      const name = window.prompt(
-        "Nombre para la nueva batería (ej. Tesis Maestría, Evaluación Clínica):"
-      );
-      if (name && name.trim()) {
-        createBattery(name.trim(), []);
-      }
+      openBatteryModal({
+        mode: "input",
+        icon: "plus",
+        title: "Nueva batería",
+        subtitle: "Organiza los instrumentos de tu tesis, caso o protocolo",
+        initialValue: "",
+        placeholder: "Ej. Tesis Maestría, Evaluación Clínica",
+        hint: "Puedes agregar pruebas después desde el catálogo o las fichas.",
+        confirmLabel: "Crear batería",
+        onConfirm: (rawValue) => {
+          const clean = String(rawValue || "").trim();
+          if (clean) createBattery(clean, []);
+        }
+      });
     });
   }
   if (els.renameBatteryBtn) {
@@ -4664,6 +4769,36 @@
   if (els.deleteBatteryBtn) {
     els.deleteBatteryBtn.addEventListener("click", deleteActiveBattery);
   }
+
+  if (els.batteryModalForm) {
+    els.batteryModalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cb = batteryModalOnConfirm;
+      const val = els.batteryModalInput ? els.batteryModalInput.value : "";
+      closeBatteryModal();
+      if (cb) cb(val);
+    });
+  }
+  if (els.batteryModalInput) {
+    els.batteryModalInput.addEventListener("input", updateBatteryModalCount);
+  }
+  if (els.batteryModalClearBtn) {
+    els.batteryModalClearBtn.addEventListener("click", () => {
+      if (!els.batteryModalInput) return;
+      els.batteryModalInput.value = "";
+      updateBatteryModalCount();
+      els.batteryModalInput.focus();
+    });
+  }
+  [els.batteryModalBackdrop, els.batteryModalCloseBtn, els.batteryModalCancelBtn].forEach((el) => {
+    if (el) el.addEventListener("click", closeBatteryModal);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.batteryModal && !els.batteryModal.hidden) {
+      e.preventDefault();
+      closeBatteryModal();
+    }
+  });
 
   if (els.toggleThesisBuilderBtn) {
     els.toggleThesisBuilderBtn.addEventListener("click", () => {

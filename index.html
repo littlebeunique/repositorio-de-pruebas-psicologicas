@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="stylesheet" href="styles.css?v=45" />
   <script>
     (function () {
       try {
@@ -651,9 +651,50 @@
         <div class="similar-drawer-list" id="alternativesList"></div>
       </aside>
     </div>
+
+    <!-- MODAL AURORA GLASS PARA BATERÍAS (RENOMBRAR / CREAR / ELIMINAR) -->
+    <div id="batteryModal" class="bat-modal" hidden role="dialog" aria-modal="true" aria-labelledby="batteryModalTitle">
+      <div id="batteryModalBackdrop" class="bat-modal-backdrop"></div>
+      <form id="batteryModalForm" class="bat-modal-dialog" autocomplete="off">
+        <div class="bat-modal-head">
+          <div class="bat-modal-title-row">
+            <span id="batteryModalIcon" class="bat-modal-icon" aria-hidden="true"></span>
+            <div>
+              <h3 id="batteryModalTitle">Renombrar batería</h3>
+              <p id="batteryModalSubtitle">Personaliza cómo se mostrará en tu lista y enlaces</p>
+            </div>
+          </div>
+          <button type="button" id="batteryModalCloseBtn" class="bat-modal-close" aria-label="Cerrar ventana">✕</button>
+        </div>
+
+        <p id="batteryModalMessage" class="bat-modal-message" hidden></p>
+
+        <div id="batteryModalInputGroup">
+          <div class="bat-input-shell">
+            <input
+              type="text"
+              id="batteryModalInput"
+              class="bat-modal-input"
+              maxlength="80"
+              placeholder="Ej. Tesis Maestría, Evaluación Clínica"
+            />
+            <button type="button" id="batteryModalClearBtn" class="bat-input-clear" aria-label="Limpiar nombre" title="Limpiar nombre">✕</button>
+          </div>
+          <div class="bat-input-meta">
+            <span id="batteryModalHint">Déjalo vacío para volver a «Mi batería principal».</span>
+            <span id="batteryModalCount" class="bat-input-count">0 / 80</span>
+          </div>
+        </div>
+
+        <div class="bat-modal-footer">
+          <button type="button" id="batteryModalCancelBtn" class="btn btn-ghost btn-sm">Cancelar</button>
+          <button type="submit" id="batteryModalConfirmBtn" class="btn btn-primary btn-sm">Guardar nombre</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="data.js?v=27"></script>
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=47"></script>
 </body>
 </html>
