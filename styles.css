@@ -3659,5 +3659,49 @@ kbd {
   }
 }
 
+/* =========================================================
+   MARCA KHIPUPSI (v33)
+   ========================================================= */
+
+.brand-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  filter: drop-shadow(0 4px 12px rgba(79, 70, 229, 0.22));
+  transition: transform 0.18s ease;
+}
+
+.brand-logo-mark:hover {
+  transform: scale(1.04);
+}
+
+.brand-logo-mark svg {
+  display: block;
+}
+
+.brand-wordmark {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 1.24rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.brand-wordmark strong {
+  font-weight: 800;
+}
+
+.brand-wordmark span {
+  font-weight: 500;
+  color: var(--primary);
+}
+
+[data-theme="dark"] .brand-wordmark span {
+  color: #a5b4fc;
+}
+
+
 
 

@@ -1,13 +1,13 @@
 {
-  "name": "Repositorio de Pruebas Psicológicas — Perú",
-  "short_name": "Pruebas Psi PE",
+  "name": "KhipuPsi — Repositorio de Pruebas Psicológicas (Perú)",
+  "short_name": "KhipuPsi",
   "description": "Selector interactivo de instrumentos psicológicos con evidencia psicométrica en población peruana (funciona sin conexión).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f5f7fa",
-  "theme_color": "#0f766e",
+  "background_color": "#0b1020",
+  "theme_color": "#4f46e5",
   "lang": "es-PE",
   "categories": ["education", "medical", "reference"],
   "icons": [

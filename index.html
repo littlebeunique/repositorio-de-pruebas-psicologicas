@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Repositorio de Pruebas Psicológicas — Perú</title>
-  <meta name="description" content="Selector web interactivo de instrumentos psicológicos con evidencia psicométrica en población peruana: asistente guiado, catálogo filtrable, semáforo normativo, comparador y batería." />
+  <title>KhipuPsi — Pruebas Psicológicas Perú</title>
+  <meta name="description" content="KhipuPsi: selector web interactivo de instrumentos psicológicos con evidencia psicométrica en población peruana. Asistente guiado, catálogo filtrable, semáforo normativo, comparador y batería." />
   <meta name="theme-color" content="#4f46e5" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_PE" />
-  <meta property="og:title" content="Repositorio de Pruebas Psicológicas — Perú" />
+  <meta property="og:title" content="KhipuPsi — Pruebas Psicológicas Perú" />
   <meta property="og:description" content="Explora, compara y selecciona instrumentos psicológicos con evidencia psicométrica en población peruana (incluye semáforo normativo, permisos, citas APA 7 y adaptaciones en quechua)." />
   <meta property="og:url" content="https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Repositorio de Pruebas Psicológicas — Perú" />
+  <meta name="twitter:title" content="KhipuPsi — Pruebas Psicológicas Perú" />
   <meta name="twitter:description" content="Selector interactivo de instrumentos psicológicos validados en Perú para investigación y práctica aplicada." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" href="favicon.svg" />
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=33" />
   <script>
     (function () {
       try {
@@ -39,10 +39,40 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-badge">PE</span>
+        <span class="brand-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34">
+            <defs>
+              <linearGradient id="kpBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1b2448"/>
+                <stop offset="100%" stop-color="#0b1022"/>
+              </linearGradient>
+              <linearGradient id="kp1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a5b4fc"/>
+                <stop offset="100%" stop-color="#6366f1"/>
+              </linearGradient>
+              <linearGradient id="kp2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+              <linearGradient id="kp3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6ee7b7"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kpBg)" stroke="rgba(165,180,252,0.42)" stroke-width="2"/>
+            <line x1="19" y1="13" x2="19" y2="51" stroke="url(#kp1)" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="14.5" y="18.5" width="9" height="6.5" rx="3.25" fill="#172141" stroke="url(#kp1)" stroke-width="2.6"/>
+            <rect x="14.5" y="37" width="9" height="6.5" rx="3.25" fill="#172141" stroke="url(#kp1)" stroke-width="2.6"/>
+            <line x1="32" y1="13" x2="32" y2="51" stroke="url(#kp2)" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="27.5" y="27.5" width="9" height="7" rx="3.5" fill="#121e3a" stroke="url(#kp2)" stroke-width="2.6"/>
+            <line x1="45" y1="13" x2="45" y2="51" stroke="url(#kp3)" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="40.5" y="18.5" width="9" height="6.5" rx="3.25" fill="#112138" stroke="url(#kp3)" stroke-width="2.6"/>
+            <rect x="40.5" y="37" width="9" height="6.5" rx="3.25" fill="#112138" stroke="url(#kp3)" stroke-width="2.6"/>
+          </svg>
+        </span>
         <div class="brand-copy">
           <div class="brand-title-row">
-            <h1>Pruebas Psicológicas</h1>
+            <h1 class="brand-wordmark"><strong>Khipu</strong><span>Psi</span></h1>
             <span id="offlineBadge" class="offline-pill" hidden title="Trabajando con la copia local sin conexión">Sin conexión</span>
           </div>
           <p class="subtitle sr-only" id="catalogSubtitle">Instrumentos con evidencia psicométrica en población peruana</p>
@@ -544,7 +574,7 @@
     <footer class="app-footer">
       <div class="footer-inner">
         <div>
-          <strong>Selector de Pruebas Psicológicas — Perú (v2.0)</strong>
+          <strong>KhipuPsi — Repositorio de Pruebas Psicológicas (Perú)</strong>
           <p class="footer-note">
             Herramienta de apoyo para estudiantes e investigadores en psicología. Diferencia entre artículos revisados por pares, tesis locales y pruebas con reserva normativa; verifica siempre la fuente original, el nivel de cualificación (A/B/C) y los derechos de autor.
           </p>
