@@ -1,12 +1,12 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
-Selector web interactivo de **319 instrumentos psicológicos** (`P002`–`P320`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
+Selector web interactivo de **380 instrumentos psicológicos** (`P002`–`P381`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 
 ## Funcionalidades principales (v2.0)
 
-- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 319 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
+- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 380 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
 - **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas, chips de historial navegables y ficha final.
 - **Explorar catálogo (Tarjetas y Tabla compacta):** búsqueda insensible a tildes y multipalabra, **chips de filtros activos removibles en 1 clic**, filtros colapsables en móvil, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con paginación progresiva y URL compartible (`?view=table`, etc.).
 - **Comparador lado a lado (2 a 3 pruebas):** bandeja flotante persistente (`localStorage`), tabla comparativa completa, selector para agregar una 3.ª prueba y exportación en texto plano o enlace directo (`?compare=P037,P038`).
