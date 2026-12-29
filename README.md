@@ -1,12 +1,12 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
-Selector web interactivo de **254 instrumentos psicológicos** (`P002`–`P255`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua).
+Selector web interactivo de **319 instrumentos psicológicos** (`P002`–`P320`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 
 ## Funcionalidades principales (v2.0)
 
-- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 254 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
+- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 319 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
 - **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas, chips de historial navegables y ficha final.
 - **Explorar catálogo (Tarjetas y Tabla compacta):** búsqueda insensible a tildes y multipalabra, **chips de filtros activos removibles en 1 clic**, filtros colapsables en móvil, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con paginación progresiva y URL compartible (`?view=table`, etc.).
 - **Comparador lado a lado (2 a 3 pruebas):** bandeja flotante persistente (`localStorage`), tabla comparativa completa, selector para agregar una 3.ª prueba y exportación en texto plano o enlace directo (`?compare=P037,P038`).
@@ -26,6 +26,19 @@ node --check app.js && node --check data.js && node scripts/validate_catalog.mjs
 ## Nota ética y metodológica
 
 Esta herramienta es un apoyo técnico y académico. Diferencia entre artículos revisados por pares, tesis locales y pruebas con baremos extranjeros o desactualizados. Verifica siempre la fuente original, la cualificación del aplicador (Nivel A/B/C) y los derechos de autor.
+
+## Versión en Excel y CSV sincronizada (`web y excel`)
+
+El repositorio incluye un libro de Excel y un CSV completamente sincronizados con `data.js` bajo el esquema exacto de `00_Indice_General_de_Pruebas`:
+
+- **`Repositorio_Pruebas_Psicologicas_Peru.xlsx`:** libro de 3 hojas con formato profesional, filtros automáticos, encabezados congelados, enlaces clicables y fórmulas dinámicas (`00_Indice_General_de_Pruebas`, `01_Resumen_por_Dominio` y `02_Permisos_y_Contactos`).
+- **`00_Indice_General_de_Pruebas.csv`:** tabla maestra en UTF-8 (con BOM) lista para importar directamente a Excel o Google Sheets.
+
+Para regenerar ambos archivos cada vez que se actualice `data.js`:
+
+```bash
+python3 scripts/export_catalog_to_excel.py
+```
 
 ## Sincronizar cambios desde Google Sheets
 
