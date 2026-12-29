@@ -5368,6 +5368,220 @@ button.step-pill.is-done:hover {
   }
 }
 
+/* =========================================================
+   OPTIMIZACIÓN VISUAL MÓVIL / TELÉFONO (v49)
+   ========================================================= */
+
+@media (max-width: 720px) {
+  /* Evita que el stepper ocupe 3 filas en pantallas angostas */
+  .history-chips.wizard-stepper {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 6px;
+    margin-top: 8px;
+  }
+
+  .history-chips.wizard-stepper::-webkit-scrollbar {
+    display: none;
+  }
+
+  .history-chips.wizard-stepper .step-pill,
+  .history-chips.wizard-stepper .step-sep {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .history-chips.wizard-stepper .step-pill {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+
+  /* Tarjeta principal de ficha más limpia en teléfono */
+  .result-dossier {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  /* Barra superior de acciones de la ficha */
+  .result-top-bar {
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .result-top-bar-right {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .result-back-pill {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  /* Apila título y botones para evitar texto comprimido en columna angosta */
+  .result-hero-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .result-hero-left {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .result-hero-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .result-hero-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .result-dossier .result-header h2 {
+    font-size: 1.24rem;
+    line-height: 1.26;
+    margin-bottom: 4px;
+  }
+
+  .result-dossier .rec-meta {
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+  }
+
+  .result-hero-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .result-hero-actions .btn,
+  .result-hero-actions .export-dropdown > summary {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+
+  /* 4 KPIs compactos 2x2 */
+  .result-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .result-kpi-tile {
+    padding: 11px 12px;
+    border-radius: 13px;
+  }
+
+  .result-kpi-tile strong {
+    font-size: 0.96rem;
+    line-height: 1.25;
+  }
+
+  /* Resumen técnico: etiqueta arriba, valor abajo para mejor lectura */
+  .spec-row,
+  .result-spec-row,
+  .spec-list > div {
+    grid-template-columns: 1fr !important;
+    gap: 2px !important;
+    padding: 9px 0;
+  }
+
+  .spec-list dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    opacity: 0.78;
+  }
+
+  .spec-list dd {
+    font-size: 0.88rem;
+    line-height: 1.42;
+  }
+
+  /* Vista de baterías también apilada en teléfono */
+  .battery-hero-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .battery-action-bar {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Cabecera móvil sin solapamiento entre KhipuPsi, lupa y batería */
+  .app-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .app-header .brand {
+    gap: 8px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .app-header .brand-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  .app-header h1,
+  .brand-wordmark {
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .app-header .header-actions {
+    gap: 5px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .app-header .btn-quick-search-icon,
+  .app-header .btn-icon-toggle {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+
+  .app-header #batteryHeaderBtn {
+    max-width: 118px;
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  .app-header .mode-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .app-header .mode-tab {
+    width: 100%;
+    padding: 7px 6px;
+    font-size: 0.78rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 
 
 
