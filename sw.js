@@ -1,11 +1,11 @@
-const CACHE_NAME = "pruebas-psi-peru-v3-khipupsi-v56";
+const CACHE_NAME = "pruebas-psi-peru-v3-khipupsi-v57";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=50",
+  "./styles.css?v=51",
   "./data.js?v=52",
   "./peru-map-data.js?v=1",
-  "./app.js?v=52",
+  "./app.js?v=53",
   "./favicon.svg",
   "./manifest.webmanifest"
 ];

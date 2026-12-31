@@ -558,9 +558,41 @@
     tabWizard: document.getElementById("tabWizard"),
     tabCatalog: document.getElementById("tabCatalog"),
     tabStats: document.getElementById("tabStats"),
+    tabTools: document.getElementById("tabTools"),
     wizardView: document.getElementById("wizardView"),
     catalogView: document.getElementById("catalogView"),
     statsView: document.getElementById("statsView"),
+    toolsView: document.getElementById("toolsView"),
+
+    sampleSyncBatteryBtn: document.getElementById("sampleSyncBatteryBtn"),
+    samplePopN: document.getElementById("samplePopN"),
+    sampleConf: document.getElementById("sampleConf"),
+    sampleError: document.getElementById("sampleError"),
+    sampleDrop: document.getElementById("sampleDrop"),
+    sampleItems: document.getElementById("sampleItems"),
+    sampleMins: document.getElementById("sampleMins"),
+    sampleOutN: document.getElementById("sampleOutN"),
+    sampleOutBase: document.getElementById("sampleOutBase"),
+    sampleOutPsi: document.getElementById("sampleOutPsi"),
+    sampleFatigueBox: document.getElementById("sampleFatigueBox"),
+
+    cutoffOpenResultBtn: document.getElementById("cutoffOpenResultBtn"),
+    cutoffTestSelect: document.getElementById("cutoffTestSelect"),
+    cutoffScoreRange: document.getElementById("cutoffScoreRange"),
+    cutoffScoreNum: document.getElementById("cutoffScoreNum"),
+    cutoffPhq9Item9Wrap: document.getElementById("cutoffPhq9Item9Wrap"),
+    cutoffPhq9Item9Check: document.getElementById("cutoffPhq9Item9Check"),
+    cutoffResultBox: document.getElementById("cutoffResultBox"),
+
+    consentSyncBatteryBtn: document.getElementById("consentSyncBatteryBtn"),
+    copyConsentBtn: document.getElementById("copyConsentBtn"),
+    exportConsentWordBtn: document.getElementById("exportConsentWordBtn"),
+    consentTitleInput: document.getElementById("consentTitleInput"),
+    consentInstitutionInput: document.getElementById("consentInstitutionInput"),
+    consentResearcherInput: document.getElementById("consentResearcherInput"),
+    consentTypeSelect: document.getElementById("consentTypeSelect"),
+    consentInstrumentsInput: document.getElementById("consentInstrumentsInput"),
+    consentPreviewBox: document.getElementById("consentPreviewBox"),
 
     statsMeta: document.getElementById("statsMeta"),
     statsSummaryCards: document.getElementById("statsSummaryCards"),
@@ -1369,16 +1401,20 @@
     const isWizard = newMode === "wizard";
     const isCatalog = newMode === "catalog";
     const isStats = newMode === "stats";
+    const isTools = newMode === "tools";
     els.tabWizard.classList.toggle("active", isWizard);
     els.tabCatalog.classList.toggle("active", isCatalog);
     els.tabStats.classList.toggle("active", isStats);
+    if (els.tabTools) els.tabTools.classList.toggle("active", isTools);
     els.tabWizard.setAttribute("aria-selected", String(isWizard));
     els.tabCatalog.setAttribute("aria-selected", String(isCatalog));
     els.tabStats.setAttribute("aria-selected", String(isStats));
+    if (els.tabTools) els.tabTools.setAttribute("aria-selected", String(isTools));
 
     els.wizardView.hidden = !isWizard;
     els.catalogView.hidden = !isCatalog;
     els.statsView.hidden = !isStats;
+    if (els.toolsView) els.toolsView.hidden = !isTools;
 
     if (isWizard) {
       setUrlParam(null);
@@ -1386,6 +1422,10 @@
     } else if (isCatalog) {
       els.resetBtn.hidden = true;
       renderCatalogGrid();
+    } else if (isTools) {
+      setUrlParam({ tab: "tools" });
+      els.resetBtn.hidden = true;
+      renderToolsView();
     } else {
       setUrlParam({ tab: "stats" });
       els.resetBtn.hidden = true;
@@ -2329,6 +2369,7 @@
     els.questionView.hidden = true;
     els.catalogView.hidden = true;
     els.statsView.hidden = true;
+    if (els.toolsView) els.toolsView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
@@ -2894,6 +2935,7 @@
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
     els.statsView.hidden = true;
+    if (els.toolsView) els.toolsView.hidden = true;
     els.resultView.hidden = true;
     els.batteryView.hidden = true;
     els.compareView.hidden = false;
@@ -3518,6 +3560,7 @@
     els.wizardView.hidden = true;
     els.catalogView.hidden = true;
     els.statsView.hidden = true;
+    if (els.toolsView) els.toolsView.hidden = true;
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = false;
@@ -5628,6 +5671,7 @@
   els.tabWizard.addEventListener("click", () => switchMode("wizard"));
   els.tabCatalog.addEventListener("click", () => switchMode("catalog"));
   els.tabStats.addEventListener("click", () => switchMode("stats"));
+  if (els.tabTools) els.tabTools.addEventListener("click", () => switchMode("tools"));
 
   els.searchInput.addEventListener("input", (e) => {
     state.catalogFilters.search = e.target.value;
@@ -6078,13 +6122,442 @@
     });
   }
 
+  // --- MODO 4: HERRAMIENTAS PRÁCTICAS (v57) ---
+  const CUTOFF_TOOLS = {
+    phq9: {
+      id: "P037",
+      max: 27,
+      defaultVal: 10,
+      hasItem9: true,
+      evaluate: (v, item9) => {
+        let label = "Mínima (0–4)";
+        let tone = "is-ok";
+        let text = "Sin sintomatología depresiva clínicamente significativa en el tamizaje.";
+        if (v >= 20) {
+          label = "Severa (20–27)";
+          tone = "is-danger";
+          text = "Sintomatología depresiva severa. Se recomienda evaluación clínica prioritaria e intervención especializada.";
+        } else if (v >= 15) {
+          label = "Moderadamente severa (15–19)";
+          tone = "is-danger";
+          text = "Alta probabilidad de episodio depresivo; amerita evaluación clínica completa y plan terapéutico.";
+        } else if (v >= 10) {
+          label = "Moderada (10–14)";
+          tone = "is-warn";
+          text = "Punto de corte estándar en tamizaje (≥ 10): confirmar mediante entrevista clínica estructurada.";
+        } else if (v >= 5) {
+          label = "Leve (5–9)";
+          tone = "is-warn";
+          text = "Síntomas leves; se sugiere seguimiento, psicoeducación y reevaluación.";
+        }
+        const alertNote = item9
+          ? "Alerta crítica (Ítem 9 ≥ 1): activar de inmediato protocolo de evaluación y manejo de riesgo suicida, independientemente del puntaje total."
+          : "";
+        return { label, tone, text, alertNote };
+      }
+    },
+    gad7: {
+      id: "P038",
+      max: 21,
+      defaultVal: 10,
+      hasItem9: false,
+      evaluate: (v) => {
+        if (v >= 15) {
+          return {
+            label: "Ansiedad severa (15–21)",
+            tone: "is-danger",
+            text: "Alta probabilidad de trastorno de ansiedad generalizada; se recomienda evaluación clínica y derivación."
+          };
+        }
+        if (v >= 10) {
+          return {
+            label: "Ansiedad moderada (10–14)",
+            tone: "is-warn",
+            text: "Punto de corte clínico estándar (≥ 10): ampliar evaluación diagnóstica y explorar deterioro funcional."
+          };
+        }
+        if (v >= 5) {
+          return {
+            label: "Ansiedad leve (5–9)",
+            tone: "is-warn",
+            text: "Sintomatología ansiosa leve; útil para monitoreo preventivo y estrategias de regulación."
+          };
+        }
+        return {
+          label: "Ansiedad mínima (0–4)",
+          tone: "is-ok",
+          text: "Nivel de ansiedad dentro del rango esperado en tamizaje general."
+        };
+      }
+    },
+    who5: {
+      id: "P043",
+      max: 25,
+      defaultVal: 14,
+      hasItem9: false,
+      evaluate: (v) => {
+        const pct = v * 4;
+        if (v < 13) {
+          return {
+            label: `Bienestar bajo (${pct}%)`,
+            tone: "is-warn",
+            text: "Puntaje bruto < 13 (< 52%): indicador de malestar subjetivo; se recomienda aplicar tamizaje de depresión (p. ej. PHQ-9)."
+          };
+        }
+        return {
+          label: `Bienestar adecuado (${pct}%)`,
+          tone: "is-ok",
+          text: "Por encima del umbral de referencia (≥ 13 / 52%). Sugiere bienestar psicológico subjetivo conservado."
+        };
+      }
+    },
+    pss10: {
+      id: "P042",
+      max: 40,
+      defaultVal: 18,
+      hasItem9: false,
+      evaluate: (v) => {
+        if (v >= 27) {
+          return {
+            label: "Estrés percibido alto (27–40)",
+            tone: "is-danger",
+            text: "Percepción elevada de sobrecarga y baja sensación de control durante el último mes."
+          };
+        }
+        if (v >= 14) {
+          return {
+            label: "Estrés percibido moderado (14–26)",
+            tone: "is-warn",
+            text: "Nivel moderado de estrés percibido; valorar factores estresores y recursos de afrontamiento."
+          };
+        }
+        return {
+          label: "Estrés percibido bajo (0–13)",
+          tone: "is-ok",
+          text: "Nivel bajo de estrés percibido en referencia a rangos orientativos internacionales."
+        };
+      }
+    },
+    auditc: {
+      id: "P088",
+      max: 12,
+      defaultVal: 4,
+      hasItem9: false,
+      evaluate: (v) => {
+        if (v >= 8) {
+          return {
+            label: "Riesgo alto / probable dependencia (8–12)",
+            tone: "is-danger",
+            text: "Consumo de alto riesgo. Se recomienda aplicar AUDIT completo y valoración clínica especializada."
+          };
+        }
+        if (v >= 4) {
+          return {
+            label: "Tamizaje positivo de consumo de riesgo (4–7)",
+            tone: "is-warn",
+            text: "Punto de corte orientativo ≥ 4 en varones (≥ 3 en mujeres): explorar patrón de consumo e intervención breve."
+          };
+        }
+        if (v === 3) {
+          return {
+            label: "Zona límite (3)",
+            tone: "is-warn",
+            text: "Positivo en el punto de corte habitual para mujeres (≥ 3); bajo riesgo orientativo en varones."
+          };
+        }
+        return {
+          label: "Bajo riesgo (0–2)",
+          tone: "is-ok",
+          text: "Consumo por debajo del umbral de tamizaje de riesgo."
+        };
+      }
+    }
+  };
+
+  function getActiveBatteryMetrics() {
+    const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
+    const totalMin = items.reduce((sum, p) => sum + parseMinutes(p.tiempo), 0);
+    const itemSummary = summarizeBatteryItems(items);
+    const totalItems = items.reduce((sum, p) => sum + (parseItems(p.numItems) || 0), 0);
+    return { items, totalMin, totalItems, itemLabel: itemSummary.label };
+  }
+
+  function renderSampleCalculator() {
+    if (!els.samplePopN || !els.sampleOutN || !els.sampleFatigueBox) return;
+    const N = Math.max(0, Number(els.samplePopN.value) || 0);
+    const z = Number((els.sampleConf && els.sampleConf.value) || 1.96);
+    const e = Number((els.sampleError && els.sampleError.value) || 0.05);
+    const drop = Math.min(50, Math.max(0, Number(els.sampleDrop && els.sampleDrop.value) || 0)) / 100;
+    const items = Math.max(1, Number(els.sampleItems && els.sampleItems.value) || 1);
+    const mins = Math.max(1, Number(els.sampleMins && els.sampleMins.value) || 1);
+
+    const p = 0.5;
+    const n0 = (z * z * p * (1 - p)) / (e * e);
+    const nBase = Math.ceil(N > 0 ? n0 / (1 + (n0 - 1) / N) : n0);
+    const nAdj = Math.ceil(nBase / (1 - drop));
+
+    els.sampleOutN.textContent = String(nAdj);
+    if (els.sampleOutBase) {
+      els.sampleOutBase.textContent = `Base sin pérdida: ${nBase}${N > 0 ? ` (N = ${N})` : " (población infinita)"}`;
+    }
+    if (els.sampleOutPsi) {
+      els.sampleOutPsi.textContent = `${items * 5} – ${items * 10}`;
+    }
+
+    const totalFieldMin = mins + 4; // +4 min por consentimiento y ficha sociodemográfica
+    let tone = "is-ok";
+    let badgeText = `Fatiga baja (~${totalFieldMin} min en campo)`;
+    let desc = "Duración cómoda (incluyendo ~4 min de consentimiento y datos sociodemográficos). Ideal para alta tasa de respuesta.";
+    if (totalFieldMin > 40 || items > 120) {
+      tone = "is-danger";
+      badgeText = `Riesgo alto de fatiga (~${totalFieldMin} min · ${items} ítems)`;
+      desc = "Batería extensa: considera dividir en 2 sesiones o reemplazar escalas largas por versiones breves para evitar abandono y sesgo de respuesta.";
+    } else if (totalFieldMin > 25 || items > 75) {
+      tone = "is-warn";
+      badgeText = `Fatiga moderada (~${totalFieldMin} min · ${items} ítems)`;
+      desc = "Duración aceptable para aplicación presencial; en encuestas digitales conviene vigilar el % de abandono.";
+    }
+
+    els.sampleFatigueBox.innerHTML = "";
+    const pill = document.createElement("span");
+    pill.className = `tool-status-pill ${tone}`;
+    pill.textContent = badgeText;
+    const txt = document.createElement("div");
+    txt.textContent = desc;
+    els.sampleFatigueBox.append(pill, txt);
+  }
+
+  function syncSampleFromActiveBattery(silent = false) {
+    const m = getActiveBatteryMetrics();
+    if (m.items.length === 0) {
+      if (!silent) showToast("Tu batería activa está vacía. Agrega pruebas primero o ingresa valores manuales.", "warn");
+      return;
+    }
+    if (els.sampleItems && m.totalItems > 0) els.sampleItems.value = String(m.totalItems);
+    if (els.sampleMins && m.totalMin > 0) els.sampleMins.value = String(m.totalMin);
+    renderSampleCalculator();
+    if (!silent) {
+      showToast(`Datos cargados de «${getActiveBattery().name}» (${m.items.length} pruebas).`, "ok");
+    }
+  }
+
+  function renderCutoffCalculator(resetDefault = false) {
+    if (!els.cutoffTestSelect || !els.cutoffScoreRange || !els.cutoffScoreNum || !els.cutoffResultBox) return;
+    const key = els.cutoffTestSelect.value || "phq9";
+    const def = CUTOFF_TOOLS[key] || CUTOFF_TOOLS.phq9;
+
+    els.cutoffScoreRange.max = String(def.max);
+    els.cutoffScoreNum.max = String(def.max);
+
+    let val = resetDefault ? def.defaultVal : Number(els.cutoffScoreNum.value);
+    if (Number.isNaN(val)) val = def.defaultVal;
+    val = Math.max(0, Math.min(def.max, Math.round(val)));
+
+    els.cutoffScoreRange.value = String(val);
+    els.cutoffScoreNum.value = String(val);
+
+    if (els.cutoffPhq9Item9Wrap) {
+      els.cutoffPhq9Item9Wrap.hidden = !def.hasItem9;
+    }
+
+    const item9Flag = Boolean(def.hasItem9 && els.cutoffPhq9Item9Check && els.cutoffPhq9Item9Check.checked);
+    const res = def.evaluate(val, item9Flag);
+
+    els.cutoffResultBox.innerHTML = "";
+    const pill = document.createElement("span");
+    pill.className = `tool-status-pill ${res.tone}`;
+    pill.textContent = res.label;
+    const body = document.createElement("div");
+    body.textContent = res.text;
+    els.cutoffResultBox.append(pill, body);
+
+    if (res.alertNote) {
+      const alertDiv = document.createElement("div");
+      alertDiv.className = "tool-alert-note";
+      alertDiv.textContent = res.alertNote;
+      els.cutoffResultBox.appendChild(alertDiv);
+    }
+  }
+
+  function syncConsentFromActiveBattery(silent = false) {
+    if (!els.consentInstrumentsInput) return;
+    const m = getActiveBatteryMetrics();
+    if (m.items.length === 0) {
+      if (!silent) showToast("Tu batería activa está vacía. Puedes escribir los instrumentos manualmente.", "warn");
+      return;
+    }
+    const listStr = m.items.map((p) => p.sigla).join(", ");
+    const timeStr = m.totalMin > 0 ? ` (~${m.totalMin} minutos en total)` : "";
+    els.consentInstrumentsInput.value = `${listStr}${timeStr}`;
+    renderConsentGenerator();
+    if (!silent) {
+      showToast(`Instrumentos cargados desde «${getActiveBattery().name}».`, "ok");
+    }
+  }
+
+  function buildConsentModel() {
+    const title =
+      (els.consentTitleInput && els.consentTitleInput.value.trim()) ||
+      "[Título del estudio o proyecto de investigación]";
+    const institution =
+      (els.consentInstitutionInput && els.consentInstitutionInput.value.trim()) ||
+      "[Facultad / Universidad o Institución en Perú]";
+    const researcher =
+      (els.consentResearcherInput && els.consentResearcherInput.value.trim()) ||
+      "[Nombre del investigador(a) y correo de contacto]";
+    const type = (els.consentTypeSelect && els.consentTypeSelect.value) || "adulto";
+    const instruments =
+      (els.consentInstrumentsInput && els.consentInstrumentsInput.value.trim()) ||
+      "PHQ-9, GAD-7 y WHO-5 (~10 minutos en total)";
+
+    const isMinor = type === "menor";
+    const heading = isMinor
+      ? "CONSENTIMIENTO INFORMADO PARA PADRES / APODERADOS Y ASENTIMIENTO DEL MENOR"
+      : "CONSENTIMIENTO INFORMADO PARA PARTICIPANTES";
+
+    const paragraphs = [
+      `Estudio: ${title}.`,
+      `Institución responsable: ${institution}. Investigador(a) y contacto: ${researcher}.`,
+      isMinor
+        ? `Propósito y procedimiento: Se invita a su menor hijo(a) o representado(a) a participar de forma voluntaria respondiendo los siguientes instrumentos psicológicos: ${instruments}.`
+        : `Propósito y procedimiento: Se le invita a participar de forma voluntaria en este estudio respondiendo los siguientes instrumentos psicológicos: ${instruments}.`,
+      "Confidencialidad y protección de datos (Perú): Toda la información recopilada será estrictamente confidencial y utilizada únicamente con fines académicos y/o de investigación, conforme a la Ley N.° 29733 (Ley de Protección de Datos Personales del Perú) y su Reglamento. Los resultados se reportarán de manera agregada sin identificar a ningún participante.",
+      "Voluntariedad y riesgos: La participación es completamente voluntaria y no conlleva riesgo físico ni perjuicio académico, laboral o clínico. Puede omitir cualquier pregunta o retirarse en cualquier momento sin dar explicaciones.",
+      isMinor
+        ? "Declaración: Declaro haber leído la información, haber resuelto mis dudas y autorizo voluntariamente la participación de mi menor hijo(a) / representado(a). Asimismo, el/la menor manifiesta su asentimiento libre para participar."
+        : "Declaración: Declaro haber leído la información presentada, comprender el propósito del estudio y aceptar voluntariamente mi participación."
+    ];
+
+    return { heading, paragraphs, isMinor, title };
+  }
+
+  function buildConsentPlainText() {
+    const m = buildConsentModel();
+    const signature = m.isMinor
+      ? "\nFirma del padre/madre/apoderado: _____________________   DNI: ____________\nAsentimiento del menor (nombre/iniciales): _____________________   Fecha: ____/____/20__"
+      : "\nFirma del participante: _____________________   Fecha: ____/____/20__";
+    return `${m.heading}\n\n${m.paragraphs.join("\n\n")}\n${signature}`;
+  }
+
+  function buildConsentWordHtml() {
+    const m = buildConsentModel();
+    const sigHtml = m.isMinor
+      ? `<p style="margin-top:26pt;">Firma del padre / madre / apoderado: ___________________________ &nbsp;&nbsp; DNI: ______________</p>
+         <p style="margin-top:16pt;">Asentimiento del menor: ________________________________________ &nbsp;&nbsp; Fecha: ____/____/20__</p>`
+      : `<p style="margin-top:26pt;">Firma del participante: ________________________________________ &nbsp;&nbsp; Fecha: ____/____/20__</p>`;
+    return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>${escapeHtml(m.heading)}</title>
+<style>body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.6;color:#111;margin:2.5cm;}h1{font-size:13pt;text-align:center;margin-bottom:16pt;}p{text-align:justify;margin:0 0 10pt;}</style>
+</head><body>
+<h1>${escapeHtml(m.heading)}</h1>
+${m.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("\n")}
+${sigHtml}
+</body></html>`;
+  }
+
+  function renderConsentGenerator() {
+    if (!els.consentPreviewBox) return;
+    const m = buildConsentModel();
+    els.consentPreviewBox.innerHTML = "";
+    const h4 = document.createElement("h4");
+    h4.textContent = m.heading;
+    els.consentPreviewBox.appendChild(h4);
+    m.paragraphs.forEach((pText) => {
+      const p = document.createElement("p");
+      p.textContent = pText;
+      els.consentPreviewBox.appendChild(p);
+    });
+  }
+
+  function renderToolsView() {
+    const m = getActiveBatteryMetrics();
+    if (m.items.length > 0 && els.consentInstrumentsInput && !els.consentInstrumentsInput.value.trim()) {
+      syncConsentFromActiveBattery(true);
+    }
+    if (m.items.length > 0 && els.sampleItems && els.sampleItems.dataset.userEdited !== "1") {
+      syncSampleFromActiveBattery(true);
+    }
+    renderSampleCalculator();
+    renderCutoffCalculator(false);
+    renderConsentGenerator();
+  }
+
+  if (els.sampleSyncBatteryBtn) {
+    els.sampleSyncBatteryBtn.addEventListener("click", () => syncSampleFromActiveBattery(false));
+  }
+  [els.samplePopN, els.sampleConf, els.sampleError, els.sampleDrop, els.sampleItems, els.sampleMins].forEach((el) => {
+    if (el) {
+      el.addEventListener("input", () => {
+        if (el === els.sampleItems || el === els.sampleMins) {
+          els.sampleItems.dataset.userEdited = "1";
+        }
+        renderSampleCalculator();
+      });
+    }
+  });
+
+  if (els.cutoffTestSelect) {
+    els.cutoffTestSelect.addEventListener("change", () => renderCutoffCalculator(true));
+  }
+  if (els.cutoffScoreRange) {
+    els.cutoffScoreRange.addEventListener("input", () => {
+      if (els.cutoffScoreNum) els.cutoffScoreNum.value = els.cutoffScoreRange.value;
+      renderCutoffCalculator(false);
+    });
+  }
+  if (els.cutoffScoreNum) {
+    els.cutoffScoreNum.addEventListener("input", () => {
+      if (els.cutoffScoreRange) els.cutoffScoreRange.value = els.cutoffScoreNum.value;
+      renderCutoffCalculator(false);
+    });
+  }
+  if (els.cutoffPhq9Item9Check) {
+    els.cutoffPhq9Item9Check.addEventListener("change", () => renderCutoffCalculator(false));
+  }
+  if (els.cutoffOpenResultBtn) {
+    els.cutoffOpenResultBtn.addEventListener("click", () => {
+      const key = (els.cutoffTestSelect && els.cutoffTestSelect.value) || "phq9";
+      const def = CUTOFF_TOOLS[key] || CUTOFF_TOOLS.phq9;
+      const inst = catalog.instruments[def.id];
+      if (inst) {
+        activateCatalogTabVisual();
+        showResult(inst, allInstruments(), "catalog");
+      }
+    });
+  }
+
+  if (els.consentSyncBatteryBtn) {
+    els.consentSyncBatteryBtn.addEventListener("click", () => syncConsentFromActiveBattery(false));
+  }
+  [els.consentTitleInput, els.consentInstitutionInput, els.consentResearcherInput, els.consentTypeSelect, els.consentInstrumentsInput].forEach((el) => {
+    if (el) el.addEventListener("input", renderConsentGenerator);
+  });
+  if (els.copyConsentBtn) {
+    els.copyConsentBtn.addEventListener("click", () => {
+      copyTextWithFeedback(els.copyConsentBtn, buildConsentPlainText());
+    });
+  }
+  if (els.exportConsentWordBtn) {
+    els.exportConsentWordBtn.addEventListener("click", () => {
+      const isMinor = els.consentTypeSelect && els.consentTypeSelect.value === "menor";
+      downloadTextFile(
+        "\uFEFF" + buildConsentWordHtml(),
+        isMinor ? "consentimiento_asentimiento_peru.doc" : "consentimiento_informado_peru.doc",
+        "application/msword;charset=utf-8;"
+      );
+      showToast("Borrador de consentimiento descargado en Word (.doc).", "ok");
+    });
+  }
+
   function activateCatalogTabVisual() {
     state.mode = "catalog";
     els.tabWizard.classList.remove("active");
     els.tabStats.classList.remove("active");
+    if (els.tabTools) els.tabTools.classList.remove("active");
     els.tabCatalog.classList.add("active");
     els.tabWizard.setAttribute("aria-selected", "false");
     els.tabStats.setAttribute("aria-selected", "false");
+    if (els.tabTools) els.tabTools.setAttribute("aria-selected", "false");
     els.tabCatalog.setAttribute("aria-selected", "true");
   }
 
@@ -6197,6 +6670,8 @@
     switchMode("catalog");
   } else if (initParams.get("tab") === "stats") {
     switchMode("stats");
+  } else if (initParams.get("tab") === "tools") {
+    switchMode("tools");
   } else {
     renderWizardStep();
   }

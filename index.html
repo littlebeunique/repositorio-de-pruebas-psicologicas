@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=50" />
+  <link rel="stylesheet" href="styles.css?v=51" />
   <script>
     (function () {
       try {
@@ -88,6 +88,9 @@
         </button>
         <button type="button" id="tabStats" class="mode-tab" role="tab" aria-selected="false">
           Estadísticas
+        </button>
+        <button type="button" id="tabTools" class="mode-tab" role="tab" aria-selected="false">
+          Herramientas
         </button>
       </nav>
 
@@ -402,6 +405,167 @@
         </div>
 
         <div class="stats-gaps-box stats-gaps-bento" id="statsGapsBox"></div>
+      </section>
+
+      <!-- MODO 4: HERRAMIENTAS PRÁCTICAS (v57) -->
+      <section id="toolsView" class="tools-view stats-bento-view" hidden aria-label="Herramientas prácticas">
+        <div class="stats-bento-head">
+          <div>
+            <h2>Herramientas prácticas <span class="result-tag stats-pill-tag">100% local</span></h2>
+            <p class="rec-meta" id="toolsMeta">Calculadoras y generadores para tesis, comité de ética y tamizaje clínico en Perú (sin guardar datos de evaluados).</p>
+          </div>
+        </div>
+
+        <div class="tools-bento-grid">
+          <!-- MINI-APP 1: CALCULADORA DE MUESTRA + FATIGA -->
+          <div class="card stats-bento-card tool-card" id="toolSampleCard">
+            <div class="stats-card-head">
+              <div>
+                <h3>Calculadora de muestra y fatiga</h3>
+                <p class="rec-meta tool-card-sub">Fórmula estadística (Cochran) + criterio psicométrico por ítems.</p>
+              </div>
+              <button type="button" id="sampleSyncBatteryBtn" class="btn btn-outline btn-sm" title="Cargar ítems y duración de tu batería activa">
+                Usar mi batería
+              </button>
+            </div>
+
+            <div class="tool-form-grid">
+              <label class="filter-field">
+                <span>Población (N, 0 = infinita)</span>
+                <input type="number" id="samplePopN" class="thesis-input" min="0" value="1200" />
+              </label>
+              <label class="filter-field">
+                <span>Nivel de confianza</span>
+                <select id="sampleConf">
+                  <option value="1.96" selected>95% (Z = 1.96)</option>
+                  <option value="2.576">99% (Z = 2.58)</option>
+                  <option value="1.645">90% (Z = 1.65)</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Margen de error</span>
+                <select id="sampleError">
+                  <option value="0.05" selected>5% (estándar)</option>
+                  <option value="0.03">3% (alta precisión)</option>
+                  <option value="0.07">7% (exploratorio)</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>% pérdida esperada</span>
+                <input type="number" id="sampleDrop" class="thesis-input" min="0" max="50" value="15" />
+              </label>
+              <label class="filter-field">
+                <span>Ítems de tu batería</span>
+                <input type="number" id="sampleItems" class="thesis-input" min="1" max="500" value="36" />
+              </label>
+              <label class="filter-field">
+                <span>Tiempo de pruebas (min)</span>
+                <input type="number" id="sampleMins" class="thesis-input" min="1" max="240" value="15" />
+              </label>
+            </div>
+
+            <div class="tool-kpi-row">
+              <div class="tool-kpi-tile">
+                <small>Muestra sugerida (c/ pérdida)</small>
+                <strong id="sampleOutN">343</strong>
+                <span id="sampleOutBase">Base: 291</span>
+              </div>
+              <div class="tool-kpi-tile">
+                <small>Mínimo psicométrico (5–10×)</small>
+                <strong id="sampleOutPsi">180 – 360</strong>
+                <span>Para AFC / validación</span>
+              </div>
+            </div>
+
+            <div id="sampleFatigueBox" class="tool-result-box" aria-live="polite"></div>
+          </div>
+
+          <!-- MINI-APP 3: CALCULADORA RÁPIDA DE PUNTOS DE CORTE -->
+          <div class="card stats-bento-card tool-card" id="toolCutoffCard">
+            <div class="stats-card-head">
+              <div>
+                <h3>Puntos de corte (tamizajes libres)</h3>
+                <p class="rec-meta tool-card-sub">Interpretación orientativa para pruebas de acceso libre clave en Perú.</p>
+              </div>
+              <button type="button" id="cutoffOpenResultBtn" class="btn btn-outline btn-sm">
+                Ver ficha →
+              </button>
+            </div>
+
+            <label class="filter-field">
+              <span>Instrumento de acceso libre</span>
+              <select id="cutoffTestSelect">
+                <option value="phq9">PHQ-9 · Depresión (0–27)</option>
+                <option value="gad7">GAD-7 · Ansiedad generalizada (0–21)</option>
+                <option value="who5">WHO-5 · Bienestar psicológico (0–25)</option>
+                <option value="pss10">PSS-10 · Estrés percibido (0–40)</option>
+                <option value="auditc">AUDIT-C · Consumo de alcohol (0–12)</option>
+              </select>
+            </label>
+
+            <div class="filter-field">
+              <span>Puntaje bruto obtenido</span>
+              <div class="cutoff-range-row">
+                <input type="range" id="cutoffScoreRange" min="0" max="27" value="10" aria-label="Puntaje bruto" />
+                <input type="number" id="cutoffScoreNum" class="thesis-input cutoff-num-input" min="0" max="27" value="10" aria-label="Puntaje numérico" />
+              </div>
+            </div>
+
+            <label class="thesis-check" id="cutoffPhq9Item9Wrap">
+              <input type="checkbox" id="cutoffPhq9Item9Check" />
+              <span>Ítem 9 (ideación suicida / autolesión) ≥ 1</span>
+            </label>
+
+            <div id="cutoffResultBox" class="tool-result-box" aria-live="polite"></div>
+
+            <p class="tool-ethics-note">
+              Uso estrictamente orientativo y educativo. No almacena datos de evaluados ni reemplaza la entrevista clínica.
+            </p>
+          </div>
+        </div>
+
+        <!-- MINI-APP 2: GENERADOR DE CONSENTIMIENTO INFORMADO (PERÚ) -->
+        <div class="card stats-bento-card tool-card tool-consent-card" id="toolConsentCard">
+          <div class="stats-card-head">
+            <div>
+              <h3>Generador de Consentimiento / Asentimiento Informado (Perú)</h3>
+              <p class="rec-meta tool-card-sub">Borrador adaptado a la Ley N.° 29733 (Protección de Datos Personales) usando tu batería activa.</p>
+            </div>
+            <div class="tool-consent-actions">
+              <button type="button" id="consentSyncBatteryBtn" class="btn btn-ghost btn-sm">Cargar batería activa</button>
+              <button type="button" id="copyConsentBtn" class="btn btn-outline btn-sm">Copiar texto</button>
+              <button type="button" id="exportConsentWordBtn" class="btn btn-primary btn-sm">Descargar Word (.doc)</button>
+            </div>
+          </div>
+
+          <div class="tool-consent-grid">
+            <label class="filter-field">
+              <span>Título del estudio o proyecto</span>
+              <input type="text" id="consentTitleInput" class="thesis-input" placeholder="Ej. Salud mental y estrés académico en universitarios de Lima" />
+            </label>
+            <label class="filter-field">
+              <span>Institución / Universidad</span>
+              <input type="text" id="consentInstitutionInput" class="thesis-input" placeholder="Ej. Facultad de Psicología — UNMSM" />
+            </label>
+            <label class="filter-field">
+              <span>Investigador(a) y correo de contacto</span>
+              <input type="text" id="consentResearcherInput" class="thesis-input" placeholder="Ej. Lic. Ana Pérez · ana.perez@universidad.edu.pe" />
+            </label>
+            <label class="filter-field">
+              <span>Modalidad de participante</span>
+              <select id="consentTypeSelect">
+                <option value="adulto">Adultos (Consentimiento informado)</option>
+                <option value="menor">Menores de edad (Padres + Asentimiento)</option>
+              </select>
+            </label>
+            <label class="filter-field tool-field-span">
+              <span>Instrumentos y tiempo estimado (editable)</span>
+              <input type="text" id="consentInstrumentsInput" class="thesis-input" placeholder="Ej. PHQ-9, GAD-7 y WHO-5 (~10 minutos en total)" />
+            </label>
+          </div>
+
+          <div id="consentPreviewBox" class="consent-preview-box" aria-live="polite"></div>
+        </div>
       </section>
 
       <!-- VISTA COMPARTIDA DE FICHA / RECOMENDACIÓN -->
@@ -836,6 +1000,6 @@
 
   <script src="data.js?v=52"></script>
   <script src="peru-map-data.js?v=1"></script>
-  <script src="app.js?v=52"></script>
+  <script src="app.js?v=53"></script>
 </body>
 </html>
