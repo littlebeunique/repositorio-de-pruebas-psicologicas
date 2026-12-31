@@ -6789,7 +6789,20 @@ body.has-compare-tray .toast-stack {
 
 .tr-mode-card strong {
   font-size: 0.88rem;
-  font-weight: 750;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tr-mode-card.is-active strong {
+  color: var(--primary);
+}
+
+[data-theme="dark"] .tr-mode-card strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .tr-mode-card.is-active strong {
+  color: #c7d2fe;
 }
 
 .tr-mode-card span {
