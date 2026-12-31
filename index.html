@@ -487,14 +487,9 @@
                 <h3>Puntos de corte (tamizajes libres)</h3>
                 <p class="rec-meta tool-card-sub">Interpretación orientativa para pruebas de acceso libre clave en Perú.</p>
               </div>
-              <div class="tool-cutoff-head-actions">
-                <button type="button" id="cutoffRunInteractiveBtn" class="btn btn-primary btn-sm">
-                  ▶ Tomar prueba
-                </button>
-                <button type="button" id="cutoffOpenResultBtn" class="btn btn-outline btn-sm">
-                  Ver ficha →
-                </button>
-              </div>
+              <button type="button" id="cutoffOpenResultBtn" class="btn btn-outline btn-sm">
+                Ver ficha →
+              </button>
             </div>
 
             <label class="filter-field">
@@ -602,8 +597,8 @@
             </div>
           </div>
           <div class="result-hero-actions">
-            <button type="button" id="takeTestResultBtn" class="btn btn-take-test btn-sm" hidden title="Realizar esta prueba de acceso libre paso a paso y calcular tu puntuación">
-              ▶ Tomar prueba
+            <button type="button" id="takeTestResultBtn" class="btn btn-take-test btn-sm" hidden title="Realizar aplicación interactiva piloto y obtener el perfil multidimensional en este navegador">
+              ▶ Tomar prueba (Piloto)
             </button>
             <button type="button" id="batteryResultBtn" class="btn btn-secondary btn-sm">
               ☆ Guardar
@@ -1002,7 +997,7 @@
       </form>
     </div>
 
-    <!-- PILOTO: APLICADOR INTERACTIVO DE PRUEBAS DE ACCESO LIBRE (v58) -->
+    <!-- PILOTO: APLICADOR INTERACTIVO DE PRUEBA PSICOLÓGICA REAL (BIS-11 · rama prueba-piloto) -->
     <div id="testRunnerModal" class="bat-modal tr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="testRunnerTitle">
       <div id="testRunnerBackdrop" class="bat-modal-backdrop"></div>
       <div class="bat-modal-dialog tr-dialog">
@@ -1012,7 +1007,7 @@
             <div>
               <div class="tr-title-wrap">
                 <h3 id="testRunnerTitle">Aplicación interactiva</h3>
-                <span class="result-tag">Acceso libre</span>
+                <span class="result-tag">Piloto · Acceso libre</span>
               </div>
               <p id="testRunnerSubtitle"></p>
             </div>
@@ -1021,7 +1016,7 @@
         </div>
 
         <div class="tr-privacy-strip">
-          100% local en tu navegador · No guarda ni envía respuestas · Resultado orientativo (no reemplaza evaluación clínica).
+          100% local en tu navegador · Sin envío ni guardado de respuestas · Corrección psicométrica orientativa (no sustituye evaluación clínica).
         </div>
 
         <div id="testRunnerBody" class="tr-body" aria-live="polite"></div>
@@ -1029,7 +1024,8 @@
         <div id="testRunnerFooter" class="tr-footer">
           <button type="button" id="testRunnerPrevBtn" class="btn btn-ghost btn-sm" hidden>← Anterior</button>
           <div class="tr-footer-right">
-            <button type="button" id="testRunnerRestartBtn" class="btn btn-ghost btn-sm">↻ Reiniciar</button>
+            <button type="button" id="testRunnerRestartBtn" class="btn btn-ghost btn-sm" hidden>↻ Reiniciar</button>
+            <button type="button" id="testRunnerNextBtn" class="btn btn-primary btn-sm" hidden>Siguiente →</button>
           </div>
         </div>
       </div>

@@ -576,7 +576,6 @@
     sampleOutPsi: document.getElementById("sampleOutPsi"),
     sampleFatigueBox: document.getElementById("sampleFatigueBox"),
 
-    cutoffRunInteractiveBtn: document.getElementById("cutoffRunInteractiveBtn"),
     cutoffOpenResultBtn: document.getElementById("cutoffOpenResultBtn"),
     cutoffTestSelect: document.getElementById("cutoffTestSelect"),
     cutoffScoreRange: document.getElementById("cutoffScoreRange"),
@@ -704,6 +703,7 @@
     testRunnerFooter: document.getElementById("testRunnerFooter"),
     testRunnerPrevBtn: document.getElementById("testRunnerPrevBtn"),
     testRunnerRestartBtn: document.getElementById("testRunnerRestartBtn"),
+    testRunnerNextBtn: document.getElementById("testRunnerNextBtn"),
 
     batteryHeaderBtn: document.getElementById("batteryHeaderBtn"),
     batteryView: document.getElementById("batteryView"),
@@ -6382,12 +6382,6 @@
       els.cutoffPhq9Item9Wrap.hidden = !def.hasItem9;
     }
 
-    if (els.cutoffRunInteractiveBtn) {
-      const interactiveSpec = getInteractiveTest(def.id);
-      els.cutoffRunInteractiveBtn.hidden = !interactiveSpec;
-      els.cutoffRunInteractiveBtn.dataset.instrumentId = interactiveSpec ? def.id : "";
-    }
-
     const item9Flag = Boolean(def.hasItem9 && els.cutoffPhq9Item9Check && els.cutoffPhq9Item9Check.checked);
     const res = def.evaluate(val, item9Flag);
 
@@ -6554,78 +6548,108 @@ ${sigHtml}
     });
   }
 
-  // --- PILOTO v58: APLICADOR INTERACTIVO DE PRUEBAS DE ACCESO LIBRE ---
-  const PHQ_GAD_OPTIONS = [
-    { label: "Nunca (ningún día)", value: 0 },
-    { label: "Varios días", value: 1 },
-    { label: "Más de la mitad de los días", value: 2 },
-    { label: "Casi todos los días", value: 3 }
+  // --- PILOTO (rama prueba-piloto): APLICADOR INTERACTIVO EXCLUSIVO BIS-11 (P176) ---
+  const BIS11_OPTIONS = [
+    { label: "Raramente o nunca", short: "Raramente / nunca", value: 1 },
+    { label: "Ocasionalmente", short: "Ocasionalmente", value: 2 },
+    { label: "A menudo", short: "A menudo", value: 3 },
+    { label: "Siempre o casi siempre", short: "Siempre / casi siempre", value: 4 }
   ];
 
-  const WHO5_OPTIONS = [
-    { label: "Todo el tiempo", value: 5 },
-    { label: "La mayor parte del tiempo", value: 4 },
-    { label: "Más de la mitad del tiempo", value: 3 },
-    { label: "Menos de la mitad del tiempo", value: 2 },
-    { label: "De vez en cuando", value: 1 },
-    { label: "Nunca", value: 0 }
+  const BIS11_SUBSCALES = [
+    {
+      key: "atencional",
+      label: "Impulsividad Atencional",
+      min: 8,
+      max: 32,
+      refMean: 16.7,
+      refSd: 4.1,
+      highCut: 21,
+      lowCut: 12,
+      desc: "Dificultad para sostener la atención, tendencia a la distracción e inestabilidad cognitiva."
+    },
+    {
+      key: "motora",
+      label: "Impulsividad Motora",
+      min: 11,
+      max: 44,
+      refMean: 22.0,
+      refSd: 4.0,
+      highCut: 26,
+      lowCut: 17,
+      desc: "Tendencia a actuar de forma súbita sin medir consecuencias y dificultad para sostener rutinas."
+    },
+    {
+      key: "no_planeada",
+      label: "Impulsividad No Planeada",
+      min: 11,
+      max: 44,
+      refMean: 23.6,
+      refSd: 4.9,
+      highCut: 29,
+      lowCut: 18,
+      desc: "Baja orientación a la planificación futura, menor autocontrol y preferencia por lo inmediato."
+    }
+  ];
+
+  const BIS11_FIRST_ORDER = [
+    { key: "atencion", label: "Atención", parent: "Atencional", min: 5, max: 20 },
+    { key: "inestabilidad", label: "Inestabilidad cognitiva", parent: "Atencional", min: 3, max: 12 },
+    { key: "motora", label: "Motora", parent: "Motora", min: 7, max: 28 },
+    { key: "perseverancia", label: "Perseverancia", parent: "Motora", min: 4, max: 16 },
+    { key: "autocontrol", label: "Autocontrol", parent: "No Planeada", min: 6, max: 24 },
+    { key: "complejidad", label: "Complejidad cognitiva", parent: "No Planeada", min: 5, max: 20 }
+  ];
+
+  const BIS11_ITEMS = [
+    { num: 1, text: "Planifico mis tareas con cuidado.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 2, text: "Hago las cosas sin pensarlas.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 3, text: "Tomo decisiones rápidamente.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 4, text: "Soy despreocupado(a) y me tomo las cosas a la ligera.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 5, text: "No presto atención.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
+    { num: 6, text: "Mis pensamientos van muy rápido (tengo pensamientos acelerados).", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
+    { num: 7, text: "Planifico mis viajes con bastante anticipación.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 8, text: "Tengo autocontrol (me controlo bien).", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 9, text: "Me concentro con facilidad.", reverse: true, subscale: "atencional", firstOrder: "atencion" },
+    { num: 10, text: "Ahorro dinero con regularidad.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
+    { num: 11, text: "Me muevo inquieto(a) en obras de teatro, charlas o conferencias.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
+    { num: 12, text: "Pienso las cosas con cuidado.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 13, text: "Planifico para tener estabilidad laboral o económica.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 14, text: "Digo las cosas sin pensarlas.", reverse: false, subscale: "no_planeada", firstOrder: "autocontrol" },
+    { num: 15, text: "Me gusta pensar sobre problemas complejos.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
+    { num: 16, text: "Cambio de trabajo con frecuencia.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
+    { num: 17, text: "Actúo por impulso.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 18, text: "Me aburro con facilidad al resolver problemas que requieren pensar.", reverse: false, subscale: "no_planeada", firstOrder: "complejidad" },
+    { num: 19, text: "Actúo impulsivamente en el momento (sin premeditación).", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 20, text: "Soy constante y ordenado(a) al pensar.", reverse: true, subscale: "atencional", firstOrder: "atencion" },
+    { num: 21, text: "Cambio de vivienda o lugar de residencia con frecuencia.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
+    { num: 22, text: "Compro cosas por impulso.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 23, text: "Solo puedo pensar en una cosa a la vez.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
+    { num: 24, text: "Cambio frecuentemente de pasatiempos o aficiones.", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
+    { num: 25, text: "Gasto o me endeudo más de lo que gano.", reverse: false, subscale: "motora", firstOrder: "motora" },
+    { num: 26, text: "A menudo tengo pensamientos ajenos o distractores cuando estoy pensando.", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
+    { num: 27, text: "Me interesa más el presente que el futuro.", reverse: false, subscale: "no_planeada", firstOrder: "complejidad" },
+    { num: 28, text: "Me siento inquieto(a) en el cine, teatro o conferencias.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
+    { num: 29, text: "Me gustan los acertijos o rompecabezas mentales.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
+    { num: 30, text: "Pienso en el futuro (me oriento hacia el futuro).", reverse: true, subscale: "motora", firstOrder: "perseverancia" }
   ];
 
   const INTERACTIVE_TESTS = {
-    P043: {
-      id: "P043",
-      cutoffKey: "who5",
-      sigla: "WHO-5",
-      maxScore: 25,
-      sourceNote: "Versión de dominio público de la Organización Mundial de la Salud (OMS).",
-      instruction: "Indica con qué frecuencia te has sentido así durante las últimas 2 semanas:",
-      options: WHO5_OPTIONS,
-      items: [
-        "Me he sentido alegre y de buen ánimo.",
-        "Me he sentido tranquilo(a) y relajado(a).",
-        "Me he sentido activo(a) y con energía.",
-        "Me he despertado fresco(a) y descansado(a).",
-        "Mi vida cotidiana ha estado llena de cosas que me interesan."
-      ]
-    },
-    P037: {
-      id: "P037",
-      cutoffKey: "phq9",
-      sigla: "PHQ-9",
-      maxScore: 27,
-      criticalItemIndex: 8,
-      sourceNote: "Instrumento de dominio público (Kroenke, Spitzer & Williams; uso libre sin costo).",
-      instruction: "Durante las últimas 2 semanas, ¿con qué frecuencia te han molestado los siguientes problemas?",
-      options: PHQ_GAD_OPTIONS,
-      items: [
-        "Poco interés o placer en hacer cosas.",
-        "Se ha sentido decaído(a), deprimido(a) o sin esperanzas.",
-        "Ha tenido dificultad para quedarse o permanecer dormido(a), o ha dormido demasiado.",
-        "Se ha sentido cansado(a) o con poca energía.",
-        "Sin apetito o ha comido en exceso.",
-        "Se ha sentido mal con usted mismo(a) — o que es un fracaso o que ha quedado mal con usted mismo(a) o con su familia.",
-        "Ha tenido dificultad para concentrarse en ciertas actividades, tales como leer o ver televisión.",
-        "¿Se ha movido o hablado tan lento que otras personas podrían haberlo notado? O lo contrario: muy inquieto(a) o agitado(a), moviéndose mucho más de lo normal.",
-        "Pensamientos de que estaría mejor muerto(a) o de lastimarse de alguna manera."
-      ]
-    },
-    P038: {
-      id: "P038",
-      cutoffKey: "gad7",
-      sigla: "GAD-7",
-      maxScore: 21,
-      sourceNote: "Instrumento de dominio público (Spitzer, Kroenke, Williams & Löwe; uso libre sin costo).",
-      instruction: "Durante las últimas 2 semanas, ¿con qué frecuencia te han molestado los siguientes problemas?",
-      options: PHQ_GAD_OPTIONS,
-      items: [
-        "Sentirse nervioso(a), ansioso(a) o con los nervios de punta.",
-        "No ser capaz de parar o controlar sus preocupaciones.",
-        "Preocuparse demasiado por diferentes cosas.",
-        "Dificultad para relajarse.",
-        "Estar tan inquieto(a) que es difícil permanecer sentado(a) tranquilamente.",
-        "Molestarse o ponerse irritable fácilmente.",
-        "Sentir miedo como si algo terrible pudiera pasar."
-      ]
+    P176: {
+      id: "P176",
+      sigla: "BIS-11",
+      minScore: 30,
+      maxScore: 120,
+      blockSize: 5,
+      reverseCount: 11,
+      consigna:
+        "Las personas son diferentes en cuanto a la forma en que se comportan y piensan en distintas situaciones. Esta escala evalúa algunas de las formas en que usted actúa y piensa habitualmente. No se detenga demasiado tiempo en ninguna afirmación: responda de manera rápida y honesta.",
+      sourceNote:
+        "Clave psicométrica oficial de Patton, Stanford & Barratt (1995) y bandas referenciales internacionales de Stanford et al. (2009; n = 1,577). Los 11 ítems inversos (1, 7, 8, 9, 10, 12, 13, 15, 20, 29 y 30) se recodifican automáticamente (5 − respuesta).",
+      options: BIS11_OPTIONS,
+      subscales: BIS11_SUBSCALES,
+      firstOrder: BIS11_FIRST_ORDER,
+      items: BIS11_ITEMS
     }
   };
 
@@ -6635,25 +6659,121 @@ ${sigHtml}
 
   const testRunnerState = {
     instId: null,
-    step: 0,
+    phase: "intro", // "intro" | "apply" | "result"
+    layout: "blocks", // "blocks" | "single"
+    page: 0,
     answers: []
   };
 
-  function buildTestRunnerSummaryText(inst, spec, total, evalRes, item9Flag) {
-    const lines = [
-      `KhipuPsi — Resultado orientativo de tamizaje (${inst.sigla})`,
-      `Instrumento: ${inst.nombre} (${inst.id})`,
-      `Puntaje total: ${total} / ${spec.maxScore}${spec.cutoffKey === "who5" ? ` (${total * 4}%)` : ""}`,
-      `Categoría orientativa: ${evalRes.label}`,
-      `Interpretación: ${evalRes.text}`
-    ];
-    if (item9Flag) {
-      lines.push(
-        "Alerta crítica (Ítem 9 ≥ 1): se recomienda evaluación clínica inmediata. En Perú, orientación gratuita 24/7 en salud mental: Línea 113, opción 5 (MINSA)."
-      );
+  function computeBis11Profile(spec, rawAnswers) {
+    const scoredItems = spec.items.map((item, idx) => {
+      const raw = Number(rawAnswers[idx]) || 1;
+      const scored = item.reverse ? 5 - raw : raw;
+      const opt = spec.options.find((o) => o.value === raw);
+      return { ...item, raw, scored, rawLabel: opt ? opt.label : String(raw) };
+    });
+
+    const total = scoredItems.reduce((acc, it) => acc + it.scored, 0);
+
+    let totalBand = {
+      label: "Rango normativo esperado (52–71)",
+      tone: "is-ok",
+      text: "Puntaje global dentro de los límites normativos de referencia en población adulta (Stanford et al., 2009; media ~62.3 ± 10.3)."
+    };
+    if (total >= 72) {
+      totalBand = {
+        label: "Impulsividad elevada (≥ 72)",
+        tone: "is-danger",
+        text: "Puntaje por encima del umbral referencial (≥ 72; Stanford et al., 2009). Sugiere una tendencia marcada a la conducta impulsiva que conviene explorar en entrevista clínica y contrastar con baremos locales."
+      };
+    } else if (total < 52) {
+      totalBand = {
+        label: "Control elevado / baja impulsividad (30–51)",
+        tone: "is-warn",
+        text: "Puntaje por debajo del rango normativo habitual (< 52; Stanford et al., 2009). Indica un estilo altamente controlado o reflexivo; en contexto clínico conviene explorar posible rigidez o sobreinhibición."
+      };
     }
-    lines.push("Nota: Resultado de tamizaje local y orientativo; no constituye diagnóstico clínico.");
+
+    const subscales = spec.subscales.map((sub) => {
+      const score = scoredItems
+        .filter((it) => it.subscale === sub.key)
+        .reduce((acc, it) => acc + it.scored, 0);
+      const pct = Math.round(((score - sub.min) / (sub.max - sub.min)) * 100);
+      const refPct = Math.round(((sub.refMean - sub.min) / (sub.max - sub.min)) * 100);
+      let level = "Normativo";
+      let tone = "is-ok";
+      if (score >= sub.highCut) {
+        level = "Elevado";
+        tone = "is-danger";
+      } else if (score <= sub.lowCut) {
+        level = "Bajo";
+        tone = "is-warn";
+      }
+      return { ...sub, score, pct, refPct, level, tone };
+    });
+
+    const firstOrder = spec.firstOrder.map((fo) => {
+      const score = scoredItems
+        .filter((it) => it.firstOrder === fo.key)
+        .reduce((acc, it) => acc + it.scored, 0);
+      return { ...fo, score };
+    });
+
+    return { total, totalBand, subscales, firstOrder, scoredItems };
+  }
+
+  function buildBis11ReportText(inst, spec, profile) {
+    const lines = [
+      `KhipuPsi (Piloto) — Informe Psicométrico Orientativo: ${inst.sigla}`,
+      `Instrumento: ${inst.nombre} (${inst.id})`,
+      `Puntaje Total BIS-11: ${profile.total} / ${spec.maxScore} (rango ${spec.minScore}–${spec.maxScore})`,
+      `Banda referencial (Stanford et al., 2009): ${profile.totalBand.label}`,
+      "",
+      "Subescalas de 2.º orden (Patton, Stanford & Barratt, 1995):"
+    ];
+    profile.subscales.forEach((s) => {
+      lines.push(`- ${s.label}: ${s.score} / ${s.max} [${s.level}] (ref. media ${s.refMean} ± ${s.refSd})`);
+    });
+    lines.push("", "Factores de 1.º orden:");
+    profile.firstOrder.forEach((f) => {
+      lines.push(`- ${f.label} (${f.parent}): ${f.score} / ${f.max}`);
+    });
+    lines.push(
+      "",
+      "Clave aplicada: 11 ítems inversos recodificados automáticamente (5 − respuesta): 1, 7, 8, 9, 10, 12, 13, 15, 20, 29, 30.",
+      "Nota ética: Resultado de apoyo orientativo calculado localmente sin persistencia de datos. No constituye diagnóstico clínico; contrastar con entrevista clínica y baremos locales peruanos."
+    );
     return lines.join("\n");
+  }
+
+  function buildBis11Csv(profile) {
+    const header = "item,subescala_2do_orden,factor_1er_orden,clave,respuesta_bruta_1a4,etiqueta_respuesta,puntaje_corregido";
+    const rows = profile.scoredItems.map((it) => {
+      const safeLabel = `"${String(it.rawLabel).replace(/"/g, '""')}"`;
+      return [
+        it.num,
+        it.subscale,
+        it.firstOrder,
+        it.reverse ? "inverso" : "directo",
+        it.raw,
+        safeLabel,
+        it.scored
+      ].join(",");
+    });
+    return [header, ...rows].join("\n");
+  }
+
+  function countAnswered() {
+    return testRunnerState.answers.filter((v) => v !== null && v !== undefined).length;
+  }
+
+  function findFirstUnansweredIndex(total) {
+    for (let i = 0; i < total; i += 1) {
+      if (testRunnerState.answers[i] === null || testRunnerState.answers[i] === undefined) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   function openTestRunner(instId) {
@@ -6662,8 +6782,10 @@ ${sigHtml}
     if (!spec || !inst || !els.testRunnerModal) return;
 
     testRunnerState.instId = instId;
-    testRunnerState.step = 0;
-    testRunnerState.answers = [];
+    testRunnerState.phase = "intro";
+    testRunnerState.layout = window.innerWidth <= 640 ? "single" : "blocks";
+    testRunnerState.page = 0;
+    testRunnerState.answers = new Array(spec.items.length).fill(null);
 
     const iconMeta = getDomainIconMeta(inst.dominio);
     if (els.testRunnerIcon) {
@@ -6671,10 +6793,10 @@ ${sigHtml}
       els.testRunnerIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
     }
     if (els.testRunnerTitle) {
-      els.testRunnerTitle.textContent = `${inst.sigla} · Aplicación interactiva`;
+      els.testRunnerTitle.textContent = `${inst.sigla} · Escala de Impulsividad de Barratt`;
     }
     if (els.testRunnerSubtitle) {
-      els.testRunnerSubtitle.textContent = `${inst.nombre} (${spec.items.length} ítems)`;
+      els.testRunnerSubtitle.textContent = `Evaluación multidimensional de apoyo clínico · ${spec.items.length} ítems · 3 subescalas`;
     }
 
     els.testRunnerModal.hidden = false;
@@ -6688,12 +6810,39 @@ ${sigHtml}
     testRunnerState.answers = [];
   }
 
-  function answerTestRunnerOption(value) {
+  function setRunnerLayout(newLayout) {
     const spec = getInteractiveTest(testRunnerState.instId);
-    if (!spec || testRunnerState.step >= spec.items.length) return;
-    testRunnerState.answers[testRunnerState.step] = value;
-    testRunnerState.step += 1;
+    if (!spec || testRunnerState.layout === newLayout) return;
+    if (newLayout === "blocks") {
+      testRunnerState.page = Math.floor(testRunnerState.page / spec.blockSize);
+    } else {
+      testRunnerState.page = testRunnerState.page * spec.blockSize;
+    }
+    testRunnerState.layout = newLayout;
     renderTestRunner();
+  }
+
+  function jumpToItemIndex(itemIdx) {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    if (!spec) return;
+    testRunnerState.phase = "apply";
+    testRunnerState.page =
+      testRunnerState.layout === "blocks" ? Math.floor(itemIdx / spec.blockSize) : itemIdx;
+    renderTestRunner();
+  }
+
+  function tryFinishTestRunner() {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    if (!spec) return;
+    const missingIdx = findFirstUnansweredIndex(spec.items.length);
+    if (missingIdx !== -1) {
+      showToast(`Falta responder el ítem ${missingIdx + 1}. Te llevamos a él para completar los 30 ítems.`, "warn");
+      jumpToItemIndex(missingIdx);
+      return;
+    }
+    testRunnerState.phase = "result";
+    renderTestRunner();
+    if (els.testRunnerBody) els.testRunnerBody.scrollTop = 0;
   }
 
   function renderTestRunner() {
@@ -6702,160 +6851,373 @@ ${sigHtml}
     if (!spec || !inst || !els.testRunnerBody) return;
 
     const totalItems = spec.items.length;
-    const isFinished = testRunnerState.step >= totalItems;
+    const answered = countAnswered();
+    const totalBlocks = Math.ceil(totalItems / spec.blockSize);
     els.testRunnerBody.innerHTML = "";
 
-    if (!isFinished) {
-      const idx = testRunnerState.step;
-      const pct = Math.round((idx / totalItems) * 100);
+    // FASE 1: ENCUADRE E INSTRUCCIONES
+    if (testRunnerState.phase === "intro") {
+      const wrap = document.createElement("div");
+      wrap.className = "tr-intro-wrap";
+
+      const quote = document.createElement("div");
+      quote.className = "tr-intro-quote";
+      quote.innerHTML = `<strong>Consigna estándar de aplicación</strong>${escapeHtml(spec.consigna)}`;
+
+      const kpis = document.createElement("div");
+      kpis.className = "tr-intro-kpis";
+      [
+        ["Extensión", "30 ítems"],
+        ["Dimensiones", "3 subescalas"],
+        ["Clave inversa", "11 ítems (R)"],
+        ["Duración aprox.", "5–8 min"]
+      ].forEach(([lbl, val]) => {
+        const tile = document.createElement("div");
+        tile.className = "tr-intro-kpi";
+        tile.innerHTML = `<small>${lbl}</small><strong>${val}</strong>`;
+        kpis.appendChild(tile);
+      });
+
+      const modeSection = document.createElement("div");
+      const modeLabel = document.createElement("p");
+      modeLabel.className = "tr-mode-section-label";
+      modeLabel.textContent = "Elige cómo prefieres responder (puedes cambiarlo en cualquier momento):";
+
+      const modeGrid = document.createElement("div");
+      modeGrid.className = "tr-mode-grid";
+
+      [
+        {
+          id: "blocks",
+          title: "Modo Hoja · Bloques de 5 ítems",
+          desc: "Vista de protocolo clínico (6 bloques × 5 ítems). Más rápida para escritorio."
+        },
+        {
+          id: "single",
+          title: "Modo Guiado · 1 ítem a la vez",
+          desc: "Enfoque total en cada afirmación con atajos de teclado 1–4. Ideal para celular."
+        }
+      ].forEach((m) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `tr-mode-card${testRunnerState.layout === m.id ? " is-active" : ""}`;
+        card.innerHTML = `<strong>${escapeHtml(m.title)}</strong><span>${escapeHtml(m.desc)}</span>`;
+        card.addEventListener("click", () => {
+          testRunnerState.layout = m.id;
+          renderTestRunner();
+        });
+        modeGrid.appendChild(card);
+      });
+
+      modeSection.append(modeLabel, modeGrid);
+
+      const ctaRow = document.createElement("div");
+      ctaRow.className = "tr-intro-cta";
+      const note = document.createElement("span");
+      note.className = "tr-kbd-tip";
+      note.style.margin = "0";
+      note.textContent = "Sin claves visibles durante la aplicación para evitar sesgo de respuesta.";
+
+      const startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.className = "btn btn-primary";
+      startBtn.textContent = "Comenzar aplicación →";
+      startBtn.addEventListener("click", () => {
+        testRunnerState.phase = "apply";
+        testRunnerState.page = 0;
+        renderTestRunner();
+      });
+
+      ctaRow.append(note, startBtn);
+      wrap.append(quote, kpis, modeSection, ctaRow);
+      els.testRunnerBody.appendChild(wrap);
+
+      if (els.testRunnerPrevBtn) els.testRunnerPrevBtn.hidden = true;
+      if (els.testRunnerRestartBtn) els.testRunnerRestartBtn.hidden = true;
+      if (els.testRunnerNextBtn) els.testRunnerNextBtn.hidden = true;
+      return;
+    }
+
+    // FASE 2: APLICACIÓN INTERACTIVA (BLOQUES DE 5 O 1×1)
+    if (testRunnerState.phase === "apply") {
+      const pct = Math.round((answered / totalItems) * 100);
+      const isBlocks = testRunnerState.layout === "blocks";
 
       const progHead = document.createElement("div");
       progHead.className = "tr-progress-head";
-      progHead.innerHTML = `<span>Pregunta ${idx + 1} de ${totalItems}</span><span>${pct}% completado</span>`;
+
+      const progText = document.createElement("span");
+      progText.textContent = isBlocks
+        ? `Bloque ${testRunnerState.page + 1} de ${totalBlocks} · ${answered}/${totalItems} respondidos (${pct}%)`
+        : `Ítem ${testRunnerState.page + 1} de ${totalItems} · ${answered}/${totalItems} respondidos (${pct}%)`;
+
+      const modeSwitch = document.createElement("div");
+      modeSwitch.className = "tr-mode-switch";
+      [
+        ["blocks", "Bloques (5)"],
+        ["single", "1 por pantalla"]
+      ].forEach(([modeKey, lbl]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = testRunnerState.layout === modeKey ? "is-active" : "";
+        b.textContent = lbl;
+        b.addEventListener("click", () => setRunnerLayout(modeKey));
+        modeSwitch.appendChild(b);
+      });
+
+      progHead.append(progText, modeSwitch);
 
       const track = document.createElement("div");
       track.className = "tr-progress-track";
       const fill = document.createElement("div");
       fill.className = "tr-progress-fill";
-      fill.style.width = `${Math.max(6, Math.round(((idx + 1) / totalItems) * 100))}%`;
+      fill.style.width = `${Math.max(4, pct)}%`;
       track.appendChild(fill);
 
-      const instrP = document.createElement("p");
-      instrP.className = "tr-instruction";
-      instrP.textContent = spec.instruction;
+      // Mapa navegable de los 30 ítems
+      const itemMap = document.createElement("div");
+      itemMap.className = "tr-item-map";
+      itemMap.setAttribute("aria-label", "Mapa de los 30 ítems");
+      const rangeStart = isBlocks ? testRunnerState.page * spec.blockSize : testRunnerState.page;
+      const rangeEnd = isBlocks ? Math.min(totalItems - 1, rangeStart + spec.blockSize - 1) : testRunnerState.page;
 
-      const qH4 = document.createElement("h4");
-      qH4.className = "tr-question";
-      qH4.textContent = `${idx + 1}. ${spec.items[idx]}`;
+      for (let i = 0; i < totalItems; i += 1) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        const isCurr = i >= rangeStart && i <= rangeEnd;
+        const isAns = testRunnerState.answers[i] !== null;
+        dot.className = `tr-map-dot${isCurr ? " is-current" : isAns ? " is-answered" : ""}`;
+        dot.textContent = String(i + 1);
+        dot.title = `Ir al ítem ${i + 1}${isAns ? " (respondido)" : " (pendiente)"}`;
+        dot.addEventListener("click", () => jumpToItemIndex(i));
+        itemMap.appendChild(dot);
+      }
 
-      const optsWrap = document.createElement("div");
-      optsWrap.className = "tr-options";
-      const prevVal = testRunnerState.answers[idx];
+      els.testRunnerBody.append(progHead, track, itemMap);
 
-      spec.options.forEach((opt, optIdx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `tr-option${prevVal === opt.value ? " is-selected" : ""}`;
-        btn.innerHTML = `
-          <span class="tr-option-left">
-            <span class="tr-option-key">${optIdx + 1}</span>
-            <span class="tr-option-label">${escapeHtml(opt.label)}</span>
-          </span>
-          <span class="tr-option-pts">${opt.value} ${opt.value === 1 ? "pto" : "pts"}</span>
-        `;
-        btn.addEventListener("click", () => answerTestRunnerOption(opt.value));
-        optsWrap.appendChild(btn);
-      });
+      if (isBlocks) {
+        const list = document.createElement("div");
+        list.className = "tr-block-list";
 
-      const tip = document.createElement("p");
-      tip.className = "tr-kbd-tip";
-      tip.textContent = `Consejo: también puedes responder con las teclas 1–${spec.options.length}.`;
+        for (let i = rangeStart; i <= rangeEnd; i += 1) {
+          const item = spec.items[i];
+          const currVal = testRunnerState.answers[i];
+          const card = document.createElement("div");
+          card.className = `tr-block-card${currVal !== null ? " is-answered" : ""}`;
 
-      els.testRunnerBody.append(progHead, track, instrP, qH4, optsWrap, tip);
+          const q = document.createElement("p");
+          q.className = "tr-block-q";
+          q.textContent = `${item.num}. ${item.text}`;
+
+          const row = document.createElement("div");
+          row.className = "tr-likert-row";
+          spec.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `tr-likert-pill${currVal === opt.value ? " is-selected" : ""}`;
+            btn.textContent = opt.short;
+            btn.addEventListener("click", () => {
+              testRunnerState.answers[i] = opt.value;
+              renderTestRunner();
+            });
+            row.appendChild(btn);
+          });
+
+          card.append(q, row);
+          list.appendChild(card);
+        }
+
+        els.testRunnerBody.appendChild(list);
+      } else {
+        const idx = testRunnerState.page;
+        const item = spec.items[idx];
+        const currVal = testRunnerState.answers[idx];
+
+        const instrP = document.createElement("p");
+        instrP.className = "tr-instruction";
+        instrP.textContent = "Marca la frecuencia con la que actúas o piensas de esta manera habitualmente:";
+
+        const qH4 = document.createElement("h4");
+        qH4.className = "tr-question";
+        qH4.textContent = `${item.num}. ${item.text}`;
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "tr-options";
+        spec.options.forEach((opt, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `tr-option${currVal === opt.value ? " is-selected" : ""}`;
+          btn.innerHTML = `
+            <span class="tr-option-left">
+              <span class="tr-option-key">${optIdx + 1}</span>
+              <span class="tr-option-label">${escapeHtml(opt.label)}</span>
+            </span>
+          `;
+          btn.addEventListener("click", () => {
+            testRunnerState.answers[idx] = opt.value;
+            if (idx < totalItems - 1) {
+              testRunnerState.page = idx + 1;
+              renderTestRunner();
+            } else if (countAnswered() === totalItems) {
+              testRunnerState.phase = "result";
+              renderTestRunner();
+            } else {
+              renderTestRunner();
+            }
+          });
+          optsWrap.appendChild(btn);
+        });
+
+        const tip = document.createElement("p");
+        tip.className = "tr-kbd-tip";
+        tip.textContent = "Atajo: puedes responder rápidamente usando las teclas 1, 2, 3 o 4.";
+
+        els.testRunnerBody.append(instrP, qH4, optsWrap, tip);
+      }
+
+      const isFirstPage = testRunnerState.page === 0;
+      const isLastPage = isBlocks ? testRunnerState.page >= totalBlocks - 1 : testRunnerState.page >= totalItems - 1;
 
       if (els.testRunnerPrevBtn) {
-        els.testRunnerPrevBtn.hidden = idx === 0;
-        els.testRunnerPrevBtn.textContent = "← Anterior";
+        els.testRunnerPrevBtn.hidden = false;
+        els.testRunnerPrevBtn.textContent = isFirstPage ? "← Consigna" : "← Anterior";
       }
       if (els.testRunnerRestartBtn) {
-        els.testRunnerRestartBtn.hidden = idx === 0;
+        els.testRunnerRestartBtn.hidden = answered === 0;
+      }
+      if (els.testRunnerNextBtn) {
+        els.testRunnerNextBtn.hidden = false;
+        if (isLastPage || answered === totalItems) {
+          els.testRunnerNextBtn.textContent =
+            answered === totalItems ? "Calcular perfil BIS-11 →" : `Faltan ${totalItems - answered} ítems →`;
+        } else {
+          els.testRunnerNextBtn.textContent = isBlocks ? "Siguiente bloque →" : "Siguiente →";
+        }
       }
       return;
     }
 
-    // Pantalla de resultado y puntuación automática
-    const total = testRunnerState.answers.reduce((acc, v) => acc + (Number(v) || 0), 0);
-    const hasCritical =
-      typeof spec.criticalItemIndex === "number" &&
-      Number(testRunnerState.answers[spec.criticalItemIndex] || 0) >= 1;
-    const cutoffDef = CUTOFF_TOOLS[spec.cutoffKey];
-    const evalRes = cutoffDef
-      ? cutoffDef.evaluate(total, hasCritical)
-      : { label: `Puntaje: ${total}`, tone: "is-ok", text: "" };
-
-    // Sincronizar con la calculadora de Herramientas si coincide la escala seleccionada
-    if (els.cutoffTestSelect && els.cutoffTestSelect.value === spec.cutoffKey) {
-      if (els.cutoffScoreNum) els.cutoffScoreNum.value = String(total);
-      if (els.cutoffScoreRange) els.cutoffScoreRange.value = String(total);
-      if (els.cutoffPhq9Item9Check && spec.cutoffKey === "phq9") {
-        els.cutoffPhq9Item9Check.checked = hasCritical;
-      }
-      renderCutoffCalculator(false);
-    }
-
+    // FASE 3: PERFIL MULTIDIMENSIONAL Y AUDITORÍA PSICOMÉTRICA
+    const profile = computeBis11Profile(spec, testRunnerState.answers);
     const panel = document.createElement("div");
     panel.className = "tr-score-panel";
 
-    const progHead = document.createElement("div");
-    progHead.className = "tr-progress-head";
-    progHead.innerHTML = `<span>Prueba completada (${totalItems}/${totalItems})</span><span>100%</span>`;
-
-    const track = document.createElement("div");
-    track.className = "tr-progress-track";
-    const fill = document.createElement("div");
-    fill.className = "tr-progress-fill";
-    fill.style.width = "100%";
-    track.appendChild(fill);
-
+    // Hero Total
     const hero = document.createElement("div");
     hero.className = "tr-score-hero";
 
     const ring = document.createElement("div");
-    ring.className = `tr-score-ring ${evalRes.tone}`;
+    ring.className = `tr-score-ring ${profile.totalBand.tone}`;
     ring.innerHTML = `
-      <span class="tr-score-num">${total}</span>
-      <span class="tr-score-max">de ${spec.maxScore}</span>
+      <span class="tr-score-num">${profile.total}</span>
+      <span class="tr-score-max">rango 30–120</span>
     `;
 
     const copy = document.createElement("div");
     copy.className = "tr-score-copy";
-
     const pill = document.createElement("span");
-    pill.className = `tool-status-pill ${evalRes.tone}`;
-    pill.textContent = evalRes.label;
-    copy.appendChild(pill);
-
-    if (spec.cutoffKey === "who5") {
-      const sub = document.createElement("div");
-      sub.className = "tr-score-submetric";
-      sub.textContent = `Índice porcentual OMS (bruto × 4): ${total * 4}%`;
-      copy.appendChild(sub);
-    }
-
+    pill.className = `tool-status-pill ${profile.totalBand.tone}`;
+    pill.textContent = profile.totalBand.label;
     const interp = document.createElement("p");
-    interp.textContent = evalRes.text;
-    copy.appendChild(interp);
-
+    interp.textContent = profile.totalBand.text;
+    copy.append(pill, interp);
     hero.append(ring, copy);
-    panel.append(progHead, track, hero);
+    panel.appendChild(hero);
 
-    if (hasCritical) {
-      const alertDiv = document.createElement("div");
-      alertDiv.className = "tool-alert-note";
-      alertDiv.textContent =
-        "Alerta prioritaria (Ítem 9 ≥ 1): si estás teniendo pensamientos de hacerte daño o sientes que no puedes más, busca apoyo profesional inmediato. En Perú puedes llamar gratis las 24 horas a la Línea 113, opción 5 (MINSA — orientación en salud mental) o acudir al centro de salud más cercano.";
-      panel.appendChild(alertDiv);
-    }
+    // Banda normativa continua 30-120
+    const normPos = Math.max(0, Math.min(100, ((profile.total - spec.minScore) / (spec.maxScore - spec.minScore)) * 100));
+    const normBox = document.createElement("div");
+    normBox.className = "tr-norm-box";
+    normBox.innerHTML = `
+      <div class="tr-norm-head">
+        <span>Posición en escala continua BIS-11 (Stanford et al., 2009)</span>
+        <span>Puntaje: ${profile.total}</span>
+      </div>
+      <div class="tr-norm-track">
+        <div class="tr-norm-marker" style="left:${normPos.toFixed(1)}%" title="Tu puntaje: ${profile.total}"></div>
+      </div>
+      <div class="tr-norm-ticks">
+        <span>30 · Control elevado</span>
+        <span>52 – 71 · Rango normativo</span>
+        <span>72 – 120 · Elevada</span>
+      </div>
+    `;
+    panel.appendChild(normBox);
 
+    // Perfil de 3 subescalas de 2do orden
+    const subHeading = document.createElement("h4");
+    subHeading.className = "tr-section-title";
+    subHeading.textContent = "Perfil por subescalas de 2.º orden (la línea vertical indica la media de referencia)";
+    panel.appendChild(subHeading);
+
+    const subGrid = document.createElement("div");
+    subGrid.className = "tr-subscales-grid";
+    profile.subscales.forEach((s) => {
+      const card = document.createElement("div");
+      card.className = "tr-subscale-card";
+      card.innerHTML = `
+        <div class="tr-sub-top">
+          <span class="tr-sub-title">${escapeHtml(s.label)}</span>
+          <span class="tr-sub-score">
+            <span>${s.score} / ${s.max}</span>
+            <span class="tool-status-pill ${s.tone}">${escapeHtml(s.level)}</span>
+          </span>
+        </div>
+        <div class="tr-sub-bar-wrap" title="Media referencial adultos: ${s.refMean} ± ${s.refSd}">
+          <div class="tr-sub-bar-fill ${s.tone}" style="width:${Math.max(4, s.pct)}%"></div>
+          <span class="tr-sub-ref-pin" style="left:${s.refPct}%"></span>
+        </div>
+        <p class="tr-sub-desc">${escapeHtml(s.desc)} (Rango ${s.min}–${s.max} · Media ref. ${s.refMean} ± ${s.refSd}).</p>
+      `;
+      subGrid.appendChild(card);
+    });
+    panel.appendChild(subGrid);
+
+    // Desglose en 6 factores de 1er orden
+    const foHeading = document.createElement("h4");
+    foHeading.className = "tr-section-title";
+    foHeading.textContent = "Desglose en 6 factores de 1.º orden (Patton et al., 1995)";
+    panel.appendChild(foHeading);
+
+    const foGrid = document.createElement("div");
+    foGrid.className = "tr-fo-grid";
+    profile.firstOrder.forEach((fo) => {
+      const tile = document.createElement("div");
+      tile.className = "tr-fo-card";
+      tile.innerHTML = `<small>${escapeHtml(fo.label)} · ${escapeHtml(fo.parent)}</small><strong>${fo.score} / ${fo.max}</strong>`;
+      foGrid.appendChild(tile);
+    });
+    panel.appendChild(foGrid);
+
+    // Acciones del informe
     const actions = document.createElement("div");
     actions.className = "tr-result-actions";
 
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "btn btn-primary btn-sm";
-    copyBtn.textContent = "Copiar resultado";
+    copyBtn.textContent = "Copiar informe psicométrico";
     copyBtn.addEventListener("click", () => {
-      const txt = buildTestRunnerSummaryText(inst, spec, total, evalRes, hasCritical);
-      copyTextWithFeedback(copyBtn, txt);
+      copyTextWithFeedback(copyBtn, buildBis11ReportText(inst, spec, profile));
+    });
+
+    const csvBtn = document.createElement("button");
+    csvBtn.type = "button";
+    csvBtn.className = "btn btn-outline btn-sm";
+    csvBtn.textContent = "Exportar respuestas (CSV)";
+    csvBtn.addEventListener("click", () => {
+      downloadTextFile("\uFEFF" + buildBis11Csv(profile), "KhipuPsi_BIS11_respuestas.csv", "text/csv;charset=utf-8;");
+      showToast("Hoja de respuestas BIS-11 exportada en CSV.", "ok");
     });
 
     const repeatBtn = document.createElement("button");
     repeatBtn.type = "button";
     repeatBtn.className = "btn btn-secondary btn-sm";
-    repeatBtn.textContent = "Repetir prueba";
+    repeatBtn.textContent = "Nueva aplicación";
     repeatBtn.addEventListener("click", () => {
-      testRunnerState.step = 0;
-      testRunnerState.answers = [];
+      testRunnerState.phase = "intro";
+      testRunnerState.page = 0;
+      testRunnerState.answers = new Array(spec.items.length).fill(null);
       renderTestRunner();
     });
 
@@ -6865,55 +7227,65 @@ ${sigHtml}
     doneBtn.textContent = "Cerrar";
     doneBtn.addEventListener("click", closeTestRunner);
 
-    actions.append(copyBtn, repeatBtn, doneBtn);
+    actions.append(copyBtn, csvBtn, repeatBtn, doneBtn);
     panel.appendChild(actions);
 
+    // Tabla de auditoría de corrección (verifica los 11 ítems inversos)
     const details = document.createElement("details");
     details.className = "tr-review-details";
     const summary = document.createElement("summary");
-    summary.textContent = `Revisar mis ${totalItems} respuestas`;
+    summary.textContent = "Ver tabla de auditoría de corrección (30 ítems · 11 ítems inversos recodificados)";
     details.appendChild(summary);
 
-    const list = document.createElement("ul");
-    list.className = "tr-review-list";
-    spec.items.forEach((itemText, i) => {
-      const val = testRunnerState.answers[i];
-      const optMatch = spec.options.find((o) => o.value === val);
-      const li = document.createElement("li");
-      li.innerHTML = `
-        <span><strong>${i + 1}.</strong> ${escapeHtml(itemText)}</span>
-        <span class="tr-review-ans">${escapeHtml(optMatch ? optMatch.label : String(val))} (${val})</span>
-      `;
-      list.appendChild(li);
-    });
-    details.appendChild(list);
+    const subLabelMap = {
+      atencional: "Atencional",
+      motora: "Motora",
+      no_planeada: "No Planeada"
+    };
+
+    const auditWrap = document.createElement("div");
+    auditWrap.className = "tr-audit-wrap";
+    const rowsHtml = profile.scoredItems
+      .map(
+        (it) => `<tr>
+          <td><strong>${it.num}</strong></td>
+          <td>${escapeHtml(it.text)}</td>
+          <td>${subLabelMap[it.subscale] || it.subscale}</td>
+          <td>${it.raw}</td>
+          <td>${it.reverse ? '<span class="tr-inv-badge">Inverso (5−r)</span>' : "Directo"}</td>
+          <td><strong>${it.scored}</strong></td>
+        </tr>`
+      )
+      .join("");
+    auditWrap.innerHTML = `
+      <table class="tr-audit-table">
+        <thead>
+          <tr><th>#</th><th>Ítem</th><th>Subescala</th><th>Resp.</th><th>Clave</th><th>Pto.</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+    details.appendChild(auditWrap);
     panel.appendChild(details);
 
     const ethics = document.createElement("div");
     ethics.className = "tr-ethics-box";
-    ethics.textContent = `${spec.sourceNote} Este resultado es únicamente orientativo, no reemplaza una entrevista o diagnóstico realizado por un(a) profesional de la psicología o medicina, y se borra al cerrar esta ventana.`;
+    ethics.textContent = `${spec.sourceNote} Este resultado es de apoyo orientativo, no constituye diagnóstico clínico y debe interpretarse junto con entrevista clínica y baremos locales peruanos. Las respuestas se eliminan de la memoria al cerrar esta ventana.`;
     panel.appendChild(ethics);
 
     els.testRunnerBody.appendChild(panel);
 
     if (els.testRunnerPrevBtn) {
       els.testRunnerPrevBtn.hidden = false;
-      els.testRunnerPrevBtn.textContent = "← Revisar última pregunta";
+      els.testRunnerPrevBtn.textContent = "← Revisar respuestas";
     }
-    if (els.testRunnerRestartBtn) {
-      els.testRunnerRestartBtn.hidden = true;
-    }
+    if (els.testRunnerRestartBtn) els.testRunnerRestartBtn.hidden = true;
+    if (els.testRunnerNextBtn) els.testRunnerNextBtn.hidden = true;
   }
 
   if (els.takeTestResultBtn) {
     els.takeTestResultBtn.addEventListener("click", () => {
       const id = els.takeTestResultBtn.dataset.instrumentId;
-      if (id) openTestRunner(id);
-    });
-  }
-  if (els.cutoffRunInteractiveBtn) {
-    els.cutoffRunInteractiveBtn.addEventListener("click", () => {
-      const id = els.cutoffRunInteractiveBtn.dataset.instrumentId;
       if (id) openTestRunner(id);
     });
   }
@@ -6925,16 +7297,50 @@ ${sigHtml}
   }
   if (els.testRunnerPrevBtn) {
     els.testRunnerPrevBtn.addEventListener("click", () => {
-      if (testRunnerState.step > 0) {
-        testRunnerState.step -= 1;
+      const spec = getInteractiveTest(testRunnerState.instId);
+      if (!spec) return;
+      if (testRunnerState.phase === "result") {
+        testRunnerState.phase = "apply";
+        testRunnerState.page =
+          testRunnerState.layout === "blocks"
+            ? Math.ceil(spec.items.length / spec.blockSize) - 1
+            : spec.items.length - 1;
         renderTestRunner();
+        return;
+      }
+      if (testRunnerState.phase === "apply") {
+        if (testRunnerState.page > 0) {
+          testRunnerState.page -= 1;
+        } else {
+          testRunnerState.phase = "intro";
+        }
+        renderTestRunner();
+        if (els.testRunnerBody) els.testRunnerBody.scrollTop = 0;
+      }
+    });
+  }
+  if (els.testRunnerNextBtn) {
+    els.testRunnerNextBtn.addEventListener("click", () => {
+      const spec = getInteractiveTest(testRunnerState.instId);
+      if (!spec || testRunnerState.phase !== "apply") return;
+      const isBlocks = testRunnerState.layout === "blocks";
+      const lastPage = isBlocks ? Math.ceil(spec.items.length / spec.blockSize) - 1 : spec.items.length - 1;
+      if (testRunnerState.page >= lastPage || countAnswered() === spec.items.length) {
+        tryFinishTestRunner();
+      } else {
+        testRunnerState.page += 1;
+        renderTestRunner();
+        if (els.testRunnerBody) els.testRunnerBody.scrollTop = 0;
       }
     });
   }
   if (els.testRunnerRestartBtn) {
     els.testRunnerRestartBtn.addEventListener("click", () => {
-      testRunnerState.step = 0;
-      testRunnerState.answers = [];
+      const spec = getInteractiveTest(testRunnerState.instId);
+      if (!spec) return;
+      testRunnerState.phase = "apply";
+      testRunnerState.page = 0;
+      testRunnerState.answers = new Array(spec.items.length).fill(null);
       renderTestRunner();
     });
   }
@@ -6947,11 +7353,21 @@ ${sigHtml}
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const spec = getInteractiveTest(testRunnerState.instId);
-    if (!spec || testRunnerState.step >= spec.items.length) return;
+    if (!spec || testRunnerState.phase !== "apply" || testRunnerState.layout !== "single") return;
     const num = Number(e.key);
     if (Number.isInteger(num) && num >= 1 && num <= spec.options.length) {
       e.preventDefault();
-      answerTestRunnerOption(spec.options[num - 1].value);
+      const idx = testRunnerState.page;
+      testRunnerState.answers[idx] = spec.options[num - 1].value;
+      if (idx < spec.items.length - 1) {
+        testRunnerState.page = idx + 1;
+        renderTestRunner();
+      } else if (countAnswered() === spec.items.length) {
+        testRunnerState.phase = "result";
+        renderTestRunner();
+      } else {
+        renderTestRunner();
+      }
     }
   });
 
