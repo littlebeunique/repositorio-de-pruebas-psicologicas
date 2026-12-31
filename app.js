@@ -6926,6 +6926,7 @@ ${sigHtml}
         testRunnerState.phase = "apply";
         testRunnerState.page = 0;
         renderTestRunner();
+        if (els.testRunnerBody) els.testRunnerBody.scrollTop = 0;
       });
 
       ctaRow.append(note, startBtn);
