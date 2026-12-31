@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Si utilizas este repositorio, su catálogo de instrumentos o sus materiales de investigación, por favor cítalo usando los siguientes datos."
+type: dataset
+title: "KhipuPsi — Repositorio de Pruebas Psicológicas del Perú"
+abstract: "Selector web interactivo y base de datos estructurada (web, Excel y CSV) de 450 instrumentos psicológicos con evidencia psicométrica en población peruana, organizados en 13 dominios, con semáforo normativo, cobertura regional en las 25 regiones del Perú, permisos/contactos y citas APA 7."
+authors:
+  - family-names: "Roman Carranza"
+    given-names: "Jeferson Antonio"
+    # Descomenta y completa cuando desees vincular tu ORCID:
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+version: "3.0.0"
+date-released: "2026-12-31"
+license:
+  - MIT
+  - CC-BY-NC-4.0
+repository-code: "https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas"
+keywords:
+  - psicometría
+  - pruebas psicológicas
+  - Perú
+  - validación
+  - evaluación psicológica
+  - investigación en psicología
+# Descomenta y reemplaza tras publicar un Release en GitHub conectado a Zenodo:
+# doi: "10.5281/zenodo.XXXXXXX"
