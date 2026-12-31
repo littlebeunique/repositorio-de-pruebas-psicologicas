@@ -6,8 +6,7 @@ abstract: "Selector web interactivo y base de datos estructurada (web, Excel y C
 authors:
   - family-names: "Roman Carranza"
     given-names: "Jeferson Antonio"
-    # Descomenta y completa cuando desees vincular tu ORCID:
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0000-0003-0514-9165"
 version: "3.0.0"
 date-released: "2026-12-31"
 license:

@@ -62,6 +62,8 @@ Si utilizas este repositorio, su catálogo de instrumentos (web, Excel o CSV) o 
 
 > Roman Carranza, J. A. (2026). *KhipuPsi — Repositorio de Pruebas Psicológicas del Perú* (Versión 3.0.0) [Conjunto de datos y software]. GitHub. https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas
 
+**ORCID del autor:** [0000-0003-0514-9165](https://orcid.org/0000-0003-0514-9165)
+
 *(Una vez vinculado con Zenodo y publicado un Release oficial, se añadirá aquí el DOI permanente.)*
 
 ## Licencia
