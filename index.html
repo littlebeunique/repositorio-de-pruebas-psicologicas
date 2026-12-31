@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=52" />
   <script>
     (function () {
       try {
@@ -487,9 +487,14 @@
                 <h3>Puntos de corte (tamizajes libres)</h3>
                 <p class="rec-meta tool-card-sub">Interpretación orientativa para pruebas de acceso libre clave en Perú.</p>
               </div>
-              <button type="button" id="cutoffOpenResultBtn" class="btn btn-outline btn-sm">
-                Ver ficha →
-              </button>
+              <div class="tool-cutoff-head-actions">
+                <button type="button" id="cutoffRunInteractiveBtn" class="btn btn-primary btn-sm">
+                  ▶ Tomar prueba
+                </button>
+                <button type="button" id="cutoffOpenResultBtn" class="btn btn-outline btn-sm">
+                  Ver ficha →
+                </button>
+              </div>
             </div>
 
             <label class="filter-field">
@@ -597,6 +602,9 @@
             </div>
           </div>
           <div class="result-hero-actions">
+            <button type="button" id="takeTestResultBtn" class="btn btn-take-test btn-sm" hidden title="Realizar esta prueba de acceso libre paso a paso y calcular tu puntuación">
+              ▶ Tomar prueba
+            </button>
             <button type="button" id="batteryResultBtn" class="btn btn-secondary btn-sm">
               ☆ Guardar
             </button>
@@ -994,12 +1002,45 @@
       </form>
     </div>
 
+    <!-- PILOTO: APLICADOR INTERACTIVO DE PRUEBAS DE ACCESO LIBRE (v58) -->
+    <div id="testRunnerModal" class="bat-modal tr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="testRunnerTitle">
+      <div id="testRunnerBackdrop" class="bat-modal-backdrop"></div>
+      <div class="bat-modal-dialog tr-dialog">
+        <div class="bat-modal-head">
+          <div class="bat-modal-title-row">
+            <span id="testRunnerIcon" class="domain-icon-badge domain-icon-sm" aria-hidden="true"></span>
+            <div>
+              <div class="tr-title-wrap">
+                <h3 id="testRunnerTitle">Aplicación interactiva</h3>
+                <span class="result-tag">Acceso libre</span>
+              </div>
+              <p id="testRunnerSubtitle"></p>
+            </div>
+          </div>
+          <button type="button" id="testRunnerCloseBtn" class="bat-modal-close" aria-label="Cerrar aplicador">✕</button>
+        </div>
+
+        <div class="tr-privacy-strip">
+          100% local en tu navegador · No guarda ni envía respuestas · Resultado orientativo (no reemplaza evaluación clínica).
+        </div>
+
+        <div id="testRunnerBody" class="tr-body" aria-live="polite"></div>
+
+        <div id="testRunnerFooter" class="tr-footer">
+          <button type="button" id="testRunnerPrevBtn" class="btn btn-ghost btn-sm" hidden>← Anterior</button>
+          <div class="tr-footer-right">
+            <button type="button" id="testRunnerRestartBtn" class="btn btn-ghost btn-sm">↻ Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- NOTIFICACIONES TOAST AURORA GLASS -->
     <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <script src="data.js?v=52"></script>
   <script src="peru-map-data.js?v=1"></script>
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=54"></script>
 </body>
 </html>

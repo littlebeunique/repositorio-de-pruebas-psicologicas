@@ -576,6 +576,7 @@
     sampleOutPsi: document.getElementById("sampleOutPsi"),
     sampleFatigueBox: document.getElementById("sampleFatigueBox"),
 
+    cutoffRunInteractiveBtn: document.getElementById("cutoffRunInteractiveBtn"),
     cutoffOpenResultBtn: document.getElementById("cutoffOpenResultBtn"),
     cutoffTestSelect: document.getElementById("cutoffTestSelect"),
     cutoffScoreRange: document.getElementById("cutoffScoreRange"),
@@ -680,6 +681,7 @@
 
     resultBackBtn: document.getElementById("resultBackBtn"),
     restartResultBtn: document.getElementById("restartResultBtn"),
+    takeTestResultBtn: document.getElementById("takeTestResultBtn"),
     batteryResultBtn: document.getElementById("batteryResultBtn"),
     compareResultBtn: document.getElementById("compareResultBtn"),
     copyLinkBtn: document.getElementById("copyLinkBtn"),
@@ -691,6 +693,17 @@
     printResultBtn: document.getElementById("printResultBtn"),
     reportErrorLink: document.getElementById("reportErrorLink"),
     jsonUpload: document.getElementById("jsonUpload"),
+
+    testRunnerModal: document.getElementById("testRunnerModal"),
+    testRunnerBackdrop: document.getElementById("testRunnerBackdrop"),
+    testRunnerIcon: document.getElementById("testRunnerIcon"),
+    testRunnerTitle: document.getElementById("testRunnerTitle"),
+    testRunnerSubtitle: document.getElementById("testRunnerSubtitle"),
+    testRunnerCloseBtn: document.getElementById("testRunnerCloseBtn"),
+    testRunnerBody: document.getElementById("testRunnerBody"),
+    testRunnerFooter: document.getElementById("testRunnerFooter"),
+    testRunnerPrevBtn: document.getElementById("testRunnerPrevBtn"),
+    testRunnerRestartBtn: document.getElementById("testRunnerRestartBtn"),
 
     batteryHeaderBtn: document.getElementById("batteryHeaderBtn"),
     batteryView: document.getElementById("batteryView"),
@@ -2414,6 +2427,15 @@
 
     els.recTitle.textContent = `${inst.nombre} (${inst.sigla})`;
     els.recMeta.textContent = `${inst.autores} (${inst.anioOriginal}) · ${inst.dominio}`;
+
+    if (els.takeTestResultBtn) {
+      const interactiveSpec = getInteractiveTest(inst.id);
+      els.takeTestResultBtn.hidden = !interactiveSpec;
+      els.takeTestResultBtn.dataset.instrumentId = interactiveSpec ? inst.id : "";
+      if (interactiveSpec) {
+        els.takeTestResultBtn.title = `Tomar ${inst.sigla} interactivamente y calcular tu puntuación en este navegador`;
+      }
+    }
 
     els.recBadges.innerHTML = "";
     const semSpan = document.createElement("span");
@@ -6360,6 +6382,12 @@
       els.cutoffPhq9Item9Wrap.hidden = !def.hasItem9;
     }
 
+    if (els.cutoffRunInteractiveBtn) {
+      const interactiveSpec = getInteractiveTest(def.id);
+      els.cutoffRunInteractiveBtn.hidden = !interactiveSpec;
+      els.cutoffRunInteractiveBtn.dataset.instrumentId = interactiveSpec ? def.id : "";
+    }
+
     const item9Flag = Boolean(def.hasItem9 && els.cutoffPhq9Item9Check && els.cutoffPhq9Item9Check.checked);
     const res = def.evaluate(val, item9Flag);
 
@@ -6525,6 +6553,407 @@ ${sigHtml}
       }
     });
   }
+
+  // --- PILOTO v58: APLICADOR INTERACTIVO DE PRUEBAS DE ACCESO LIBRE ---
+  const PHQ_GAD_OPTIONS = [
+    { label: "Nunca (ningún día)", value: 0 },
+    { label: "Varios días", value: 1 },
+    { label: "Más de la mitad de los días", value: 2 },
+    { label: "Casi todos los días", value: 3 }
+  ];
+
+  const WHO5_OPTIONS = [
+    { label: "Todo el tiempo", value: 5 },
+    { label: "La mayor parte del tiempo", value: 4 },
+    { label: "Más de la mitad del tiempo", value: 3 },
+    { label: "Menos de la mitad del tiempo", value: 2 },
+    { label: "De vez en cuando", value: 1 },
+    { label: "Nunca", value: 0 }
+  ];
+
+  const INTERACTIVE_TESTS = {
+    P043: {
+      id: "P043",
+      cutoffKey: "who5",
+      sigla: "WHO-5",
+      maxScore: 25,
+      sourceNote: "Versión de dominio público de la Organización Mundial de la Salud (OMS).",
+      instruction: "Indica con qué frecuencia te has sentido así durante las últimas 2 semanas:",
+      options: WHO5_OPTIONS,
+      items: [
+        "Me he sentido alegre y de buen ánimo.",
+        "Me he sentido tranquilo(a) y relajado(a).",
+        "Me he sentido activo(a) y con energía.",
+        "Me he despertado fresco(a) y descansado(a).",
+        "Mi vida cotidiana ha estado llena de cosas que me interesan."
+      ]
+    },
+    P037: {
+      id: "P037",
+      cutoffKey: "phq9",
+      sigla: "PHQ-9",
+      maxScore: 27,
+      criticalItemIndex: 8,
+      sourceNote: "Instrumento de dominio público (Kroenke, Spitzer & Williams; uso libre sin costo).",
+      instruction: "Durante las últimas 2 semanas, ¿con qué frecuencia te han molestado los siguientes problemas?",
+      options: PHQ_GAD_OPTIONS,
+      items: [
+        "Poco interés o placer en hacer cosas.",
+        "Se ha sentido decaído(a), deprimido(a) o sin esperanzas.",
+        "Ha tenido dificultad para quedarse o permanecer dormido(a), o ha dormido demasiado.",
+        "Se ha sentido cansado(a) o con poca energía.",
+        "Sin apetito o ha comido en exceso.",
+        "Se ha sentido mal con usted mismo(a) — o que es un fracaso o que ha quedado mal con usted mismo(a) o con su familia.",
+        "Ha tenido dificultad para concentrarse en ciertas actividades, tales como leer o ver televisión.",
+        "¿Se ha movido o hablado tan lento que otras personas podrían haberlo notado? O lo contrario: muy inquieto(a) o agitado(a), moviéndose mucho más de lo normal.",
+        "Pensamientos de que estaría mejor muerto(a) o de lastimarse de alguna manera."
+      ]
+    },
+    P038: {
+      id: "P038",
+      cutoffKey: "gad7",
+      sigla: "GAD-7",
+      maxScore: 21,
+      sourceNote: "Instrumento de dominio público (Spitzer, Kroenke, Williams & Löwe; uso libre sin costo).",
+      instruction: "Durante las últimas 2 semanas, ¿con qué frecuencia te han molestado los siguientes problemas?",
+      options: PHQ_GAD_OPTIONS,
+      items: [
+        "Sentirse nervioso(a), ansioso(a) o con los nervios de punta.",
+        "No ser capaz de parar o controlar sus preocupaciones.",
+        "Preocuparse demasiado por diferentes cosas.",
+        "Dificultad para relajarse.",
+        "Estar tan inquieto(a) que es difícil permanecer sentado(a) tranquilamente.",
+        "Molestarse o ponerse irritable fácilmente.",
+        "Sentir miedo como si algo terrible pudiera pasar."
+      ]
+    }
+  };
+
+  function getInteractiveTest(instId) {
+    return (instId && INTERACTIVE_TESTS[instId]) || null;
+  }
+
+  const testRunnerState = {
+    instId: null,
+    step: 0,
+    answers: []
+  };
+
+  function buildTestRunnerSummaryText(inst, spec, total, evalRes, item9Flag) {
+    const lines = [
+      `KhipuPsi — Resultado orientativo de tamizaje (${inst.sigla})`,
+      `Instrumento: ${inst.nombre} (${inst.id})`,
+      `Puntaje total: ${total} / ${spec.maxScore}${spec.cutoffKey === "who5" ? ` (${total * 4}%)` : ""}`,
+      `Categoría orientativa: ${evalRes.label}`,
+      `Interpretación: ${evalRes.text}`
+    ];
+    if (item9Flag) {
+      lines.push(
+        "Alerta crítica (Ítem 9 ≥ 1): se recomienda evaluación clínica inmediata. En Perú, orientación gratuita 24/7 en salud mental: Línea 113, opción 5 (MINSA)."
+      );
+    }
+    lines.push("Nota: Resultado de tamizaje local y orientativo; no constituye diagnóstico clínico.");
+    return lines.join("\n");
+  }
+
+  function openTestRunner(instId) {
+    const spec = getInteractiveTest(instId);
+    const inst = catalog.instruments[instId];
+    if (!spec || !inst || !els.testRunnerModal) return;
+
+    testRunnerState.instId = instId;
+    testRunnerState.step = 0;
+    testRunnerState.answers = [];
+
+    const iconMeta = getDomainIconMeta(inst.dominio);
+    if (els.testRunnerIcon) {
+      els.testRunnerIcon.className = `domain-icon-badge domain-icon-sm tone-${iconMeta.tone}`;
+      els.testRunnerIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
+    }
+    if (els.testRunnerTitle) {
+      els.testRunnerTitle.textContent = `${inst.sigla} · Aplicación interactiva`;
+    }
+    if (els.testRunnerSubtitle) {
+      els.testRunnerSubtitle.textContent = `${inst.nombre} (${spec.items.length} ítems)`;
+    }
+
+    els.testRunnerModal.hidden = false;
+    renderTestRunner();
+    if (els.testRunnerCloseBtn) els.testRunnerCloseBtn.focus();
+  }
+
+  function closeTestRunner() {
+    if (!els.testRunnerModal) return;
+    els.testRunnerModal.hidden = true;
+    testRunnerState.answers = [];
+  }
+
+  function answerTestRunnerOption(value) {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    if (!spec || testRunnerState.step >= spec.items.length) return;
+    testRunnerState.answers[testRunnerState.step] = value;
+    testRunnerState.step += 1;
+    renderTestRunner();
+  }
+
+  function renderTestRunner() {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    const inst = catalog.instruments[testRunnerState.instId];
+    if (!spec || !inst || !els.testRunnerBody) return;
+
+    const totalItems = spec.items.length;
+    const isFinished = testRunnerState.step >= totalItems;
+    els.testRunnerBody.innerHTML = "";
+
+    if (!isFinished) {
+      const idx = testRunnerState.step;
+      const pct = Math.round((idx / totalItems) * 100);
+
+      const progHead = document.createElement("div");
+      progHead.className = "tr-progress-head";
+      progHead.innerHTML = `<span>Pregunta ${idx + 1} de ${totalItems}</span><span>${pct}% completado</span>`;
+
+      const track = document.createElement("div");
+      track.className = "tr-progress-track";
+      const fill = document.createElement("div");
+      fill.className = "tr-progress-fill";
+      fill.style.width = `${Math.max(6, Math.round(((idx + 1) / totalItems) * 100))}%`;
+      track.appendChild(fill);
+
+      const instrP = document.createElement("p");
+      instrP.className = "tr-instruction";
+      instrP.textContent = spec.instruction;
+
+      const qH4 = document.createElement("h4");
+      qH4.className = "tr-question";
+      qH4.textContent = `${idx + 1}. ${spec.items[idx]}`;
+
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "tr-options";
+      const prevVal = testRunnerState.answers[idx];
+
+      spec.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tr-option${prevVal === opt.value ? " is-selected" : ""}`;
+        btn.innerHTML = `
+          <span class="tr-option-left">
+            <span class="tr-option-key">${optIdx + 1}</span>
+            <span class="tr-option-label">${escapeHtml(opt.label)}</span>
+          </span>
+          <span class="tr-option-pts">${opt.value} ${opt.value === 1 ? "pto" : "pts"}</span>
+        `;
+        btn.addEventListener("click", () => answerTestRunnerOption(opt.value));
+        optsWrap.appendChild(btn);
+      });
+
+      const tip = document.createElement("p");
+      tip.className = "tr-kbd-tip";
+      tip.textContent = `Consejo: también puedes responder con las teclas 1–${spec.options.length}.`;
+
+      els.testRunnerBody.append(progHead, track, instrP, qH4, optsWrap, tip);
+
+      if (els.testRunnerPrevBtn) {
+        els.testRunnerPrevBtn.hidden = idx === 0;
+        els.testRunnerPrevBtn.textContent = "← Anterior";
+      }
+      if (els.testRunnerRestartBtn) {
+        els.testRunnerRestartBtn.hidden = idx === 0;
+      }
+      return;
+    }
+
+    // Pantalla de resultado y puntuación automática
+    const total = testRunnerState.answers.reduce((acc, v) => acc + (Number(v) || 0), 0);
+    const hasCritical =
+      typeof spec.criticalItemIndex === "number" &&
+      Number(testRunnerState.answers[spec.criticalItemIndex] || 0) >= 1;
+    const cutoffDef = CUTOFF_TOOLS[spec.cutoffKey];
+    const evalRes = cutoffDef
+      ? cutoffDef.evaluate(total, hasCritical)
+      : { label: `Puntaje: ${total}`, tone: "is-ok", text: "" };
+
+    // Sincronizar con la calculadora de Herramientas si coincide la escala seleccionada
+    if (els.cutoffTestSelect && els.cutoffTestSelect.value === spec.cutoffKey) {
+      if (els.cutoffScoreNum) els.cutoffScoreNum.value = String(total);
+      if (els.cutoffScoreRange) els.cutoffScoreRange.value = String(total);
+      if (els.cutoffPhq9Item9Check && spec.cutoffKey === "phq9") {
+        els.cutoffPhq9Item9Check.checked = hasCritical;
+      }
+      renderCutoffCalculator(false);
+    }
+
+    const panel = document.createElement("div");
+    panel.className = "tr-score-panel";
+
+    const progHead = document.createElement("div");
+    progHead.className = "tr-progress-head";
+    progHead.innerHTML = `<span>Prueba completada (${totalItems}/${totalItems})</span><span>100%</span>`;
+
+    const track = document.createElement("div");
+    track.className = "tr-progress-track";
+    const fill = document.createElement("div");
+    fill.className = "tr-progress-fill";
+    fill.style.width = "100%";
+    track.appendChild(fill);
+
+    const hero = document.createElement("div");
+    hero.className = "tr-score-hero";
+
+    const ring = document.createElement("div");
+    ring.className = `tr-score-ring ${evalRes.tone}`;
+    ring.innerHTML = `
+      <span class="tr-score-num">${total}</span>
+      <span class="tr-score-max">de ${spec.maxScore}</span>
+    `;
+
+    const copy = document.createElement("div");
+    copy.className = "tr-score-copy";
+
+    const pill = document.createElement("span");
+    pill.className = `tool-status-pill ${evalRes.tone}`;
+    pill.textContent = evalRes.label;
+    copy.appendChild(pill);
+
+    if (spec.cutoffKey === "who5") {
+      const sub = document.createElement("div");
+      sub.className = "tr-score-submetric";
+      sub.textContent = `Índice porcentual OMS (bruto × 4): ${total * 4}%`;
+      copy.appendChild(sub);
+    }
+
+    const interp = document.createElement("p");
+    interp.textContent = evalRes.text;
+    copy.appendChild(interp);
+
+    hero.append(ring, copy);
+    panel.append(progHead, track, hero);
+
+    if (hasCritical) {
+      const alertDiv = document.createElement("div");
+      alertDiv.className = "tool-alert-note";
+      alertDiv.textContent =
+        "Alerta prioritaria (Ítem 9 ≥ 1): si estás teniendo pensamientos de hacerte daño o sientes que no puedes más, busca apoyo profesional inmediato. En Perú puedes llamar gratis las 24 horas a la Línea 113, opción 5 (MINSA — orientación en salud mental) o acudir al centro de salud más cercano.";
+      panel.appendChild(alertDiv);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "tr-result-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-primary btn-sm";
+    copyBtn.textContent = "Copiar resultado";
+    copyBtn.addEventListener("click", () => {
+      const txt = buildTestRunnerSummaryText(inst, spec, total, evalRes, hasCritical);
+      copyTextWithFeedback(copyBtn, txt);
+    });
+
+    const repeatBtn = document.createElement("button");
+    repeatBtn.type = "button";
+    repeatBtn.className = "btn btn-secondary btn-sm";
+    repeatBtn.textContent = "Repetir prueba";
+    repeatBtn.addEventListener("click", () => {
+      testRunnerState.step = 0;
+      testRunnerState.answers = [];
+      renderTestRunner();
+    });
+
+    const doneBtn = document.createElement("button");
+    doneBtn.type = "button";
+    doneBtn.className = "btn btn-ghost btn-sm";
+    doneBtn.textContent = "Cerrar";
+    doneBtn.addEventListener("click", closeTestRunner);
+
+    actions.append(copyBtn, repeatBtn, doneBtn);
+    panel.appendChild(actions);
+
+    const details = document.createElement("details");
+    details.className = "tr-review-details";
+    const summary = document.createElement("summary");
+    summary.textContent = `Revisar mis ${totalItems} respuestas`;
+    details.appendChild(summary);
+
+    const list = document.createElement("ul");
+    list.className = "tr-review-list";
+    spec.items.forEach((itemText, i) => {
+      const val = testRunnerState.answers[i];
+      const optMatch = spec.options.find((o) => o.value === val);
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span><strong>${i + 1}.</strong> ${escapeHtml(itemText)}</span>
+        <span class="tr-review-ans">${escapeHtml(optMatch ? optMatch.label : String(val))} (${val})</span>
+      `;
+      list.appendChild(li);
+    });
+    details.appendChild(list);
+    panel.appendChild(details);
+
+    const ethics = document.createElement("div");
+    ethics.className = "tr-ethics-box";
+    ethics.textContent = `${spec.sourceNote} Este resultado es únicamente orientativo, no reemplaza una entrevista o diagnóstico realizado por un(a) profesional de la psicología o medicina, y se borra al cerrar esta ventana.`;
+    panel.appendChild(ethics);
+
+    els.testRunnerBody.appendChild(panel);
+
+    if (els.testRunnerPrevBtn) {
+      els.testRunnerPrevBtn.hidden = false;
+      els.testRunnerPrevBtn.textContent = "← Revisar última pregunta";
+    }
+    if (els.testRunnerRestartBtn) {
+      els.testRunnerRestartBtn.hidden = true;
+    }
+  }
+
+  if (els.takeTestResultBtn) {
+    els.takeTestResultBtn.addEventListener("click", () => {
+      const id = els.takeTestResultBtn.dataset.instrumentId;
+      if (id) openTestRunner(id);
+    });
+  }
+  if (els.cutoffRunInteractiveBtn) {
+    els.cutoffRunInteractiveBtn.addEventListener("click", () => {
+      const id = els.cutoffRunInteractiveBtn.dataset.instrumentId;
+      if (id) openTestRunner(id);
+    });
+  }
+  if (els.testRunnerCloseBtn) {
+    els.testRunnerCloseBtn.addEventListener("click", closeTestRunner);
+  }
+  if (els.testRunnerBackdrop) {
+    els.testRunnerBackdrop.addEventListener("click", closeTestRunner);
+  }
+  if (els.testRunnerPrevBtn) {
+    els.testRunnerPrevBtn.addEventListener("click", () => {
+      if (testRunnerState.step > 0) {
+        testRunnerState.step -= 1;
+        renderTestRunner();
+      }
+    });
+  }
+  if (els.testRunnerRestartBtn) {
+    els.testRunnerRestartBtn.addEventListener("click", () => {
+      testRunnerState.step = 0;
+      testRunnerState.answers = [];
+      renderTestRunner();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!els.testRunnerModal || els.testRunnerModal.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeTestRunner();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const spec = getInteractiveTest(testRunnerState.instId);
+    if (!spec || testRunnerState.step >= spec.items.length) return;
+    const num = Number(e.key);
+    if (Number.isInteger(num) && num >= 1 && num <= spec.options.length) {
+      e.preventDefault();
+      answerTestRunnerOption(spec.options[num - 1].value);
+    }
+  });
 
   if (els.consentSyncBatteryBtn) {
     els.consentSyncBatteryBtn.addEventListener("click", () => syncConsentFromActiveBattery(false));
