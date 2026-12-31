@@ -559,6 +559,12 @@
     tabCatalog: document.getElementById("tabCatalog"),
     tabStats: document.getElementById("tabStats"),
     tabTools: document.getElementById("tabTools"),
+    mobileNavWizard: document.getElementById("mobileNavWizard"),
+    mobileNavCatalog: document.getElementById("mobileNavCatalog"),
+    mobileNavStats: document.getElementById("mobileNavStats"),
+    mobileNavTools: document.getElementById("mobileNavTools"),
+    mobileNavBattery: document.getElementById("mobileNavBattery"),
+    mobileBatteryBadge: document.getElementById("mobileBatteryBadge"),
     wizardView: document.getElementById("wizardView"),
     catalogView: document.getElementById("catalogView"),
     statsView: document.getElementById("statsView"),
@@ -1425,6 +1431,26 @@
     setUrlParam(getCatalogUrlParams(), { push });
   }
 
+  function syncMobileBottomNav(activeKey) {
+    const pairs = [
+      ["wizard", els.mobileNavWizard],
+      ["catalog", els.mobileNavCatalog],
+      ["stats", els.mobileNavStats],
+      ["tools", els.mobileNavTools],
+      ["battery", els.mobileNavBattery]
+    ];
+    pairs.forEach(([key, btn]) => {
+      if (!btn) return;
+      const on = key === activeKey;
+      btn.classList.toggle("is-active", on);
+      if (on) {
+        btn.setAttribute("aria-current", "page");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    });
+  }
+
   function switchMode(newMode) {
     state.mode = newMode;
     state.selectedResultId = null;
@@ -1446,6 +1472,7 @@
     els.tabCatalog.setAttribute("aria-selected", String(isCatalog));
     els.tabStats.setAttribute("aria-selected", String(isStats));
     if (els.tabTools) els.tabTools.setAttribute("aria-selected", String(isTools));
+    syncMobileBottomNav(newMode);
 
     els.wizardView.hidden = !isWizard;
     els.catalogView.hidden = !isCatalog;
@@ -2290,27 +2317,59 @@
       construct.className = "catalog-construct";
       construct.textContent = inst.constructo;
 
-      const metaLine = document.createElement("p");
-      metaLine.className = "catalog-meta-line";
-      const metaParts = [
-        inst.dominio,
-        `${inst.tiempo} min`,
-        `Nivel ${inst.nivel}`,
-        inst.estado === "libre" ? "Acceso libre" : "Comercial/Pend."
-      ];
-      if (inst.revisionesMeta && inst.revisionesMeta.estado === "con_evidencia") {
-        metaParts.push(`${(inst.revisionesMeta.referencias || []).length} revisión`);
-      }
-      metaLine.textContent = metaParts.join(" · ");
+      const parsedCount = parseItems(inst.numItems);
+      const itemsShort = parsedCount
+        ? `${parsedCount} ítems`
+        : inst.numItems
+        ? String(inst.numItems).split("(")[0].trim().slice(0, 18)
+        : "N/D";
+      const timeShort = inst.tiempo ? `${inst.tiempo} min` : "N/D";
+      const levelShort = inst.nivel ? `Nivel ${inst.nivel}` : "N/D";
 
-      body.append(top, construct, metaLine);
+      const metricsStrip = document.createElement("div");
+      metricsStrip.className = "catalog-metrics-strip";
+      [
+        ["Ítems", itemsShort, inst.numItems || "No especificado"],
+        ["Duración", timeShort, inst.tiempo ? `${inst.tiempo} minutos aprox.` : "No especificado"],
+        ["Nivel", levelShort, inst.rangoEdad ? `Nivel ${inst.nivel} · ${inst.rangoEdad}` : levelShort]
+      ].forEach(([lbl, val, tip]) => {
+        const cell = document.createElement("div");
+        cell.className = "catalog-metric-cell";
+        cell.title = tip;
+        const sm = document.createElement("small");
+        sm.textContent = lbl;
+        const st = document.createElement("strong");
+        st.textContent = val;
+        cell.append(sm, st);
+        metricsStrip.appendChild(cell);
+      });
+
+      body.append(top, construct, metricsStrip);
 
       const footer = document.createElement("div");
       footer.className = "catalog-card-footer";
 
-      const usoSpan = document.createElement("span");
-      usoSpan.className = "catalog-age-label";
-      usoSpan.textContent = `${inst.id} · ${inst.rangoEdad}`;
+      const accessMeta = document.createElement("div");
+      accessMeta.className = "catalog-access-meta";
+      const accessPill = document.createElement("span");
+      const permType = inst.tipoPermiso || (inst.estado === "libre" ? "libre_directo" : "comercial");
+      if (permType === "libre_directo" || inst.estado === "libre") {
+        accessPill.className = "catalog-access-pill is-free";
+        accessPill.textContent = "✓ Acceso libre";
+      } else if (permType === "pedir_autor") {
+        accessPill.className = "catalog-access-pill is-author";
+        accessPill.textContent = "✉ Pedir autor";
+      } else {
+        accessPill.className = "catalog-access-pill is-commercial";
+        accessPill.textContent = "🔒 Comercial";
+      }
+      const idTag = document.createElement("span");
+      idTag.className = "catalog-id-tag";
+      idTag.textContent = `· ${inst.id}`;
+      idTag.title = `${inst.dominio} · ${inst.rangoEdad || ""}`;
+      accessMeta.append(accessPill, idTag);
+
+      const usoSpan = accessMeta;
 
       const actions = document.createElement("div");
       actions.className = "catalog-card-actions";
@@ -3534,6 +3593,10 @@
         : `★ Mi batería (${state.batteryIds.length})`;
     els.batteryHeaderBtn.textContent = shortLabel;
     els.batteryHeaderBtn.title = `Batería activa: ${active.name} (${state.batteryIds.length} pruebas)`;
+    if (els.mobileBatteryBadge) {
+      els.mobileBatteryBadge.textContent = String(state.batteryIds.length);
+      els.mobileBatteryBadge.hidden = state.batteryIds.length === 0;
+    }
     if (els.batteryResultBtn.dataset.instrumentId) {
       syncBatteryResultButton(els.batteryResultBtn.dataset.instrumentId);
     }
@@ -3602,6 +3665,7 @@
     els.compareView.hidden = true;
     if (els.alternativesBlock) els.alternativesBlock.hidden = true;
     els.batteryView.hidden = false;
+    syncMobileBottomNav("battery");
     renderCompareTray();
     syncBatteryUrl(true);
     renderBatteryView();
@@ -6584,6 +6648,36 @@ ${sigHtml}
     });
   }
 
+  if (els.mobileNavWizard) {
+    els.mobileNavWizard.addEventListener("click", () => {
+      switchMode("wizard");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (els.mobileNavCatalog) {
+    els.mobileNavCatalog.addEventListener("click", () => {
+      switchMode("catalog");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (els.mobileNavStats) {
+    els.mobileNavStats.addEventListener("click", () => {
+      switchMode("stats");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (els.mobileNavTools) {
+    els.mobileNavTools.addEventListener("click", () => {
+      switchMode("tools");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (els.mobileNavBattery) {
+    els.mobileNavBattery.addEventListener("click", () => {
+      openBatteryView();
+    });
+  }
+
   function activateCatalogTabVisual() {
     state.mode = "catalog";
     els.tabWizard.classList.remove("active");
@@ -6594,6 +6688,7 @@ ${sigHtml}
     els.tabStats.setAttribute("aria-selected", "false");
     if (els.tabTools) els.tabTools.setAttribute("aria-selected", "false");
     els.tabCatalog.setAttribute("aria-selected", "true");
+    syncMobileBottomNav("catalog");
   }
 
   function applyCatalogParamsFromUrl(params) {
