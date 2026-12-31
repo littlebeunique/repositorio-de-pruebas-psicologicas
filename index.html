@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=48" />
   <script>
     (function () {
       try {
@@ -405,41 +405,56 @@
 
         <div class="result-status-inline" id="recSemaphoreBanner"></div>
 
-        <div class="result-grid">
-          <div class="info-block">
-            <h3>Resumen técnico</h3>
-            <dl class="specs-list" id="recSpecs"></dl>
-          </div>
+        <div class="result-tabs" id="resultTabs" role="tablist" aria-label="Secciones de la ficha">
+          <button type="button" class="result-tab is-active" data-result-tab="resumen" role="tab" aria-selected="true">Resumen</button>
+          <button type="button" class="result-tab" data-result-tab="evidencia" role="tab" aria-selected="false">Evidencia Perú</button>
+          <button type="button" class="result-tab" data-result-tab="permisos" role="tab" aria-selected="false">Permisos</button>
+        </div>
 
-          <div class="info-block highlight-block">
-            <h3 id="reasonsHeading">Puntos clave para tu tesis</h3>
-            <ul class="reasons-list result-key-list" id="recReasons"></ul>
+        <div id="resultPaneResumen" class="result-tab-pane is-active" role="tabpanel">
+          <div class="result-grid">
+            <div class="info-block">
+              <h3>Resumen técnico</h3>
+              <dl class="specs-list" id="recSpecs"></dl>
+            </div>
+
+            <div class="info-block highlight-block">
+              <h3 id="reasonsHeading">Puntos clave para tu tesis</h3>
+              <ul class="reasons-list result-key-list" id="recReasons"></ul>
+            </div>
           </div>
         </div>
 
-        <div class="info-block evidence-block" id="evidenceBlock">
-          <h3 id="evidenceHeading">Evidencia psicométrica y baremos en Perú</h3>
-          <div class="reviews-subsection reviews-top" id="recReviewsBlock">
-            <h4>Revisiones sistemáticas y metaanálisis vinculados</h4>
-            <p class="reviews-summary" id="recReviewsSummary"></p>
-            <ul class="reviews-list" id="recReviewsList"></ul>
-          </div>
-          <dl class="specs-list evidence-specs" id="recEvidenceList"></dl>
-          <div class="permission-box" id="recPermissionBox">
-            <div class="permission-header">
-              <h4>Permisos y contacto del titular</h4>
-              <span id="recPermissionBadge" class="sem-pill sem-verde">Libre directo</span>
+        <div id="resultPaneEvidencia" class="result-tab-pane" role="tabpanel" hidden>
+          <div class="info-block evidence-block" id="evidenceBlock">
+            <h3 id="evidenceHeading">Evidencia psicométrica y baremos en Perú</h3>
+            <div class="reviews-subsection reviews-top" id="recReviewsBlock">
+              <h4>Revisiones sistemáticas y metaanálisis vinculados</h4>
+              <p class="reviews-summary" id="recReviewsSummary"></p>
+              <ul class="reviews-list" id="recReviewsList"></ul>
             </div>
-            <p class="permission-contact" id="recPermissionContact"></p>
-            <button type="button" id="copyRequestEmailBtn" class="btn btn-outline btn-sm" hidden>
-              Copiar plantilla de correo de solicitud
-            </button>
+            <dl class="specs-list evidence-specs" id="recEvidenceList"></dl>
           </div>
-          <div class="drive-row" id="recLocationRow"></div>
-          <p class="clinical-disclaimer">
-            <strong>Nota ética:</strong> Esta recomendación es un apoyo técnico basado en tu índice. Verifica la cualificación del aplicador (Nivel A/B/C), los derechos editoriales y recuerda que ningún test reemplaza la entrevista ni el juicio clínico.
-            <a id="reportErrorLink" class="inline-issue-link" href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new" target="_blank" rel="noopener noreferrer">Reportar error en esta ficha ↗</a>
-          </p>
+        </div>
+
+        <div id="resultPanePermisos" class="result-tab-pane" role="tabpanel" hidden>
+          <div class="info-block permissions-tab-block">
+            <div class="permission-box" id="recPermissionBox">
+              <div class="permission-header">
+                <h4>Permisos y contacto del titular</h4>
+                <span id="recPermissionBadge" class="sem-pill sem-verde">Libre directo</span>
+              </div>
+              <p class="permission-contact" id="recPermissionContact"></p>
+              <button type="button" id="copyRequestEmailBtn" class="btn btn-outline btn-sm" hidden>
+                Copiar plantilla de correo de solicitud
+              </button>
+            </div>
+            <div class="drive-row" id="recLocationRow"></div>
+            <p class="clinical-disclaimer">
+              <strong>Nota ética:</strong> Esta recomendación es un apoyo técnico basado en tu índice. Verifica la cualificación del aplicador (Nivel A/B/C), los derechos editoriales y recuerda que ningún test reemplaza la entrevista ni el juicio clínico.
+              <a id="reportErrorLink" class="inline-issue-link" href="https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new" target="_blank" rel="noopener noreferrer">Reportar error en esta ficha ↗</a>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -624,7 +639,12 @@
       <div id="quickSearchBackdrop" class="qs-backdrop"></div>
       <div class="qs-dialog">
         <div class="qs-input-row">
-          <span class="qs-icon" aria-hidden="true">⌕</span>
+          <span class="qs-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+          </span>
           <label id="quickSearchLabel" for="quickSearchInput" class="sr-only">Búsqueda rápida de instrumentos y acciones</label>
           <input
             type="search"
@@ -701,6 +721,6 @@
   </div>
 
   <script src="data.js?v=52"></script>
-  <script src="app.js?v=49"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>

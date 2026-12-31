@@ -608,6 +608,10 @@
     recTitle: document.getElementById("recTitle"),
     recMeta: document.getElementById("recMeta"),
     recSemaphoreBanner: document.getElementById("recSemaphoreBanner"),
+    resultTabs: document.getElementById("resultTabs"),
+    resultPaneResumen: document.getElementById("resultPaneResumen"),
+    resultPaneEvidencia: document.getElementById("resultPaneEvidencia"),
+    resultPanePermisos: document.getElementById("resultPanePermisos"),
     recSpecs: document.getElementById("recSpecs"),
     reasonsHeading: document.getElementById("reasonsHeading"),
     recReasons: document.getElementById("recReasons"),
@@ -1818,6 +1822,28 @@
     });
   }
 
+  function setResultTab(tabKey = "resumen") {
+    const panes = {
+      resumen: els.resultPaneResumen,
+      evidencia: els.resultPaneEvidencia,
+      permisos: els.resultPanePermisos
+    };
+    const activeKey = panes[tabKey] ? tabKey : "resumen";
+    Object.entries(panes).forEach(([key, pane]) => {
+      if (!pane) return;
+      const isAct = key === activeKey;
+      pane.hidden = !isAct;
+      pane.classList.toggle("is-active", isAct);
+    });
+    if (els.resultTabs) {
+      els.resultTabs.querySelectorAll("[data-result-tab]").forEach((btn) => {
+        const isAct = btn.dataset.resultTab === activeKey;
+        btn.classList.toggle("is-active", isAct);
+        btn.setAttribute("aria-selected", String(isAct));
+      });
+    }
+  }
+
   function showResult(primary, pool, origin) {
     state.resultOrigin = origin || state.mode;
     const activeTrack =
@@ -1839,6 +1865,7 @@
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
+    setResultTab("resumen");
     renderCompareTray();
     setUrlParam({ id: inst.id });
 
@@ -2478,7 +2505,7 @@
       const iconBadge = document.createElement("span");
       iconBadge.className = `domain-icon-badge compare-col-icon tone-${iconMeta.tone}`;
       iconBadge.setAttribute("aria-hidden", "true");
-      iconBadge.innerHTML = iconMeta.svg;
+      iconBadge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
 
       const title = document.createElement("span");
       title.className = "compare-col-title";
@@ -4561,6 +4588,18 @@
         btn.setAttribute("aria-selected", String(idx === state.quickSearchIndex));
         btn.dataset.qsIndex = String(idx);
 
+        const left = document.createElement("div");
+        left.className = "qs-item-left";
+
+        if (entry.domain) {
+          const iconMeta = getDomainIconMeta(entry.domain);
+          const ico = document.createElement("span");
+          ico.className = `domain-icon-badge domain-icon-sm qs-domain-icon tone-${iconMeta.tone}`;
+          ico.setAttribute("aria-hidden", "true");
+          ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
+          left.appendChild(ico);
+        }
+
         const main = document.createElement("div");
         main.className = "qs-item-main";
         const t = document.createElement("span");
@@ -4570,6 +4609,7 @@
         s.className = "qs-item-sub";
         s.textContent = entry.sub;
         main.append(t, s);
+        left.appendChild(main);
 
         const right = document.createElement("div");
         right.className = "qs-item-right";
@@ -4578,7 +4618,7 @@
         pill.textContent = entry.badge;
         right.appendChild(pill);
 
-        btn.append(main, right);
+        btn.append(left, right);
         btn.addEventListener("mouseenter", () => {
           state.quickSearchIndex = idx;
           syncQuickSearchActiveItem();
@@ -4595,6 +4635,7 @@
       const sem = getSemaphore(inst, "aplicativo");
       return {
         kind: "instrument",
+        domain: inst.dominio,
         title: `${inst.sigla} — ${inst.nombre}`,
         sub: `${inst.id} · ${inst.dominio} · ${inst.tiempo} min · ${inst.constructo}`,
         badge: sem.shortLabel,
@@ -4844,6 +4885,14 @@
 
   els.backBtn.addEventListener("click", goBack);
   els.resultBackBtn.addEventListener("click", goBack);
+  if (els.resultTabs) {
+    els.resultTabs.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-result-tab]");
+      if (tabBtn) {
+        setResultTab(tabBtn.dataset.resultTab);
+      }
+    });
+  }
   els.resetBtn.addEventListener("click", resetAll);
   els.restartResultBtn.addEventListener("click", resetAll);
 

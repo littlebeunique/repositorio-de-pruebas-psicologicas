@@ -5486,23 +5486,31 @@ button.step-pill.is-done:hover {
     line-height: 1.25;
   }
 
-  /* Resumen técnico: etiqueta arriba, valor abajo para mejor lectura */
+  /* Resumen técnico y Evidencia: etiqueta arriba, valor abajo para mejor lectura */
   .spec-row,
   .result-spec-row,
-  .spec-list > div {
+  .spec-list > div,
+  .specs-list {
     grid-template-columns: 1fr !important;
     gap: 2px !important;
-    padding: 9px 0;
+    padding: 4px 0;
   }
 
-  .spec-list dt {
+  .spec-list dt,
+  .specs-list dt {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     opacity: 0.78;
+    margin-top: 8px;
   }
 
-  .spec-list dd {
+  .specs-list dt:first-child {
+    margin-top: 0;
+  }
+
+  .spec-list dd,
+  .specs-list dd {
     font-size: 0.88rem;
     line-height: 1.42;
   }
@@ -5579,6 +5587,159 @@ button.step-pill.is-done:hover {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* =========================================================
+   FICHA CON 3 PESTAÑAS + CTRL+K ÍCONOS + CÁPSULA COMPARAR (v54)
+   ========================================================= */
+
+.result-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--hairline);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.result-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.result-tab:hover {
+  color: var(--text);
+}
+
+.result-tab.is-active {
+  background: var(--primary-soft);
+  border-color: rgba(79, 70, 229, 0.25);
+  color: var(--primary);
+}
+
+.result-tab-pane[hidden] {
+  display: none;
+}
+
+.permissions-tab-block .permission-box {
+  margin-top: 0;
+}
+
+[data-theme="dark"] .result-tabs {
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .result-tab.is-active {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.42);
+  color: #c7d2fe;
+}
+
+@media (max-width: 720px) {
+  .result-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .result-tab {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* Buscador rápido Ctrl+K con lupa SVG e ícono de dominio */
+.qs-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+}
+
+.qs-item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.qs-domain-icon {
+  flex-shrink: 0;
+}
+
+/* Bandeja flotante de comparación estilo cápsula Aurora Glass */
+.compare-tray {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  z-index: 95;
+  padding: 8px 12px 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(79, 70, 229, 0.24) !important;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.compare-tray-inner {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+}
+
+.compare-tray-left {
+  gap: 8px;
+}
+
+[data-theme="dark"] .compare-tray {
+  background: rgba(17, 24, 39, 0.9) !important;
+  border-color: rgba(129, 140, 248, 0.36) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.has-compare-tray .toast-stack {
+  bottom: 84px;
+}
+
+@media (max-width: 720px) {
+  .compare-tray {
+    width: calc(100vw - 24px);
+    border-radius: 20px;
+    padding: 10px 12px;
+    bottom: 12px;
+  }
+
+  .compare-tray-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .compare-tray-actions {
+    justify-content: flex-end;
   }
 }
 
