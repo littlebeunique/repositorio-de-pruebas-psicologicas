@@ -504,6 +504,7 @@
       perfil: "",
       revision: "",
       contexto: "",
+      region: "",
       enlace: "",
       sort: "default"
     };
@@ -538,6 +539,7 @@
     generatedProtocolIds: [],
     recentIds: [],
     batteryNotes: {},
+    selectedPeruRegion: "Lima",
     catalogFilters: defaultCatalogFilters(),
     catalogViewMode: loadStoredCatalogView(), // "cards" | "table"
     catalogLimit: CATALOG_PAGE_SIZE,
@@ -598,7 +600,18 @@
     filterPerfil: document.getElementById("filterPerfil"),
     filterRevision: document.getElementById("filterRevision"),
     filterContexto: document.getElementById("filterContexto"),
+    filterRegion: document.getElementById("filterRegion"),
     filterEnlace: document.getElementById("filterEnlace"),
+    statsPeruMapCard: document.getElementById("statsPeruMapCard"),
+    peruMapSubtitle: document.getElementById("peruMapSubtitle"),
+    peruNationalBtn: document.getElementById("peruNationalBtn"),
+    peruMapStage: document.getElementById("peruMapStage"),
+    peruMapSvg: document.getElementById("peruMapSvg"),
+    peruMapTooltip: document.getElementById("peruMapTooltip"),
+    peruRegionDetail: document.getElementById("peruRegionDetail"),
+    peruCoverageHint: document.getElementById("peruCoverageHint"),
+    peruRegionRankList: document.getElementById("peruRegionRankList"),
+    peruRegionGaps: document.getElementById("peruRegionGaps"),
     sortCatalog: document.getElementById("sortCatalog"),
     viewCardsBtn: document.getElementById("viewCardsBtn"),
     viewTableBtn: document.getElementById("viewTableBtn"),
@@ -1262,6 +1275,7 @@
     "perfil",
     "revision",
     "contexto",
+    "region",
     "enlace",
     "sort",
     "view"
@@ -1303,6 +1317,7 @@
     if (f.perfil) params.perfil = f.perfil;
     if (f.revision) params.revision = f.revision;
     if (f.contexto) params.contexto = f.contexto;
+    if (f.region) params.region = f.region;
     if (f.enlace) params.enlace = f.enlace;
     if (f.sort && f.sort !== "default") params.sort = f.sort;
     if (state.catalogViewMode === "table") params.view = "table";
@@ -1322,6 +1337,7 @@
     els.filterPerfil.value = f.perfil;
     els.filterRevision.value = f.revision;
     els.filterContexto.value = f.contexto;
+    if (els.filterRegion) els.filterRegion.value = f.region;
     els.filterEnlace.value = f.enlace;
     els.sortCatalog.value = f.sort || "default";
   }
@@ -1689,6 +1705,13 @@
       "Todas las edades",
       Object.entries(AGE_LABELS).map(([k, v]) => [k, v.label])
     );
+    if (els.filterRegion) {
+      const regionOpts = [
+        ["__nacional__", "Alcance nacional / multirregional"],
+        ...PERU_REGION_RULES.map(([name]) => [name, name]).sort((a, b) => a[1].localeCompare(b[1], "es"))
+      ];
+      fillSelect(els.filterRegion, "Todas las regiones", regionOpts);
+    }
   }
 
   function fillSelect(selectEl, defaultLabel, pairs) {
@@ -1730,6 +1753,9 @@
         if (revEstado !== f.revision) return false;
       }
       if (f.contexto === "quechua" && !matchesIndigenousLanguage(p)) {
+        return false;
+      }
+      if (f.region && !matchesPeruvianRegion(p, f.region)) {
         return false;
       }
       if (f.enlace === "con_enlace" && !hasPublicLink(p)) {
@@ -1892,6 +1918,16 @@
       chips.push({
         key: "contexto",
         label: `Idioma: ${getSelectedOptionLabel(els.filterContexto, f.contexto)}`
+      });
+    }
+    if (f.region) {
+      chips.push({
+        key: "region",
+        label: `Región: ${
+          f.region === "__nacional__"
+            ? "Alcance nacional / multirregional"
+            : getSelectedOptionLabel(els.filterRegion, f.region)
+        }`
       });
     }
     if (f.enlace) {
@@ -4374,6 +4410,306 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const PERU_REGION_RULES = [
+    ["Lima", [/\blima\b/, /\bhuacho\b/, /\bcanete\b/, /\bunmsm\b/, /\bpucp\b/, /\bupch\b/, /\busmp\b/]],
+    ["Callao", [/\bcallao\b/]],
+    ["Arequipa", [/\barequipa\b/, /\bunsa\b/, /\bucsp\b/, /\bucsm\b/]],
+    ["Cusco", [/\bcusco\b/, /\bcuzco\b/, /\bunsaac\b/]],
+    ["La Libertad", [/\bla libertad\b/, /\btrujillo\b/, /\bupao\b/]],
+    ["Lambayeque", [/\blambayeque\b/, /\bchiclayo\b/, /\bunprg\b/, /\busat\b/]],
+    ["Piura", [/\bpiura\b/, /\bsullana\b/, /\budep\b/]],
+    ["Junín", [/\bjunin\b/, /\bhuancayo\b/, /\buncp\b/]],
+    ["Puno", [/\bpuno\b/, /\bjuliaca\b/]],
+    ["Áncash", [/\bancash\b/, /\bhuaraz\b/, /\bchimbote\b/, /\bunasam\b/]],
+    ["Ica", [/\bica\b/, /\bchincha\b/, /\bpisco\b/]],
+    ["Cajamarca", [/\bcajamarca\b/]],
+    ["Tacna", [/\btacna\b/, /\bunjbg\b/]],
+    ["Ayacucho", [/\bayacucho\b/, /\bhuamanga\b/, /\bunsch\b/]],
+    ["Loreto", [/\bloreto\b/, /\biquitos\b/]],
+    ["San Martín", [/\bsan martin\b/, /\btarapoto\b/, /\bmoyobamba\b/]],
+    ["Huánuco", [/\bhuanuco\b/, /\bunheval\b/]],
+    ["Apurímac", [/\bapurimac\b/, /\babancay\b/, /\bandahuaylas\b/]],
+    ["Ucayali", [/\bucayali\b/, /\bpucallpa\b/]],
+    ["Moquegua", [/\bmoquegua\b/, /\bilo\b/]],
+    ["Huancavelica", [/\bhuancavelica\b/]],
+    ["Amazonas", [/\bamazonas\b/, /\bchachapoyas\b/]],
+    ["Tumbes", [/\btumbes\b/]],
+    ["Pasco", [/\bpasco\b/]],
+    ["Madre de Dios", [/\bmadre de dios\b/, /\bpuerto maldonado\b/]]
+  ];
+
+  const PERU_REGION_MAP = new Map(PERU_REGION_RULES);
+  const PERU_NATIONAL_RE = /\bnacional\b|\bmultirregional\b|\bvarias regiones\b|\bregiones del peru\b/;
+
+  function getInstrumentRegionText(inst) {
+    return normalizeText(
+      [
+        inst.adaptacionPeru,
+        inst.baremos,
+        inst.observaciones,
+        inst.revisionesMeta && inst.revisionesMeta.resumen
+      ].join(" ")
+    );
+  }
+
+  function matchesPeruvianRegion(inst, regionKey) {
+    if (!regionKey) return true;
+    const txt = getInstrumentRegionText(inst);
+    if (regionKey === "__nacional__") {
+      return PERU_NATIONAL_RE.test(txt);
+    }
+    const patterns = PERU_REGION_MAP.get(regionKey);
+    if (!patterns) return false;
+    return patterns.some((re) => re.test(txt));
+  }
+
+  function computePeruvianRegionStats(items) {
+    const byRegion = {};
+    PERU_REGION_RULES.forEach(([name]) => {
+      byRegion[name] = { count: 0, samples: [] };
+    });
+    let withRegionCount = 0;
+    let nationalCount = 0;
+
+    items.forEach((inst) => {
+      const txt = getInstrumentRegionText(inst);
+      if (PERU_NATIONAL_RE.test(txt)) nationalCount += 1;
+      let matchedAny = false;
+      PERU_REGION_RULES.forEach(([name, patterns]) => {
+        if (patterns.some((re) => re.test(txt))) {
+          byRegion[name].count += 1;
+          if (byRegion[name].samples.length < 4) {
+            byRegion[name].samples.push(inst.sigla);
+          }
+          matchedAny = true;
+        }
+      });
+      if (matchedAny) withRegionCount += 1;
+    });
+
+    const coveredRegions = Object.values(byRegion).filter((r) => r.count > 0).length;
+    const gapRegions = Object.entries(byRegion)
+      .filter(([, r]) => r.count === 0)
+      .map(([name]) => name);
+
+    return { byRegion, withRegionCount, nationalCount, coveredRegions, gapRegions };
+  }
+
+  function getPeruLevelClass(count) {
+    if (count === 0) return "is-l0";
+    if (count <= 5) return "is-l1";
+    if (count <= 15) return "is-l2";
+    if (count <= 50) return "is-l3";
+    return "is-l4";
+  }
+
+  function renderPeruMapSection(items) {
+    if (!els.statsPeruMapCard || !els.peruMapSvg) return;
+    const mapPaths = Array.isArray(window.PERU_MAP_PATHS) ? window.PERU_MAP_PATHS : [];
+    if (mapPaths.length === 0) {
+      els.statsPeruMapCard.hidden = true;
+      return;
+    }
+    els.statsPeruMapCard.hidden = false;
+
+    const total = items.length;
+    const stats = computePeruvianRegionStats(items);
+    const { byRegion, withRegionCount, nationalCount, coveredRegions, gapRegions } = stats;
+
+    if (!byRegion[state.selectedPeruRegion]) {
+      state.selectedPeruRegion = "Lima";
+    }
+
+    if (els.peruMapSubtitle) {
+      els.peruMapSubtitle.textContent = `${coveredRegions} de 25 regiones con evidencia explícita (${withRegionCount} instrumentos) · Haz clic en un departamento para explorar.`;
+    }
+    if (els.peruNationalBtn) {
+      els.peruNationalBtn.textContent = `Alcance nacional (${nationalCount})`;
+      els.peruNationalBtn.disabled = nationalCount === 0;
+    }
+    if (els.peruCoverageHint) {
+      els.peruCoverageHint.textContent = `${coveredRegions}/25 regiones`;
+    }
+
+    const showTip = (evt, name) => {
+      if (!els.peruMapTooltip || !els.peruMapStage) return;
+      const d = byRegion[name] || { count: 0 };
+      els.peruMapTooltip.innerHTML = "";
+      const st = document.createElement("strong");
+      st.textContent = name;
+      const sp = document.createElement("span");
+      sp.textContent = `${d.count} ${d.count === 1 ? "prueba" : "pruebas"} · clic para ver`;
+      els.peruMapTooltip.append(st, sp);
+      const rect = els.peruMapStage.getBoundingClientRect();
+      els.peruMapTooltip.style.left = `${evt.clientX - rect.left}px`;
+      els.peruMapTooltip.style.top = `${evt.clientY - rect.top}px`;
+      els.peruMapTooltip.classList.add("show");
+    };
+
+    const hideTip = () => {
+      if (els.peruMapTooltip) els.peruMapTooltip.classList.remove("show");
+    };
+
+    const renderMapSvg = () => {
+      els.peruMapSvg.innerHTML = "";
+      mapPaths.forEach((dept) => {
+        const d = byRegion[dept.name] || { count: 0 };
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", dept.d);
+        path.setAttribute(
+          "class",
+          `peru-dept-path ${getPeruLevelClass(d.count)}${dept.name === state.selectedPeruRegion ? " is-selected" : ""}`
+        );
+        path.setAttribute("tabindex", "0");
+        path.setAttribute("role", "button");
+        path.setAttribute("aria-label", `${dept.name}: ${d.count} ${d.count === 1 ? "prueba" : "pruebas"}`);
+        path.addEventListener("mousemove", (e) => showTip(e, dept.name));
+        path.addEventListener("mouseleave", hideTip);
+        path.addEventListener("click", () => selectPeruRegion(dept.name));
+        path.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectPeruRegion(dept.name);
+          }
+        });
+        els.peruMapSvg.appendChild(path);
+      });
+
+      const callao = mapPaths.find((p) => p.name === "Callao");
+      if (callao) {
+        const cData = byRegion["Callao"] || { count: 0 };
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", String(callao.cx - 4));
+        dot.setAttribute("cy", String(callao.cy + 1));
+        dot.setAttribute("r", "5.5");
+        dot.setAttribute(
+          "class",
+          `peru-dept-path ${getPeruLevelClass(cData.count)}${state.selectedPeruRegion === "Callao" ? " is-selected" : ""}`
+        );
+        dot.setAttribute("role", "button");
+        dot.setAttribute("aria-label", `Callao: ${cData.count} ${cData.count === 1 ? "prueba" : "pruebas"}`);
+        dot.addEventListener("mousemove", (e) => showTip(e, "Callao"));
+        dot.addEventListener("mouseleave", hideTip);
+        dot.addEventListener("click", () => selectPeruRegion("Callao"));
+        els.peruMapSvg.appendChild(dot);
+      }
+    };
+
+    const renderRegionDetail = () => {
+      if (!els.peruRegionDetail) return;
+      const name = state.selectedPeruRegion;
+      const d = byRegion[name] || { count: 0, samples: [] };
+      const pctStr = total > 0 ? ((d.count / total) * 100).toFixed(1) : "0.0";
+
+      els.peruRegionDetail.innerHTML = "";
+      const top = document.createElement("div");
+      top.className = "peru-detail-top";
+
+      const left = document.createElement("div");
+      const tag = document.createElement("span");
+      tag.className = "result-tag";
+      tag.textContent = "Región seleccionada";
+      const h4 = document.createElement("h4");
+      h4.textContent = name;
+      const sub = document.createElement("p");
+      sub.className = "peru-detail-sub";
+      sub.textContent =
+        d.count > 0
+          ? `${pctStr}% de los ${total} instrumentos mencionan evidencia en ${name}.`
+          : `Sin estudios explícitos registrados aún en ${name} — oportunidad para futuras validaciones locales.`;
+      left.append(tag, h4, sub);
+
+      const right = document.createElement("div");
+      right.className = "peru-detail-count";
+      const strong = document.createElement("strong");
+      strong.textContent = String(d.count);
+      const small = document.createElement("small");
+      small.textContent = d.count === 1 ? "prueba" : "pruebas";
+      right.append(strong, small);
+
+      top.append(left, right);
+
+      const chips = document.createElement("div");
+      chips.className = "peru-sample-chips";
+      if (d.samples.length > 0) {
+        d.samples.forEach((sigla) => {
+          const ch = document.createElement("span");
+          ch.className = "peru-sample-chip";
+          ch.textContent = sigla;
+          chips.appendChild(ch);
+        });
+      } else {
+        const ch = document.createElement("span");
+        ch.className = "peru-sample-chip";
+        ch.textContent = "Brecha territorial en el catálogo";
+        chips.appendChild(ch);
+      }
+
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "btn btn-primary btn-sm peru-jump-btn";
+      jumpBtn.disabled = d.count === 0;
+      jumpBtn.textContent =
+        d.count > 0
+          ? `Ver ${d.count === 1 ? "la prueba" : `las ${d.count} pruebas`} de ${name} en Catálogo →`
+          : `Sin pruebas registradas en ${name}`;
+      if (d.count > 0) {
+        jumpBtn.addEventListener("click", () => applyStatsFilter("region", name));
+      }
+
+      els.peruRegionDetail.append(top, chips, jumpBtn);
+    };
+
+    const renderRank = () => {
+      if (!els.peruRegionRankList) return;
+      els.peruRegionRankList.innerHTML = "";
+      const ranked = Object.entries(byRegion)
+        .filter(([, v]) => v.count > 0)
+        .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], "es"))
+        .slice(0, 10);
+
+      ranked.forEach(([name, v]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `peru-rank-btn${name === state.selectedPeruRegion ? " is-selected" : ""}`;
+        const label = document.createElement("span");
+        label.textContent = name;
+        const num = document.createElement("span");
+        num.className = "peru-rank-num";
+        num.textContent = String(v.count);
+        btn.append(label, num);
+        btn.addEventListener("click", () => selectPeruRegion(name));
+        els.peruRegionRankList.appendChild(btn);
+      });
+    };
+
+    const selectPeruRegion = (name) => {
+      state.selectedPeruRegion = name;
+      renderMapSvg();
+      renderRegionDetail();
+      renderRank();
+    };
+
+    if (els.peruRegionGaps) {
+      if (gapRegions.length > 0) {
+        els.peruRegionGaps.hidden = false;
+        els.peruRegionGaps.innerHTML = "";
+        const st = document.createElement("strong");
+        st.textContent = "Brecha territorial detectada: ";
+        const txt = document.createTextNode(
+          `${gapRegions.length} ${gapRegions.length === 1 ? "departamento aún sin" : "departamentos aún sin"} estudios psicométricos explícitos en el catálogo (${gapRegions.join(", ")}).`
+        );
+        els.peruRegionGaps.append(st, txt);
+      } else {
+        els.peruRegionGaps.hidden = true;
+      }
+    }
+
+    renderMapSvg();
+    renderRegionDetail();
+    renderRank();
+  }
+
   function renderStatsView() {
     const items = allInstruments();
     const total = items.length;
@@ -4398,6 +4734,7 @@
     const pct1 = (n) => (total > 0 ? ((n / total) * 100).toFixed(1) : "0.0");
 
     els.statsMeta.textContent = `Cobertura, vigencia normativa y brechas de investigación en ${total} instrumentos.`;
+    renderPeruMapSection(items);
 
     // 4 KPI Bento cards with SVG icon badges
     els.statsSummaryCards.innerHTML = "";
@@ -5309,6 +5646,7 @@
     ["filterPerfil", "perfil"],
     ["filterRevision", "revision"],
     ["filterContexto", "contexto"],
+    ["filterRegion", "region"],
     ["filterEnlace", "enlace"],
     ["sortCatalog", "sort"]
   ].forEach(([elKey, filterKey]) => {
@@ -5734,6 +6072,12 @@
 
   els.jsonUpload.addEventListener("change", handleJsonUpload);
 
+  if (els.peruNationalBtn) {
+    els.peruNationalBtn.addEventListener("click", () => {
+      applyStatsFilter("region", "__nacional__");
+    });
+  }
+
   function activateCatalogTabVisual() {
     state.mode = "catalog";
     els.tabWizard.classList.remove("active");
@@ -5757,6 +6101,7 @@
       ["perfil", "perfil"],
       ["revision", "revision"],
       ["contexto", "contexto"],
+      ["region", "region"],
       ["enlace", "enlace"],
       ["sort", "sort"]
     ];

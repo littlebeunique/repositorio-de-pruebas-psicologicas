@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=49" />
+  <link rel="stylesheet" href="styles.css?v=50" />
   <script>
     (function () {
       try {
@@ -254,6 +254,12 @@
                 </select>
               </label>
               <label class="filter-field">
+                <span>Región / Departamento</span>
+                <select id="filterRegion">
+                  <option value="">Todas las regiones</option>
+                </select>
+              </label>
+              <label class="filter-field">
                 <span>Enlace / DOI</span>
                 <select id="filterEnlace">
                   <option value="">Todos</option>
@@ -313,6 +319,51 @@
         </div>
 
         <div class="stats-kpi-row" id="statsSummaryCards"></div>
+
+        <!-- MAPA INTERACTIVO DEL PERÚ POR REGIONES (v56) -->
+        <div class="card stats-bento-card peru-map-card" id="statsPeruMapCard">
+          <div class="stats-card-head">
+            <div>
+              <h3>Cobertura psicométrica por región del Perú</h3>
+              <p class="rec-meta peru-map-subtitle" id="peruMapSubtitle">Haz clic en un departamento para ver su evidencia y filtrar el catálogo.</p>
+            </div>
+            <button type="button" id="peruNationalBtn" class="btn btn-outline btn-sm" title="Ver instrumentos con evidencia de alcance nacional o multirregional">
+              Alcance nacional
+            </button>
+          </div>
+
+          <div class="peru-map-layout">
+            <div class="peru-map-stage" id="peruMapStage">
+              <div class="peru-map-stage-head">
+                <span>24 departamentos + Callao</span>
+                <span>Clic para seleccionar</span>
+              </div>
+              <svg id="peruMapSvg" class="peru-map-svg" viewBox="0 0 420 560" role="img" aria-label="Mapa interactivo de los departamentos del Perú"></svg>
+              <div id="peruMapTooltip" class="peru-map-tooltip" aria-hidden="true"></div>
+              <div class="peru-map-legend" aria-label="Escala de cantidad de pruebas">
+                <span class="peru-leg-item"><span class="peru-leg-swatch is-l0"></span>0 (brecha)</span>
+                <span class="peru-leg-item"><span class="peru-leg-swatch is-l1"></span>1–5</span>
+                <span class="peru-leg-item"><span class="peru-leg-swatch is-l2"></span>6–15</span>
+                <span class="peru-leg-item"><span class="peru-leg-swatch is-l3"></span>16–50</span>
+                <span class="peru-leg-item"><span class="peru-leg-swatch is-l4"></span>50+</span>
+              </div>
+            </div>
+
+            <div class="peru-map-side">
+              <div class="peru-region-detail" id="peruRegionDetail" aria-live="polite"></div>
+
+              <div class="peru-rank-box">
+                <div class="peru-rank-head">
+                  <span>Regiones con más evidencia</span>
+                  <span class="stats-subhint" id="peruCoverageHint"></span>
+                </div>
+                <div class="peru-rank-grid" id="peruRegionRankList"></div>
+              </div>
+
+              <div class="peru-gaps-note" id="peruRegionGaps"></div>
+            </div>
+          </div>
+        </div>
 
         <div class="stats-bento-grid">
           <div class="card stats-bento-card stats-domains-card">
@@ -784,6 +835,7 @@
   </div>
 
   <script src="data.js?v=52"></script>
-  <script src="app.js?v=51"></script>
+  <script src="peru-map-data.js?v=1"></script>
+  <script src="app.js?v=52"></script>
 </body>
 </html>

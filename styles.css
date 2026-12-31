@@ -6060,6 +6060,354 @@ body.has-compare-tray .toast-stack {
   }
 }
 
+/* =========================================================
+   MAPA INTERACTIVO DEL PERÚ EN ESTADÍSTICAS (v56)
+   ========================================================= */
+
+.peru-map-card {
+  margin-bottom: 18px;
+}
+
+.peru-map-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.83rem;
+}
+
+.peru-map-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 1.02fr) minmax(290px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.peru-map-stage {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  background:
+    radial-gradient(360px 280px at 50% 45%, rgba(79, 70, 229, 0.1), transparent 65%),
+    rgba(255, 255, 255, 0.52);
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.peru-map-stage-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  margin-bottom: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.peru-map-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.peru-dept-path {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: filter 0.14s ease, stroke 0.14s ease, stroke-width 0.14s ease;
+}
+
+.peru-dept-path.is-l0 { fill: rgba(148, 163, 184, 0.24); }
+.peru-dept-path.is-l1 { fill: rgba(129, 140, 248, 0.42); }
+.peru-dept-path.is-l2 { fill: rgba(99, 102, 241, 0.66); }
+.peru-dept-path.is-l3 { fill: rgba(79, 70, 229, 0.86); }
+.peru-dept-path.is-l4 { fill: #06b6d4; }
+
+.peru-dept-path:hover,
+.peru-dept-path.is-selected {
+  filter: brightness(1.14);
+  stroke: #0f172a;
+  stroke-width: 2;
+}
+
+.peru-map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(79, 70, 229, 0.34);
+  border-radius: 11px;
+  padding: 6px 10px;
+  font-size: 0.76rem;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+  z-index: 6;
+}
+
+.peru-map-tooltip.show {
+  opacity: 1;
+}
+
+.peru-map-tooltip strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.peru-map-tooltip span {
+  color: var(--text-muted);
+}
+
+.peru-map-legend {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.peru-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.peru-leg-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.peru-leg-swatch.is-l0 { background: rgba(148, 163, 184, 0.3); }
+.peru-leg-swatch.is-l1 { background: rgba(129, 140, 248, 0.48); }
+.peru-leg-swatch.is-l2 { background: rgba(99, 102, 241, 0.68); }
+.peru-leg-swatch.is-l3 { background: rgba(79, 70, 229, 0.88); }
+.peru-leg-swatch.is-l4 { background: #06b6d4; }
+
+.peru-map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.peru-region-detail {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(79, 70, 229, 0.24);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.peru-detail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.peru-detail-top h4 {
+  margin: 4px 0 3px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.peru-detail-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.peru-detail-count {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.peru-detail-count strong {
+  display: block;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.peru-detail-count small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.peru-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+
+.peru-sample-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.peru-jump-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.peru-rank-box {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 13px 14px;
+}
+
+.peru-rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.peru-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.peru-rank-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.peru-rank-btn:hover,
+.peru-rank-btn.is-selected {
+  border-color: rgba(79, 70, 229, 0.48);
+  background: var(--primary-soft);
+}
+
+.peru-rank-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  font-weight: 750;
+}
+
+.peru-gaps-note {
+  background: rgba(245, 158, 11, 0.11);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 13px;
+  padding: 10px 13px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.peru-gaps-note strong {
+  color: #b45309;
+}
+
+/* Dark mode */
+[data-theme="dark"] .peru-map-stage {
+  background:
+    radial-gradient(360px 280px at 50% 45%, rgba(99, 102, 241, 0.14), transparent 65%),
+    rgba(13, 20, 38, 0.62);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="dark"] .peru-dept-path {
+  stroke: rgba(11, 16, 32, 0.88);
+}
+
+[data-theme="dark"] .peru-dept-path.is-l0 { fill: rgba(148, 163, 184, 0.14); }
+[data-theme="dark"] .peru-dept-path.is-l1 { fill: rgba(129, 140, 248, 0.34); }
+[data-theme="dark"] .peru-dept-path.is-l2 { fill: rgba(99, 102, 241, 0.62); }
+[data-theme="dark"] .peru-dept-path.is-l3 { fill: rgba(79, 70, 229, 0.88); }
+[data-theme="dark"] .peru-dept-path.is-l4 { fill: #22d3ee; }
+
+[data-theme="dark"] .peru-dept-path:hover,
+[data-theme="dark"] .peru-dept-path.is-selected {
+  stroke: #ffffff;
+}
+
+[data-theme="dark"] .peru-map-tooltip {
+  background: rgba(17, 24, 39, 0.96);
+  border-color: rgba(129, 140, 248, 0.42);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .peru-region-detail {
+  background: rgba(17, 24, 39, 0.82);
+  border-color: rgba(129, 140, 248, 0.3);
+}
+
+[data-theme="dark"] .peru-rank-box {
+  background: rgba(17, 24, 39, 0.62);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .peru-rank-btn {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] .peru-rank-btn:hover,
+[data-theme="dark"] .peru-rank-btn.is-selected {
+  border-color: rgba(129, 140, 248, 0.56);
+  background: rgba(129, 140, 248, 0.18);
+}
+
+[data-theme="dark"] .peru-gaps-note {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+[data-theme="dark"] .peru-gaps-note strong {
+  color: #fcd34d;
+}
+
+@media (max-width: 820px) {
+  .peru-map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .peru-map-svg {
+    max-width: 310px;
+  }
+}
+
 
 
 
