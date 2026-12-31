@@ -1,12 +1,12 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
-Selector web interactivo de **447 instrumentos psicológicos** (`P002`–`P448`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
+Selector web interactivo de **450 instrumentos psicológicos** (`P002`–`P451`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
 
 ## Funcionalidades principales (v2.0)
 
-- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 447 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
+- **Búsqueda rápida global (`Ctrl+K` o `/`) y PWA sin conexión:** salta desde cualquier pestaña a cualquiera de las 450 pruebas o accesos rápidos, e instala el repositorio como app web progresiva (PWA) para trabajar offline en campo.
 - **Asistente guiado (doble ruta):** pregunta inicial para distinguir **Fines de investigación** (tesis/artículos) vs. **Fines aplicativos** (clínica/escolar/organizacional), ajustando filtros, orden de preguntas, chips de historial navegables y ficha final.
 - **Explorar catálogo (Tarjetas y Tabla compacta):** búsqueda insensible a tildes y multipalabra, **chips de filtros activos removibles en 1 clic**, filtros colapsables en móvil, ordenamiento (semáforo, duración, ítems, revisiones, A–Z), filtros por dominio, propósito, edad, permiso, semáforo normativo, **nivel A/B/C**, **duración**, perfil, revisiones/metaanálisis, **adaptación en quechua / lenguas originarias** y **DOI/enlace público**, con paginación progresiva y URL compartible (`?view=table`, etc.).
 - **Comparador lado a lado (2 a 3 pruebas):** bandeja flotante persistente (`localStorage`), tabla comparativa completa, selector para agregar una 3.ª prueba y exportación en texto plano o enlace directo (`?compare=P037,P038`).
@@ -53,3 +53,25 @@ Esto regenera `data.js` automáticamente con todos los campos, edades inferidas,
 ## Sugerir una prueba o reportar un error
 
 Abre un Issue en [GitHub Issues](https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas/issues/new) indicando sigla, constructo, referencia o enlace de validación en Perú y tipo de licencia.
+
+## Cómo citar
+
+Si utilizas este repositorio, su catálogo de instrumentos (web, Excel o CSV) o sus materiales en una tesis, artículo o informe, por favor cítalo así (también disponible en el botón **«Cite this repository»** de GitHub mediante [CITATION.cff](CITATION.cff)):
+
+**APA 7:**
+
+> Roman Carranza, J. A. (2026). *KhipuPsi — Repositorio de Pruebas Psicológicas del Perú* (Versión 3.0.0) [Conjunto de datos y software]. GitHub. https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas
+
+**ORCID del autor:** [0000-0003-0514-9165](https://orcid.org/0000-0003-0514-9165)
+
+*(Una vez vinculado con Zenodo y publicado un Release oficial, se añadirá aquí el DOI permanente.)*
+
+## Licencia
+
+Este repositorio utiliza una doble licencia:
+
+- **Código y scripts** (`app.js`, `sw.js`, `peru-map-data.js`, HTML, CSS, Python, PowerShell): licenciados bajo la [Licencia MIT](LICENSE). Se permite su uso, copia, modificación y distribución manteniendo el aviso de copyright y atribución.
+- **Investigación, datos del catálogo y documentación** (`data.js`, Excel, CSV, `README.md`): licenciados bajo [Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). Se permite compartir y adaptar el material con fines **no comerciales**, siempre otorgando la atribución correspondiente al autor.
+
+> **Nota:** Los instrumentos psicológicos referenciados dentro del catálogo conservan los derechos de autor y condiciones de licencia de sus respectivos autores y editoriales originales.
+
