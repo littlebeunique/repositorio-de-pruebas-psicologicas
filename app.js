@@ -1296,6 +1296,10 @@
     "battery",
     "bname",
     "tab",
+    "paso",
+    "ruta",
+    "w",
+    "panel",
     "q",
     "dominio",
     "uso",
@@ -1313,17 +1317,53 @@
     "view"
   ];
 
-  function setUrlParam(params) {
+  let isRestoringHistory = false;
+  let hasInitializedHistory = false;
+
+  function setUrlParam(params, { push = false } = {}) {
+    if (isRestoringHistory) return;
     try {
       const url = new URL(window.location.href);
       MANAGED_URL_PARAMS.forEach((k) => url.searchParams.delete(k));
       Object.entries(params || {}).forEach(([k, v]) => {
-        if (v) url.searchParams.set(k, v);
+        if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
       });
-      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      const nextRel = url.pathname + url.search + url.hash;
+      const currRel = window.location.pathname + window.location.search + window.location.hash;
+      const navState = { khipu: true, url: nextRel };
+      if (push && hasInitializedHistory && nextRel !== currRel) {
+        window.history.pushState(navState, "", nextRel);
+      } else {
+        window.history.replaceState(navState, "", nextRel);
+      }
     } catch {
       // Ignore in restricted environments
     }
+  }
+
+  function getWizardUrlParams() {
+    if (!state.history || state.history.length === 0) return null;
+    const encodedSteps = state.history
+      .map((entry) => {
+        const raw =
+          entry.option && entry.option.value !== undefined
+            ? entry.option.value
+            : entry.option && entry.option.track !== undefined
+            ? entry.option.track
+            : entry.option && entry.option.label !== undefined
+            ? entry.option.label
+            : "";
+        return `${entry.stepId}:${encodeURIComponent(String(raw))}`;
+      })
+      .join("|");
+    const params = { paso: String(state.history.length), w: encodedSteps };
+    if (state.track) params.ruta = state.track;
+    return params;
+  }
+
+  function syncWizardUrl(push = true) {
+    if (state.mode !== "wizard" || els.wizardView.hidden || !els.resultView.hidden) return;
+    setUrlParam(getWizardUrlParams(), { push });
   }
 
   function buildShareUrl(params) {
@@ -1380,14 +1420,9 @@
     syncCatalogControlsFromState();
   }
 
-  function syncCatalogUrl() {
+  function syncCatalogUrl(push = false) {
     if (state.mode !== "catalog" || els.catalogView.hidden) return;
-    const params = getCatalogUrlParams();
-    if (Object.keys(params).length > 1) {
-      setUrlParam(params);
-    } else {
-      setUrlParam(null);
-    }
+    setUrlParam(getCatalogUrlParams(), { push });
   }
 
   function switchMode(newMode) {
@@ -1396,6 +1431,7 @@
     els.resultView.hidden = true;
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
     renderCompareTray();
 
     const isWizard = newMode === "wizard";
@@ -1417,17 +1453,17 @@
     if (els.toolsView) els.toolsView.hidden = !isTools;
 
     if (isWizard) {
-      setUrlParam(null);
       renderWizardStep();
     } else if (isCatalog) {
       els.resetBtn.hidden = true;
+      setUrlParam(getCatalogUrlParams(), { push: true });
       renderCatalogGrid();
     } else if (isTools) {
-      setUrlParam({ tab: "tools" });
+      setUrlParam({ tab: "tools" }, { push: true });
       els.resetBtn.hidden = true;
       renderToolsView();
     } else {
-      setUrlParam({ tab: "stats" });
+      setUrlParam({ tab: "stats" }, { push: true });
       els.resetBtn.hidden = true;
       renderStatsView();
     }
@@ -1550,6 +1586,8 @@
     els.wizardView.hidden = false;
     els.questionView.hidden = false;
     els.resultView.hidden = true;
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
+    syncWizardUrl(true);
 
     const isWelcome = state.history.length === 0 && !state.track;
     els.wizardView.classList.toggle("is-welcome-step", isWelcome);
@@ -2373,10 +2411,11 @@
     els.compareView.hidden = true;
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
     setResultTab("resumen");
     recordRecentInstrument(inst.id);
     renderCompareTray();
-    setUrlParam({ id: inst.id });
+    setUrlParam({ id: inst.id }, { push: true });
 
     if (state.resultOrigin === "wizard") {
       els.resetBtn.hidden = false;
@@ -2950,7 +2989,7 @@
               : "← Volver al catálogo";
     }
     renderCompareTray();
-    setUrlParam({ compare: valid.map((p) => p.id).join(",") });
+    setUrlParam({ compare: valid.map((p) => p.id).join(",") }, { push: true });
     renderCompareTable();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2958,7 +2997,6 @@
   function closeCompareView() {
     els.compareView.hidden = true;
     renderCompareTray();
-    setUrlParam(null);
     if (
       state.compareOrigin === "result" &&
       state.resultOrigin !== "compare" &&
@@ -3501,18 +3539,17 @@
     }
   }
 
-  function syncBatteryUrl() {
+  function syncBatteryUrl(push = false) {
     if (els.batteryView.hidden) return;
     const active = getActiveBattery();
+    const params = { tab: "battery" };
     if (state.batteryIds.length > 0) {
-      const params = { battery: state.batteryIds.join(",") };
+      params.battery = state.batteryIds.join(",");
       if (active.name && active.name !== DEFAULT_BATTERY_NAME) {
         params.bname = active.name;
       }
-      setUrlParam(params);
-    } else {
-      setUrlParam(null);
     }
+    setUrlParam(params, { push });
   }
 
   function toggleBattery(id) {
@@ -3525,7 +3562,7 @@
     renderBatteryHeaderCount();
     if (!els.catalogView.hidden) renderCatalogGrid();
     if (!els.batteryView.hidden) {
-      syncBatteryUrl();
+      syncBatteryUrl(false);
       renderBatteryView();
     }
   }
@@ -3563,9 +3600,10 @@
     if (els.toolsView) els.toolsView.hidden = true;
     els.resultView.hidden = true;
     els.compareView.hidden = true;
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
     els.batteryView.hidden = false;
     renderCompareTray();
-    syncBatteryUrl();
+    syncBatteryUrl(true);
     renderBatteryView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -5274,9 +5312,7 @@
     if (state.resultOrigin === "catalog") {
       state.selectedResultId = null;
       els.resultView.hidden = true;
-      els.catalogView.hidden = false;
-      setUrlParam(null);
-      renderCatalogGrid();
+      switchMode("catalog");
       return;
     }
 
@@ -5289,7 +5325,6 @@
       state.track = null;
     }
     state.selectedResultId = null;
-    setUrlParam(null);
     renderWizardStep();
   }
 
@@ -6612,79 +6647,183 @@ ${sigHtml}
   renderCompareTray();
   renderBatteryHeaderCount();
 
-  const initParams = new URLSearchParams(window.location.search);
-  const initId = initParams.get("id");
-  const initCompare = initParams.get("compare");
-  const initBattery = initParams.get("battery");
-  const initBatteryName = (initParams.get("bname") || "").trim();
-  if (initId && catalog.instruments[initId]) {
-    activateCatalogTabVisual();
-    showResult(catalog.instruments[initId], allInstruments(), "catalog");
-  } else if (initCompare) {
-    const ids = initCompare
-      .split(",")
-      .map((s) => s.trim())
-      .filter((id) => Boolean(catalog.instruments[id]))
-      .slice(0, 3);
-    if (ids.length >= 2) {
-      state.compareIds = ids;
-      renderCompareTray();
-      activateCatalogTabVisual();
-      openCompareView("catalog");
-    } else {
-      renderWizardStep();
-    }
-  } else if (initBattery) {
-    const ids = sanitizeInstrumentIds(initBattery.split(",").map((s) => s.trim()));
-    if (ids.length >= 1) {
-      const sig = ids.join(",");
-      const existing = state.batteries.find(
-        (b) =>
-          b.ids.join(",") === sig &&
-          (!initBatteryName || normalizeText(b.name) === normalizeText(initBatteryName))
-      );
-      if (existing) {
-        state.activeBatteryId = existing.id;
-        state.batteryIds = existing.ids;
-      } else if (state.batteries.length === 1 && state.batteries[0].ids.length === 0 && !initBatteryName) {
-        state.batteries[0].ids = ids;
-        state.batteryIds = ids;
-      } else {
-        const sharedName = initBatteryName || "Batería compartida";
-        const entry = {
-          id: `bat_${Date.now().toString(36)}`,
-          name: sharedName.slice(0, 80),
-          ids
-        };
-        state.batteries.push(entry);
-        state.activeBatteryId = entry.id;
-        state.batteryIds = entry.ids;
+  function restoreWizardFromUrl(params) {
+    state.history = [];
+    state.track = null;
+    state.selectedResultId = null;
+    const rawW = params.get("w") || "";
+    if (rawW) {
+      const pairs = rawW.split("|").filter(Boolean);
+      for (let i = 0; i < pairs.length; i += 1) {
+        const sep = pairs[i].indexOf(":");
+        if (sep < 0) continue;
+        const stepId = pairs[i].slice(0, sep);
+        let rawVal = pairs[i].slice(sep + 1);
+        try {
+          rawVal = decodeURIComponent(rawVal);
+        } catch {
+          // Keep original string if malformed
+        }
+        const candidates = getWizardCandidates();
+        const next = getNextQuestion(candidates);
+        if (!next || next.step.id !== stepId) break;
+        const matched = next.options.find(
+          (o) =>
+            String(o.value) === rawVal ||
+            (o.track && String(o.track) === rawVal) ||
+            String(o.label) === rawVal
+        );
+        if (!matched) break;
+        if (matched.track) state.track = matched.track;
+        state.history.push({
+          stepId: next.step.id,
+          question: next.step.question,
+          option: matched
+        });
       }
-      renderBatteryHeaderCount();
+    }
+    switchMode("wizard");
+  }
+
+  function applyRouteFromUrl(params) {
+    // Cerrar modales transitorios al navegar con historial
+    if (els.quickSearchModal && !els.quickSearchModal.hidden) {
+      closeQuickSearch();
+    }
+    if (els.batteryModal && !els.batteryModal.hidden) {
+      closeBatteryModal();
+    }
+
+    const routeId = params.get("id");
+    const routeCompare = params.get("compare");
+    const routeBattery = params.get("battery");
+    const routeBatteryName = (params.get("bname") || "").trim();
+    const routeTab = params.get("tab");
+    const routePanel = params.get("panel");
+
+    if (routeId && catalog.instruments[routeId]) {
+      activateCatalogTabVisual();
+      showResult(catalog.instruments[routeId], allInstruments(), "catalog");
+      if (els.alternativesBlock) {
+        els.alternativesBlock.hidden = routePanel !== "similares";
+      }
+      return;
+    }
+
+    if (els.alternativesBlock) els.alternativesBlock.hidden = true;
+
+    if (routeCompare) {
+      const ids = routeCompare
+        .split(",")
+        .map((s) => s.trim())
+        .filter((id) => Boolean(catalog.instruments[id]))
+        .slice(0, 3);
+      if (ids.length >= 2) {
+        state.compareIds = ids;
+        renderCompareTray();
+        activateCatalogTabVisual();
+        openCompareView("catalog");
+        return;
+      }
+    }
+
+    if (routeBattery || routeTab === "battery") {
+      if (routeBattery) {
+        const ids = sanitizeInstrumentIds(routeBattery.split(",").map((s) => s.trim()));
+        if (ids.length >= 1) {
+          const sig = ids.join(",");
+          const existing = state.batteries.find(
+            (b) =>
+              b.ids.join(",") === sig &&
+              (!routeBatteryName || normalizeText(b.name) === normalizeText(routeBatteryName))
+          );
+          if (existing) {
+            state.activeBatteryId = existing.id;
+            state.batteryIds = existing.ids;
+          } else if (state.batteries.length === 1 && state.batteries[0].ids.length === 0 && !routeBatteryName) {
+            state.batteries[0].ids = ids;
+            state.batteryIds = ids;
+          } else {
+            const sharedName = routeBatteryName || "Batería compartida";
+            const entry = {
+              id: `bat_${Date.now().toString(36)}`,
+              name: sharedName.slice(0, 80),
+              ids
+            };
+            state.batteries.push(entry);
+            state.activeBatteryId = entry.id;
+            state.batteryIds = entry.ids;
+          }
+          renderBatteryHeaderCount();
+        }
+      }
       activateCatalogTabVisual();
       openBatteryView("catalog");
-    } else {
-      renderWizardStep();
+      return;
     }
-  } else if (applyCatalogParamsFromUrl(initParams)) {
-    switchMode("catalog");
-  } else if (initParams.get("tab") === "stats") {
-    switchMode("stats");
-  } else if (initParams.get("tab") === "tools") {
-    switchMode("tools");
-  } else {
-    renderWizardStep();
+
+    if (routeTab === "stats") {
+      switchMode("stats");
+      return;
+    }
+
+    if (routeTab === "tools") {
+      switchMode("tools");
+      return;
+    }
+
+    resetCatalogFilters();
+    state.catalogViewMode = "cards";
+    if (applyCatalogParamsFromUrl(params)) {
+      switchMode("catalog");
+      return;
+    }
+
+    restoreWizardFromUrl(params);
   }
+
+  // Carga inicial desde la URL actual (sin agregar entrada extra al historial)
+  isRestoringHistory = true;
+  try {
+    applyRouteFromUrl(new URLSearchParams(window.location.search));
+  } finally {
+    isRestoringHistory = false;
+    hasInitializedHistory = true;
+    try {
+      const currRel = window.location.pathname + window.location.search + window.location.hash;
+      window.history.replaceState({ khipu: true, url: currRel }, "", currRel);
+    } catch {
+      // Ignore in restricted environments
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    isRestoringHistory = true;
+    try {
+      applyRouteFromUrl(new URLSearchParams(window.location.search));
+    } finally {
+      isRestoringHistory = false;
+    }
+  });
 
   const openSimilarDrawerBtn = document.getElementById("openSimilarDrawerBtn");
   const closeSimilarDrawerBtn = document.getElementById("closeSimilarDrawerBtn");
   const similarDrawerBackdrop = document.getElementById("similarDrawerBackdrop");
   const closeSimilarDrawer = () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("panel") === "similares" && window.history.state && window.history.state.khipu) {
+      window.history.back();
+      return;
+    }
     if (els.alternativesBlock) els.alternativesBlock.hidden = true;
   };
   if (openSimilarDrawerBtn && els.alternativesBlock) {
     openSimilarDrawerBtn.addEventListener("click", () => {
       els.alternativesBlock.hidden = false;
+      const currentId = els.copyLinkBtn && els.copyLinkBtn.dataset.instrumentId;
+      if (currentId) {
+        setUrlParam({ id: currentId, panel: "similares" }, { push: true });
+      }
       if (closeSimilarDrawerBtn) closeSimilarDrawerBtn.focus();
     });
   }
