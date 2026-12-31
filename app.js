@@ -6763,6 +6763,182 @@ ${sigHtml}
     return [header, ...rows].join("\n");
   }
 
+  function buildBis11PrintableHtml(inst, spec, profile) {
+    const nowStr = new Date().toLocaleString("es-PE", {
+      dateStyle: "long",
+      timeStyle: "short"
+    });
+    const normPos = Math.max(0, Math.min(100, ((profile.total - spec.minScore) / (spec.maxScore - spec.minScore)) * 100));
+    const subLabelMap = {
+      atencional: "Atencional",
+      motora: "Motora",
+      no_planeada: "No Planeada"
+    };
+    const toneColors = {
+      "is-ok": { bg: "#ecfdf5", fg: "#047857", border: "#10b981", bar: "#059669" },
+      "is-warn": { bg: "#fffbeb", fg: "#b45309", border: "#f59e0b", bar: "#d97706" },
+      "is-danger": { bg: "#fef2f2", fg: "#dc2626", border: "#ef4444", bar: "#dc2626" }
+    };
+    const mainC = toneColors[profile.totalBand.tone] || toneColors["is-ok"];
+
+    const subHtml = profile.subscales
+      .map((s) => {
+        const c = toneColors[s.tone] || toneColors["is-ok"];
+        return `<div class="sub-card">
+          <div class="sub-top">
+            <strong>${escapeHtml(s.label)}</strong>
+            <span><strong>${s.score} / ${s.max}</strong> <span class="badge" style="background:${c.bg};color:${c.fg};border-color:${c.border}">${escapeHtml(s.level)}</span></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.max(4, s.pct)}%;background:${c.bar}"></div>
+            <span class="ref-pin" style="left:${s.refPct}%"></span>
+          </div>
+          <p class="sub-desc">${escapeHtml(s.desc)} (Rango ${s.min}–${s.max} · Media ref. ${s.refMean} ± ${s.refSd}).</p>
+        </div>`;
+      })
+      .join("");
+
+    const foHtml = profile.firstOrder
+      .map(
+        (f) => `<div class="fo-box"><small>${escapeHtml(f.label)} · ${escapeHtml(f.parent)}</small><strong>${f.score} / ${f.max}</strong></div>`
+      )
+      .join("");
+
+    const rowsHtml = profile.scoredItems
+      .map(
+        (it) => `<tr>
+          <td><strong>${it.num}</strong></td>
+          <td>${escapeHtml(it.text)}</td>
+          <td>${subLabelMap[it.subscale] || it.subscale}</td>
+          <td>${it.raw}</td>
+          <td>${it.reverse ? '<span class="inv">Inverso (5−r)</span>' : "Directo"}</td>
+          <td><strong>${it.scored}</strong></td>
+        </tr>`
+      )
+      .join("");
+
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Informe BIS-11 — KhipuPsi</title>
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color: #18212f; background: #ffffff; padding: 24px 28px; line-height: 1.45; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 18px; border-radius: 12px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 13px; }
+    .toolbar button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 0; background: #4f46e5; color: #fff; cursor: pointer; }
+    .page { max-width: 780px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4f46e5; padding-bottom: 12px; margin-bottom: 16px; gap: 12px; }
+    .brand { font-size: 12px; font-weight: 800; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.06em; }
+    h1 { margin: 3px 0 2px; font-size: 20px; letter-spacing: -0.02em; }
+    .meta { margin: 0; font-size: 12px; color: #5a6577; }
+    .hero { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; margin-bottom: 14px; }
+    .ring { width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid ${mainC.border}; background: ${mainC.bg}; }
+    .ring b { font-size: 24px; line-height: 1; }
+    .ring small { font-size: 10px; color: #5a6577; font-weight: 700; margin-top: 2px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+    .norm-box { padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .norm-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+    .norm-track { position: relative; height: 13px; border-radius: 999px; background: linear-gradient(90deg, #d1fae5 0%, #d1fae5 24.4%, #e0e7ff 24.4%, #e0e7ff 46.7%, #fee2e2 46.7%, #fecaca 100%); border: 1px solid #cbd5e1; }
+    .norm-marker { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #4f46e5; border: 2px solid #fff; transform: translate(-50%, -50%); }
+    .norm-ticks { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: #64748b; }
+    h2 { margin: 14px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
+    .sub-card { padding: 10px 12px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+    .bar-track { position: relative; height: 8px; border-radius: 999px; background: #e2e8f0; margin-bottom: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .ref-pin { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1e293b; }
+    .sub-desc { margin: 0; font-size: 11px; color: #475569; }
+    .fo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .fo-box { padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .fo-box small { display: block; font-size: 10px; color: #64748b; font-weight: 700; }
+    .fo-box strong { font-size: 13px; }
+    .ethics { padding: 10px 12px; border-radius: 10px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 11px; color: #334155; margin-bottom: 14px; }
+    .page-break { page-break-before: always; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    th, td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { font-size: 9.5px; text-transform: uppercase; color: #475569; background: #f8fafc; }
+    .inv { padding: 1px 5px; border-radius: 4px; font-size: 9.5px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    @media print {
+      body { padding: 0; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar">
+      <span>Vista lista para guardar como <strong>PDF</strong> (elige «Guardar como PDF» en el destino de impresión).</span>
+      <button type="button" onclick="window.print()">Guardar como PDF / Imprimir</button>
+    </div>
+
+    <div class="header">
+      <div>
+        <div class="brand">KhipuPsi · Informe Psicométrico Orientativo (Piloto)</div>
+        <h1>${escapeHtml(inst.nombre)} (${escapeHtml(inst.sigla)})</h1>
+        <p class="meta">Código catálogo: ${escapeHtml(inst.id)} · Aplicación local sin almacenamiento de datos</p>
+      </div>
+      <div class="meta" style="text-align:right"><strong>Fecha:</strong><br/>${escapeHtml(nowStr)}</div>
+    </div>
+
+    <div class="hero">
+      <div class="ring"><b>${profile.total}</b><small>rango 30–120</small></div>
+      <div>
+        <span class="badge" style="background:${mainC.bg};color:${mainC.fg};border-color:${mainC.border}">${escapeHtml(profile.totalBand.label)}</span>
+        <p style="margin:6px 0 0;font-size:12.5px">${escapeHtml(profile.totalBand.text)}</p>
+      </div>
+    </div>
+
+    <div class="norm-box">
+      <div class="norm-head"><span>Posición en escala continua BIS-11 (Stanford et al., 2009)</span><span>Puntaje: ${profile.total}</span></div>
+      <div class="norm-track"><div class="norm-marker" style="left:${normPos.toFixed(1)}%"></div></div>
+      <div class="norm-ticks"><span>30 · Control elevado</span><span>52 – 71 · Rango normativo</span><span>72 – 120 · Elevada</span></div>
+    </div>
+
+    <h2>Perfil por subescalas de 2.º orden (línea vertical = media de referencia)</h2>
+    ${subHtml}
+
+    <h2>Desglose en 6 factores de 1.º orden (Patton et al., 1995)</h2>
+    <div class="fo-grid">${foHtml}</div>
+
+    <div class="ethics">
+      <strong>Nota metodológica y ética:</strong> ${escapeHtml(spec.sourceNote)} Este documento es únicamente orientativo, no constituye diagnóstico clínico y debe interpretarse junto con entrevista clínica y baremos locales peruanos.
+    </div>
+
+    <div class="page-break">
+      <h2>Auditoría de respuestas y corrección (30 ítems · 11 ítems inversos recodificados)</h2>
+      <table>
+        <thead><tr><th>#</th><th>Ítem</th><th>Subescala</th><th>Resp.</th><th>Clave</th><th>Pto.</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  function openBis11PdfReport(inst, spec, profile) {
+    const html = buildBis11PrintableHtml(inst, spec, profile);
+    const win = window.open("", "_blank", "width=860,height=920");
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        try {
+          win.print();
+        } catch (_err) {
+          // El usuario puede usar el botón manual en la ventana abierta
+        }
+      }, 280);
+      showToast("Informe listo para guardar en PDF.", "ok");
+    } else {
+      downloadTextFile(html, "KhipuPsi_Informe_BIS11_PDF.html", "text/html;charset=utf-8;");
+      showToast("Tu navegador bloqueó la ventana emergente: descargamos el informe imprimible (ábrelo y guarda como PDF).", "warn");
+    }
+  }
+
   function countAnswered() {
     return testRunnerState.answers.filter((v) => v !== null && v !== undefined).length;
   }
@@ -7015,8 +7191,9 @@ ${sigHtml}
           spec.options.forEach((opt) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = `tr-likert-pill${currVal === opt.value ? " is-selected" : ""}`;
-            btn.textContent = opt.short;
+            const isSel = currVal === opt.value;
+            btn.className = `tr-likert-pill is-opt-${opt.value}${isSel ? " is-selected" : ""}`;
+            btn.innerHTML = `<span class="tr-opt-dot" aria-hidden="true"></span><span>${escapeHtml(opt.short)}</span>${isSel ? '<span aria-hidden="true">✓</span>' : ""}`;
             btn.addEventListener("click", () => {
               testRunnerState.answers[i] = opt.value;
               renderTestRunner();
@@ -7047,12 +7224,13 @@ ${sigHtml}
         spec.options.forEach((opt, optIdx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `tr-option${currVal === opt.value ? " is-selected" : ""}`;
+          btn.className = `tr-option is-opt-${opt.value}${currVal === opt.value ? " is-selected" : ""}`;
           btn.innerHTML = `
             <span class="tr-option-left">
               <span class="tr-option-key">${optIdx + 1}</span>
               <span class="tr-option-label">${escapeHtml(opt.label)}</span>
             </span>
+            <span class="tr-opt-check" aria-hidden="true">✓</span>
           `;
           btn.addEventListener("click", () => {
             testRunnerState.answers[idx] = opt.value;
@@ -7194,10 +7372,18 @@ ${sigHtml}
     const actions = document.createElement("div");
     actions.className = "tr-result-actions";
 
+    const pdfBtn = document.createElement("button");
+    pdfBtn.type = "button";
+    pdfBtn.className = "btn btn-primary btn-sm";
+    pdfBtn.textContent = "Descargar informe (PDF)";
+    pdfBtn.addEventListener("click", () => {
+      openBis11PdfReport(inst, spec, profile);
+    });
+
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
-    copyBtn.className = "btn btn-primary btn-sm";
-    copyBtn.textContent = "Copiar informe psicométrico";
+    copyBtn.className = "btn btn-secondary btn-sm";
+    copyBtn.textContent = "Copiar informe";
     copyBtn.addEventListener("click", () => {
       copyTextWithFeedback(copyBtn, buildBis11ReportText(inst, spec, profile));
     });
@@ -7205,7 +7391,7 @@ ${sigHtml}
     const csvBtn = document.createElement("button");
     csvBtn.type = "button";
     csvBtn.className = "btn btn-outline btn-sm";
-    csvBtn.textContent = "Exportar respuestas (CSV)";
+    csvBtn.textContent = "Exportar CSV";
     csvBtn.addEventListener("click", () => {
       downloadTextFile("\uFEFF" + buildBis11Csv(profile), "KhipuPsi_BIS11_respuestas.csv", "text/csv;charset=utf-8;");
       showToast("Hoja de respuestas BIS-11 exportada en CSV.", "ok");
@@ -7228,7 +7414,7 @@ ${sigHtml}
     doneBtn.textContent = "Cerrar";
     doneBtn.addEventListener("click", closeTestRunner);
 
-    actions.append(copyBtn, csvBtn, repeatBtn, doneBtn);
+    actions.append(pdfBtn, copyBtn, csvBtn, repeatBtn, doneBtn);
     panel.appendChild(actions);
 
     // Tabla de auditoría de corrección (verifica los 11 ítems inversos)

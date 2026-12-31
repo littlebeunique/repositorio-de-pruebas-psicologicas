@@ -7481,6 +7481,178 @@ body.has-compare-tray .toast-stack {
   }
 }
 
+/* Paleta cromática visible para las 4 alternativas de respuesta (1–4) */
+.tr-likert-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.tr-opt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tr-likert-pill.is-opt-1,
+.tr-option.is-opt-1 {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.34);
+  color: #065f46;
+}
+.tr-likert-pill.is-opt-1 .tr-opt-dot,
+.tr-option.is-opt-1 .tr-option-key {
+  background: #10b981;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-1:hover,
+.tr-option.is-opt-1:hover {
+  background: rgba(16, 185, 129, 0.17);
+  border-color: #059669;
+}
+.tr-likert-pill.is-opt-1.is-selected,
+.tr-option.is-opt-1.is-selected {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: #047857;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+.tr-likert-pill.is-opt-1.is-selected .tr-opt-dot,
+.tr-option.is-opt-1.is-selected .tr-option-key {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.tr-likert-pill.is-opt-2,
+.tr-option.is-opt-2 {
+  background: rgba(14, 165, 233, 0.09);
+  border-color: rgba(14, 165, 233, 0.34);
+  color: #075985;
+}
+.tr-likert-pill.is-opt-2 .tr-opt-dot,
+.tr-option.is-opt-2 .tr-option-key {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-2:hover,
+.tr-option.is-opt-2:hover {
+  background: rgba(14, 165, 233, 0.17);
+  border-color: #0284c7;
+}
+.tr-likert-pill.is-opt-2.is-selected,
+.tr-option.is-opt-2.is-selected {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: #0369a1;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+.tr-likert-pill.is-opt-2.is-selected .tr-opt-dot,
+.tr-option.is-opt-2.is-selected .tr-option-key {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.tr-likert-pill.is-opt-3,
+.tr-option.is-opt-3 {
+  background: rgba(245, 158, 11, 0.11);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #92400e;
+}
+.tr-likert-pill.is-opt-3 .tr-opt-dot,
+.tr-option.is-opt-3 .tr-option-key {
+  background: #f59e0b;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-3:hover,
+.tr-option.is-opt-3:hover {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: #d97706;
+}
+.tr-likert-pill.is-opt-3.is-selected,
+.tr-option.is-opt-3.is-selected {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: #b45309;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.32);
+}
+.tr-likert-pill.is-opt-3.is-selected .tr-opt-dot,
+.tr-option.is-opt-3.is-selected .tr-option-key {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.tr-likert-pill.is-opt-4,
+.tr-option.is-opt-4 {
+  background: rgba(244, 63, 94, 0.09);
+  border-color: rgba(244, 63, 94, 0.34);
+  color: #9f1239;
+}
+.tr-likert-pill.is-opt-4 .tr-opt-dot,
+.tr-option.is-opt-4 .tr-option-key {
+  background: #f43f5e;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-4:hover,
+.tr-option.is-opt-4:hover {
+  background: rgba(244, 63, 94, 0.17);
+  border-color: #e11d48;
+}
+.tr-likert-pill.is-opt-4.is-selected,
+.tr-option.is-opt-4.is-selected {
+  background: linear-gradient(135deg, #e11d48, #f43f5e);
+  border-color: #be123c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+}
+.tr-likert-pill.is-opt-4.is-selected .tr-opt-dot,
+.tr-option.is-opt-4.is-selected .tr-option-key {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.tr-opt-check {
+  font-size: 0.85rem;
+  font-weight: 900;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.tr-option.is-selected .tr-opt-check {
+  opacity: 1;
+}
+
+[data-theme="dark"] .tr-likert-pill.is-opt-1,
+[data-theme="dark"] .tr-option.is-opt-1 {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #a7f3d0;
+}
+[data-theme="dark"] .tr-likert-pill.is-opt-2,
+[data-theme="dark"] .tr-option.is-opt-2 {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #bae6fd;
+}
+[data-theme="dark"] .tr-likert-pill.is-opt-3,
+[data-theme="dark"] .tr-option.is-opt-3 {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+[data-theme="dark"] .tr-likert-pill.is-opt-4,
+[data-theme="dark"] .tr-option.is-opt-4 {
+  background: rgba(244, 63, 94, 0.17);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #fecdd3;
+}
+[data-theme="dark"] .tr-likert-pill.is-selected,
+[data-theme="dark"] .tr-option.is-selected {
+  color: #ffffff;
+}
+
 @media print {
   .tr-modal,
   .btn-take-test {
