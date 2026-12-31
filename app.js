@@ -534,6 +534,10 @@
     batteries: [],
     activeBatteryId: "default",
     thesisPanelOpen: false,
+    protocolBuilderOpen: false,
+    generatedProtocolIds: [],
+    recentIds: [],
+    batteryNotes: {},
     catalogFilters: defaultCatalogFilters(),
     catalogViewMode: loadStoredCatalogView(), // "cards" | "table"
     catalogLimit: CATALOG_PAGE_SIZE,
@@ -639,6 +643,7 @@
     downloadResultRisBtn: document.getElementById("downloadResultRisBtn"),
     copyCitationBtn: document.getElementById("copyCitationBtn"),
     copySummaryBtn: document.getElementById("copySummaryBtn"),
+    printResultBtn: document.getElementById("printResultBtn"),
     reportErrorLink: document.getElementById("reportErrorLink"),
     jsonUpload: document.getElementById("jsonUpload"),
 
@@ -647,6 +652,15 @@
     batteryHeading: document.getElementById("batteryHeading"),
     batteryMeta: document.getElementById("batteryMeta"),
     batterySelect: document.getElementById("batterySelect"),
+    toggleProtocolBuilderBtn: document.getElementById("toggleProtocolBuilderBtn"),
+    protocolBuilderPanel: document.getElementById("protocolBuilderPanel"),
+    saveGeneratedProtocolBtn: document.getElementById("saveGeneratedProtocolBtn"),
+    protoDomainSelect: document.getElementById("protoDomainSelect"),
+    protoAgeSelect: document.getElementById("protoAgeSelect"),
+    protoMaxTimeSelect: document.getElementById("protoMaxTimeSelect"),
+    protoStrictCheck: document.getElementById("protoStrictCheck"),
+    protoSummaryBar: document.getElementById("protoSummaryBar"),
+    protoResultsList: document.getElementById("protoResultsList"),
     newBatteryBtn: document.getElementById("newBatteryBtn"),
     renameBatteryBtn: document.getElementById("renameBatteryBtn"),
     deleteBatteryBtn: document.getElementById("deleteBatteryBtn"),
@@ -683,6 +697,9 @@
     exportBatteryBibtexBtn: document.getElementById("exportBatteryBibtexBtn"),
     copyBatteryBtn: document.getElementById("copyBatteryBtn"),
     printBatteryBtn: document.getElementById("printBatteryBtn"),
+    exportBatteriesBackupBtn: document.getElementById("exportBatteriesBackupBtn"),
+    importBatteriesBackupBtn: document.getElementById("importBatteriesBackupBtn"),
+    importBatteriesFileInput: document.getElementById("importBatteriesFileInput"),
     clearBatteryBtn: document.getElementById("clearBatteryBtn"),
     batteryBackBtn: document.getElementById("batteryBackBtn"),
     copyRepoCitationBtn: document.getElementById("copyRepoCitationBtn"),
@@ -753,6 +770,420 @@
 
     item.addEventListener("click", dismiss);
     setTimeout(dismiss, duration);
+  }
+
+  // --- KHIPUPSI v3.0: SINÓNIMOS CLÍNICOS, RECIENTES, NOTAS Y ARMADOR DE PROTOCOLO ---
+  const RECENT_STORAGE_KEY = "selector_recent_v1";
+  const BATTERY_NOTES_STORAGE_KEY = "selector_battery_notes_v1";
+
+  const SEARCH_STOP_WORDS = new Set([
+    "en", "de", "del", "la", "el", "los", "las", "para", "por", "con", "sin",
+    "un", "una", "unos", "unas", "sobre", "y", "e", "o", "u", "al", "mi", "mis", "sus", "que"
+  ]);
+
+  const CLINICAL_SYNONYMS = {
+    tristeza: ["depresion", "depresiv", "animo", "distimia", "melancolia"],
+    animo: ["depresion", "bienestar", "emocional", "afecto"],
+    llanto: ["depresion", "depresiv", "tristeza"],
+    desgano: ["depresion", "anhedonia", "fatiga", "burnout"],
+    insomnio: ["sueno", "dormir", "somnolencia", "circadiano"],
+    dormir: ["sueno", "insomnio", "descanso"],
+    pesadillas: ["sueno", "trauma", "tept"],
+    nervios: ["ansiedad", "ansios", "preocupacion", "panico"],
+    preocupacion: ["ansiedad", "tag", "estres"],
+    panico: ["ansiedad", "agorafobia", "fobia"],
+    miedo: ["ansiedad", "fobia", "temor"],
+    fobia: ["ansiedad", "social", "panico"],
+    agotamiento: ["burnout", "desgaste", "fatiga", "estres", "laboral"],
+    cansancio: ["burnout", "fatiga", "desgaste", "sueno", "depresion"],
+    desgaste: ["burnout", "laboral", "docente", "estres"],
+    quemado: ["burnout", "desgaste", "laboral"],
+    presion: ["estres", "sobrecarga", "ansiedad", "laboral"],
+    sobrecarga: ["estres", "burnout", "cuidador", "laboral"],
+    suicidio: ["suicid", "ideacion", "autolesion", "riesgo"],
+    autolesion: ["suicid", "ideacion", "riesgo"],
+    alcohol: ["consumo", "bebida", "adiccion", "audit", "sustancias"],
+    trago: ["alcohol", "consumo", "adiccion"],
+    drogas: ["sustancias", "consumo", "adiccion", "dependencia"],
+    tabaco: ["fumar", "nicotina", "consumo", "adiccion"],
+    ludopatia: ["juego", "apuestas", "adiccion"],
+    maltrato: ["violencia", "abuso", "agresion", "pareja", "infantil"],
+    golpes: ["violencia", "agresion", "pareja", "fisica"],
+    abuso: ["violencia", "maltrato", "trauma", "ciberabuso"],
+    bullying: ["acoso", "escolar", "violencia", "agresion", "ciberacoso"],
+    acoso: ["violencia", "bullying", "ciberacoso", "laboral"],
+    memoria: ["cognitiv", "neuropsicol", "deterioro", "demencia", "ejecutiv"],
+    olvido: ["memoria", "deterioro", "cognitiv", "demencia"],
+    demencia: ["cognitiv", "neuropsicol", "alzheimer", "deterioro", "adultos mayores"],
+    alzheimer: ["cognitiv", "demencia", "memoria", "neuropsicol"],
+    tdah: ["atencion", "hiperactividad", "ejecutiv", "impulsividad"],
+    hiperactividad: ["tdah", "atencion", "conducta"],
+    celos: ["pareja", "infidelidad", "amor", "relacion"],
+    matrimonio: ["pareja", "conyugal", "familia", "satisfaccion"],
+    divorcio: ["pareja", "familia", "duelo"],
+    noviazgo: ["pareja", "amor", "violencia"],
+    crianza: ["familia", "padres", "parental", "hijos"],
+    padres: ["familia", "crianza", "parental"],
+    hijos: ["familia", "crianza", "ninos", "adolescentes"],
+    docente: ["docentes", "profesor", "educat", "burnout", "organizacional", "laboral"],
+    docentes: ["docente", "profesor", "educat", "burnout", "organizacional", "laboral"],
+    profesor: ["docente", "docentes", "educat", "burnout", "laboral"],
+    enfermera: ["salud", "hospital", "burnout", "estres", "laboral", "trabajadores"],
+    enfermeras: ["salud", "hospital", "burnout", "estres", "laboral", "trabajadores"],
+    medico: ["salud", "hospital", "burnout", "estres", "laboral"],
+    empresa: ["organizacional", "laboral", "clima", "liderazgo", "trabajo"],
+    trabajo: ["laboral", "organizacional", "burnout", "estres", "engagement"],
+    universitario: ["universitarios", "academico", "jovenes", "estudiantes"],
+    universitarios: ["universitario", "academico", "jovenes", "estudiantes"],
+    colegio: ["escolar", "adolescentes", "ninos", "academico"],
+    escuela: ["escolar", "ninos", "academico", "educat"],
+    procrastinacion: ["academico", "autorregulacion", "estudios"],
+    celular: ["smartphone", "movil", "tecnologia", "internet", "redes", "adiccion"],
+    redes: ["internet", "social", "tecnologia", "celular", "ciber"],
+    pantalla: ["internet", "tecnologia", "celular", "videojuegos"],
+    ia: ["inteligencia artificial", "tecnologia", "tecnoestres"],
+    videojuegos: ["juego", "tecnologia", "internet", "adiccion"],
+    autoestima: ["bienestar", "autoconcepto", "satisfaccion"],
+    felicidad: ["bienestar", "satisfaccion", "calidad de vida", "positivo"],
+    resiliencia: ["bienestar", "afrontamiento", "estres"],
+    trauma: ["tept", "estres postraumatico", "violencia", "abuso"],
+    tept: ["trauma", "postraumatico", "estres"],
+    duelo: ["perdida", "depresion", "emocional"],
+    comida: ["aliment", "anorexia", "bulimia", "imagen corporal"],
+    anorexia: ["aliment", "conducta alimentaria", "imagen corporal"],
+    bulimia: ["aliment", "conducta alimentaria"],
+    andino: ["quechua", "intercultural", "rural", "aymara"],
+    rural: ["quechua", "intercultural", "andino", "regiones"],
+    lgbt: ["lgbtiq", "diversidad", "sexual", "homofobia", "genero"],
+    trans: ["lgbtiq", "diversidad", "genero", "identidad"]
+  };
+
+  function parseSearchGroups(rawText) {
+    const rawTokens = normalizeText(rawText || "").trim().split(/\s+/).filter(Boolean);
+    if (rawTokens.length === 0) return { groups: [], usedSynonyms: false };
+    const filtered =
+      rawTokens.length >= 2
+        ? rawTokens.filter((t) => t.length > 1 && !SEARCH_STOP_WORDS.has(t))
+        : rawTokens;
+    const effective = filtered.length > 0 ? filtered : rawTokens;
+    let usedSynonyms = false;
+    const groups = effective.map((tok) => {
+      const syns = CLINICAL_SYNONYMS[tok];
+      if (syns && syns.length > 0) {
+        usedSynonyms = true;
+        return { raw: tok, terms: [tok, ...syns] };
+      }
+      return { raw: tok, terms: [tok] };
+    });
+    return { groups, usedSynonyms };
+  }
+
+  function haystackMatchesSearchGroups(haystack, groups) {
+    if (!groups || groups.length === 0) return { matched: true, exactCount: 0, synonymHits: 0 };
+    let exactCount = 0;
+    let synonymHits = 0;
+    for (const g of groups) {
+      if (haystack.includes(g.raw)) {
+        exactCount += 1;
+      } else if (g.terms.some((term) => haystack.includes(term))) {
+        synonymHits += 1;
+      } else {
+        return { matched: false, exactCount: 0, synonymHits: 0 };
+      }
+    }
+    return { matched: true, exactCount, synonymHits };
+  }
+
+  function loadRecentIds() {
+    try {
+      const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.recentIds = parsed.filter((id) => Boolean(catalog.instruments[id])).slice(0, 5);
+          return state.recentIds;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    state.recentIds = [];
+    return state.recentIds;
+  }
+
+  function recordRecentInstrument(instId) {
+    if (!instId || !catalog.instruments[instId]) return;
+    state.recentIds = [instId, ...state.recentIds.filter((id) => id !== instId)].slice(0, 5);
+    try {
+      window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(state.recentIds));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function loadBatteryNotes() {
+    try {
+      const raw = window.localStorage.getItem(BATTERY_NOTES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          state.batteryNotes = parsed;
+          return state.batteryNotes;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    state.batteryNotes = {};
+    return state.batteryNotes;
+  }
+
+  function saveBatteryNotes() {
+    try {
+      window.localStorage.setItem(BATTERY_NOTES_STORAGE_KEY, JSON.stringify(state.batteryNotes));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function getBatteryNote(batteryId, instId) {
+    const bucket = state.batteryNotes && state.batteryNotes[batteryId];
+    return bucket && typeof bucket[instId] === "string" ? bucket[instId] : "";
+  }
+
+  function setBatteryNote(batteryId, instId, text) {
+    if (!batteryId || !instId) return;
+    if (!state.batteryNotes || typeof state.batteryNotes !== "object") {
+      state.batteryNotes = {};
+    }
+    if (!state.batteryNotes[batteryId] || typeof state.batteryNotes[batteryId] !== "object") {
+      state.batteryNotes[batteryId] = {};
+    }
+    const clean = String(text || "").slice(0, 600);
+    if (clean.trim()) {
+      state.batteryNotes[batteryId][instId] = clean;
+    } else {
+      delete state.batteryNotes[batteryId][instId];
+    }
+    saveBatteryNotes();
+  }
+
+  function exportBatteriesBackup() {
+    const payload = {
+      app: "KhipuPsi",
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      activeId: state.activeBatteryId,
+      batteries: state.batteries,
+      notes: state.batteryNotes
+    };
+    downloadTextFile(
+      JSON.stringify(payload, null, 2),
+      "khipupsi_baterias_respaldo.json",
+      "application/json;charset=utf-8;"
+    );
+    showToast("Respaldo de baterías y notas descargado.", "ok");
+  }
+
+  function importBatteriesBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        const incoming = Array.isArray(parsed && parsed.batteries) ? parsed.batteries : null;
+        if (!incoming || incoming.length === 0) {
+          throw new Error("El archivo no contiene baterías válidas de KhipuPsi.");
+        }
+        let added = 0;
+        let updated = 0;
+        incoming.forEach((b) => {
+          if (!b || typeof b.name !== "string") return;
+          const cleanName = b.name.trim().slice(0, 80) || DEFAULT_BATTERY_NAME;
+          const cleanIds = sanitizeInstrumentIds(b.ids);
+          const id = typeof b.id === "string" && b.id.trim() ? b.id.trim() : `bat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          const existing = state.batteries.find((cur) => cur.id === id);
+          if (existing) {
+            existing.name = cleanName;
+            existing.ids = cleanIds;
+            updated += 1;
+          } else {
+            state.batteries.push({ id, name: cleanName, ids: cleanIds });
+            added += 1;
+          }
+        });
+        if (parsed.notes && typeof parsed.notes === "object" && !Array.isArray(parsed.notes)) {
+          Object.entries(parsed.notes).forEach(([batId, map]) => {
+            if (!map || typeof map !== "object") return;
+            if (!state.batteryNotes[batId]) state.batteryNotes[batId] = {};
+            Object.entries(map).forEach(([instId, txt]) => {
+              if (catalog.instruments[instId] && typeof txt === "string" && txt.trim()) {
+                state.batteryNotes[batId][instId] = txt.slice(0, 600);
+              }
+            });
+          });
+          saveBatteryNotes();
+        }
+        const active = getActiveBattery();
+        state.batteryIds = sanitizeInstrumentIds(active.ids);
+        saveStoredBatteryIds();
+        renderBatteryHeaderCount();
+        renderBatteryView();
+        if (!els.catalogView.hidden) renderCatalogGrid();
+        showToast(
+          `Respaldo importado: ${added} ${added === 1 ? "nueva" : "nuevas"}, ${updated} ${updated === 1 ? "actualizada" : "actualizadas"}.`,
+          "ok",
+          3800
+        );
+      } catch (err) {
+        showToast(`No se pudo importar el respaldo: ${err.message}`, "danger", 4500);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function populateProtocolBuilderDomains() {
+    if (!els.protoDomainSelect) return;
+    const prev = els.protoDomainSelect.value;
+    const domains = [...new Set(allInstruments().map((p) => p.dominio).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, "es")
+    );
+    els.protoDomainSelect.innerHTML = "";
+    const allOpt = document.createElement("option");
+    allOpt.value = "";
+    allOpt.textContent = "Todos los dominios (tamizaje general)";
+    els.protoDomainSelect.appendChild(allOpt);
+    domains.forEach((dom) => {
+      const opt = document.createElement("option");
+      opt.value = dom;
+      opt.textContent = dom;
+      els.protoDomainSelect.appendChild(opt);
+    });
+    if (prev && domains.includes(prev)) {
+      els.protoDomainSelect.value = prev;
+    } else if (domains.includes("Emocional/Clínico")) {
+      els.protoDomainSelect.value = "Emocional/Clínico";
+    }
+  }
+
+  function buildSuggestedProtocol() {
+    const dominio = els.protoDomainSelect ? els.protoDomainSelect.value : "";
+    const edad = els.protoAgeSelect ? els.protoAgeSelect.value : "";
+    const maxMin = Number((els.protoMaxTimeSelect && els.protoMaxTimeSelect.value) || 25);
+    const strict = els.protoStrictCheck ? els.protoStrictCheck.checked : true;
+
+    let pool = allInstruments().filter((p) => {
+      if (dominio && p.dominio !== dominio) return false;
+      if (edad && !(p.edades || []).includes(edad)) return false;
+      return true;
+    });
+
+    if (strict) {
+      const strictPool = pool.filter(
+        (p) =>
+          p.vigenciaBucket === "vigente" &&
+          p.estado === "libre" &&
+          p.tipoPermiso !== "licencia_editorial"
+      );
+      if (strictPool.length >= 2) pool = strictPool;
+    }
+
+    const scoreForProtocol = (p) => {
+      let s = 0;
+      if (p.vigenciaBucket === "vigente") s += 40;
+      else if (p.vigenciaBucket === "local_tesis") s += 18;
+      if (p.estado === "libre" && p.tipoPermiso !== "licencia_editorial") s += 26;
+      else if (p.tipoPermiso === "solicitud_autor") s += 10;
+      if (hasPublicLink(p)) s += 12;
+      if (p.revisionesMeta && p.revisionesMeta.estado === "con_evidencia") s += 8;
+      const mins = parseMinutes(p.tiempo) || 15;
+      if (mins <= 10) s += 8;
+      else if (mins <= 20) s += 4;
+      return s;
+    };
+
+    const ranked = [...pool].sort(
+      (a, b) =>
+        scoreForProtocol(b) - scoreForProtocol(a) ||
+        (parseMinutes(a.tiempo) || 999) - (parseMinutes(b.tiempo) || 999)
+    );
+
+    const picks = [];
+    const usedConstructKeys = new Set();
+    let totalMin = 0;
+
+    for (const p of ranked) {
+      if (picks.length >= 4) break;
+      const mins = parseMinutes(p.tiempo) || 8;
+      const cKey = normalizeText(p.constructo || "")
+        .split(/\s+/)
+        .filter((w) => w.length > 4)
+        .slice(0, 2)
+        .join("_");
+      if (cKey && usedConstructKeys.has(cKey) && ranked.length > 8) continue;
+      if (totalMin + mins <= maxMin || picks.length === 0) {
+        picks.push(p);
+        totalMin += mins;
+        if (cKey) usedConstructKeys.add(cKey);
+      }
+    }
+
+    return { picks, totalMin, dominio, edad, maxMin };
+  }
+
+  function renderProtocolBuilder() {
+    if (!els.protocolBuilderPanel || !els.protoSummaryBar || !els.protoResultsList) return;
+    const { picks, totalMin } = buildSuggestedProtocol();
+    state.generatedProtocolIds = picks.map((p) => p.id);
+
+    const vigentes = picks.filter((p) => p.vigenciaBucket === "vigente").length;
+    const libres = picks.filter((p) => p.estado === "libre" && p.tipoPermiso !== "licencia_editorial").length;
+
+    els.protoSummaryBar.textContent =
+      picks.length > 0
+        ? `${picks.length} ${picks.length === 1 ? "prueba sugerida" : "pruebas sugeridas"} · ~${totalMin} min · ${vigentes}/${picks.length} vigentes en Perú · ${libres}/${picks.length} de acceso libre`
+        : "No se encontraron pruebas con esta combinación. Prueba ampliando el tiempo máximo o quitando el filtro estricto.";
+
+    if (els.saveGeneratedProtocolBtn) {
+      els.saveGeneratedProtocolBtn.disabled = picks.length === 0;
+    }
+
+    els.protoResultsList.innerHTML = "";
+    picks.forEach((inst) => {
+      const iconMeta = getDomainIconMeta(inst.dominio);
+      const sem = getSemaphore(inst, "aplicativo");
+      const row = document.createElement("div");
+      row.className = "protocol-pick-row";
+
+      const left = document.createElement("div");
+      left.className = "protocol-pick-left";
+
+      const ico = document.createElement("span");
+      ico.className = `domain-icon-badge domain-icon-sm tone-${iconMeta.tone}`;
+      ico.setAttribute("aria-hidden", "true");
+      ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
+
+      const info = document.createElement("div");
+      info.className = "protocol-pick-info";
+      const strong = document.createElement("strong");
+      strong.textContent = `${inst.sigla} — ${inst.nombre}`;
+      const sub = document.createElement("span");
+      sub.textContent = `${inst.constructo} · ${inst.rangoEdad}`;
+      info.append(strong, sub);
+      left.append(ico, info);
+
+      const meta = document.createElement("div");
+      meta.className = "protocol-pick-meta";
+      const pill = document.createElement("span");
+      pill.className = sem.pillClass;
+      pill.textContent = sem.shortLabel;
+      const dur = document.createElement("span");
+      dur.textContent = `${inst.numItems} ítems · ~${inst.tiempo} min`;
+      meta.append(pill, dur);
+
+      row.append(left, meta);
+      els.protoResultsList.appendChild(row);
+    });
   }
 
   function isDarkTheme() {
@@ -1276,7 +1707,7 @@
 
   function getCatalogFiltered() {
     const f = state.catalogFilters;
-    const queryTokens = normalizeText(f.search).trim().split(/\s+/).filter(Boolean);
+    const { groups: searchGroups } = parseSearchGroups(f.search);
 
     const filtered = allInstruments().filter((p) => {
       if (f.dominio && p.dominio !== f.dominio) return false;
@@ -1305,7 +1736,7 @@
         return false;
       }
 
-      if (queryTokens.length > 0) {
+      if (searchGroups.length > 0) {
         const revText = p.revisionesMeta
           ? [
               p.revisionesMeta.resumen,
@@ -1327,7 +1758,7 @@
             revText
           ].join(" ")
         );
-        if (!queryTokens.every((tok) => haystack.includes(tok))) return false;
+        if (!haystackMatchesSearchGroups(haystack, searchGroups).matched) return false;
       }
       return true;
     });
@@ -1866,6 +2297,7 @@
     els.batteryView.hidden = true;
     els.resultView.hidden = false;
     setResultTab("resumen");
+    recordRecentInstrument(inst.id);
     renderCompareTray();
     setUrlParam({ id: inst.id });
 
@@ -3578,11 +4010,17 @@
 
     renderThesisBuilder(items);
 
+    const activeBattery = getActiveBattery();
+    if (els.protocolBuilderPanel && state.protocolBuilderOpen) {
+      renderProtocolBuilder();
+    }
+
     items.forEach((inst, idx) => {
       const sem = getSemaphore(inst, "aplicativo");
       const pm = getPermisoMeta(inst);
       const iconMeta = getDomainIconMeta(inst.dominio);
       const isExpanded = idx === 0;
+      const savedNote = getBatteryNote(activeBattery.id, inst.id);
 
       const row = document.createElement("div");
       row.className = `battery-check-row${isExpanded ? " is-open" : ""}`;
@@ -3620,6 +4058,11 @@
       const statusWrap = document.createElement("div");
       statusWrap.className = "battery-check-meta";
 
+      const noteBadge = document.createElement("span");
+      noteBadge.className = "battery-note-badge";
+      noteBadge.textContent = "✎ Nota";
+      noteBadge.hidden = !savedNote.trim();
+
       const bSem = document.createElement("span");
       bSem.className = sem.pillClass;
       bSem.textContent = sem.shortLabel;
@@ -3628,7 +4071,7 @@
       countSpan.className = "battery-check-count";
       countSpan.textContent = `${inst.numItems} ítems · ${inst.tiempo} min`;
 
-      statusWrap.append(bSem, countSpan);
+      statusWrap.append(noteBadge, bSem, countSpan);
 
       const actions = document.createElement("div");
       actions.className = "battery-check-actions";
@@ -3694,7 +4137,32 @@
       const p2 = document.createElement("p");
       p2.textContent = `Evidencia Perú: ${inst.adaptacionPeru} | ${inst.confiabilidad}`;
 
-      detail.append(dBadges, p1, p2);
+      const noteBox = document.createElement("div");
+      noteBox.className = "battery-note-box";
+
+      const noteLabel = document.createElement("div");
+      noteLabel.className = "battery-note-label";
+      const noteTitle = document.createElement("span");
+      noteTitle.textContent = "Nota privada (solo en tu navegador)";
+      const noteSavedHint = document.createElement("span");
+      noteSavedHint.textContent = savedNote.trim() ? "Guardada" : "";
+      noteLabel.append(noteTitle, noteSavedHint);
+
+      const noteInput = document.createElement("textarea");
+      noteInput.className = "battery-note-input";
+      noteInput.placeholder = "Ej. Aplicar en sesión 1 como línea base. Punto de corte ≥ 10.";
+      noteInput.maxLength = 600;
+      noteInput.value = savedNote;
+      noteInput.setAttribute("aria-label", `Nota privada para ${inst.sigla}`);
+      noteInput.addEventListener("input", () => {
+        setBatteryNote(activeBattery.id, inst.id, noteInput.value);
+        const hasText = Boolean(noteInput.value.trim());
+        noteBadge.hidden = !hasText;
+        noteSavedHint.textContent = hasText ? "Guardada" : "";
+      });
+
+      noteBox.append(noteLabel, noteInput);
+      detail.append(dBadges, p1, p2, noteBox);
 
       detailBtn.addEventListener("click", () => {
         const open = !detail.hidden;
@@ -4496,7 +4964,7 @@
     return [];
   }
 
-  function scoreInstrumentQuickSearch(inst, rawNorm, tokens) {
+  function scoreInstrumentQuickSearch(inst, rawNorm, searchGroups) {
     const sigla = normalizeText(inst.sigla);
     const id = normalizeText(inst.id);
     const nombre = normalizeText(inst.nombre);
@@ -4512,13 +4980,15 @@
         inst.autores,
         inst.adaptacionPeru,
         inst.baremos,
+        inst.rangoEdad,
         inst.observaciones
       ].join(" ")
     );
 
-    if (!tokens.every((t) => haystack.includes(t))) return -1;
+    const match = haystackMatchesSearchGroups(haystack, searchGroups);
+    if (!match.matched) return -1;
 
-    let score = 10;
+    let score = 10 + match.exactCount * 8 + match.synonymHits * 3;
     if (sigla === rawNorm || id === rawNorm) score += 100;
     else if (sigla.startsWith(rawNorm) || id.startsWith(rawNorm)) score += 60;
     else if (sigla.includes(rawNorm)) score += 35;
@@ -4534,39 +5004,46 @@
     if (!els.quickSearchResults || !els.quickSearchInput) return;
     const raw = els.quickSearchInput.value.trim();
     const rawNorm = normalizeText(raw);
-    const tokens = rawNorm.split(/\s+/).filter(Boolean);
+    const { groups: searchGroups, usedSynonyms } = parseSearchGroups(raw);
     const actions = getQuickSearchActions();
     const flatItems = [];
 
     els.quickSearchResults.innerHTML = "";
 
     const matchedActions =
-      tokens.length === 0
+      searchGroups.length === 0
         ? actions
         : actions.filter((a) => {
             const hay = normalizeText(`${a.title} ${a.sub} ${a.keywords}`);
-            return tokens.every((t) => hay.includes(t));
+            return haystackMatchesSearchGroups(hay, searchGroups).matched;
           });
 
     let matchedInstruments = [];
-    if (tokens.length > 0) {
+    let recentInstruments = [];
+    if (searchGroups.length > 0) {
       matchedInstruments = allInstruments()
-        .map((inst) => ({ inst, score: scoreInstrumentQuickSearch(inst, rawNorm, tokens) }))
+        .map((inst) => ({ inst, score: scoreInstrumentQuickSearch(inst, rawNorm, searchGroups) }))
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score || a.inst.sigla.localeCompare(b.inst.sigla, "es"))
         .slice(0, 12)
         .map((x) => x.inst);
     } else {
+      recentInstruments = (state.recentIds || [])
+        .map((id) => catalog.instruments[id])
+        .filter(Boolean)
+        .slice(0, 5);
+      const recentSet = new Set(recentInstruments.map((i) => i.id));
       matchedInstruments = allInstruments()
-        .filter((i) => ["P037", "P038", "P215", "P223", "P250", "P241"].includes(i.id))
+        .filter((i) => ["P037", "P038", "P215", "P223", "P250", "P241"].includes(i.id) && !recentSet.has(i.id))
         .slice(0, 6);
     }
 
     if (els.quickSearchMeta) {
-      if (tokens.length === 0) {
-        els.quickSearchMeta.textContent = `Catálogo de ${allInstruments().length} pruebas · Usa ↑ ↓ para navegar, Enter para abrir y Esc para cerrar.`;
+      if (searchGroups.length === 0) {
+        els.quickSearchMeta.textContent = `Catálogo de ${allInstruments().length} pruebas · Busca por sigla, síntoma o caso (↑ ↓ y Enter).`;
       } else {
-        els.quickSearchMeta.textContent = `${matchedInstruments.length} ${matchedInstruments.length === 1 ? "instrumento" : "instrumentos"} para "${raw}".`;
+        const synNote = usedSynonyms ? " · incluye sinónimos clínicos" : "";
+        els.quickSearchMeta.textContent = `${matchedInstruments.length} ${matchedInstruments.length === 1 ? "instrumento" : "instrumentos"} para "${raw}"${synNote}.`;
       }
     }
 
@@ -4631,7 +5108,7 @@
       });
     }
 
-    const instEntries = matchedInstruments.map((inst) => {
+    const toInstEntry = (inst) => {
       const sem = getSemaphore(inst, "aplicativo");
       return {
         kind: "instrument",
@@ -4645,12 +5122,16 @@
           showResult(inst, allInstruments(), "catalog");
         }
       };
-    });
+    };
 
-    if (tokens.length > 0) {
+    const instEntries = matchedInstruments.map(toInstEntry);
+    const recentEntries = recentInstruments.map(toInstEntry);
+
+    if (searchGroups.length > 0) {
       appendSection("Instrumentos", instEntries);
       appendSection("Accesos rápidos", matchedActions);
     } else {
+      appendSection("Vistas recientemente", recentEntries);
       appendSection("Accesos rápidos", matchedActions);
       appendSection("Destacados del catálogo", instEntries);
     }
@@ -5112,9 +5593,82 @@
   els.copyRepoCitationBtn.addEventListener("click", () => {
     const year = new Date().getFullYear();
     const total = allInstruments().length;
-    const cite = `Repositorio de Pruebas Psicológicas — Perú (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana (v2.0). GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
+    const cite = `KhipuPsi — Repositorio de Pruebas Psicológicas (Perú) (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana (v3.0). GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
     copyTextWithFeedback(els.copyRepoCitationBtn, cite);
   });
+
+  if (els.printResultBtn) {
+    els.printResultBtn.addEventListener("click", () => {
+      document.querySelectorAll(".export-dropdown[open]").forEach((d) => d.removeAttribute("open"));
+      window.print();
+    });
+  }
+
+  if (els.exportBatteriesBackupBtn) {
+    els.exportBatteriesBackupBtn.addEventListener("click", () => {
+      document.querySelectorAll(".export-dropdown[open]").forEach((d) => d.removeAttribute("open"));
+      exportBatteriesBackup();
+    });
+  }
+  if (els.importBatteriesBackupBtn && els.importBatteriesFileInput) {
+    els.importBatteriesBackupBtn.addEventListener("click", () => {
+      document.querySelectorAll(".export-dropdown[open]").forEach((d) => d.removeAttribute("open"));
+      els.importBatteriesFileInput.click();
+    });
+    els.importBatteriesFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importBatteriesBackup(file);
+      e.target.value = "";
+    });
+  }
+
+  if (els.toggleProtocolBuilderBtn && els.protocolBuilderPanel) {
+    els.toggleProtocolBuilderBtn.addEventListener("click", () => {
+      state.protocolBuilderOpen = !state.protocolBuilderOpen;
+      els.protocolBuilderPanel.hidden = !state.protocolBuilderOpen;
+      els.toggleProtocolBuilderBtn.setAttribute("aria-expanded", String(state.protocolBuilderOpen));
+      els.toggleProtocolBuilderBtn.classList.toggle("btn-compare-active", state.protocolBuilderOpen);
+      if (state.protocolBuilderOpen) {
+        populateProtocolBuilderDomains();
+        renderProtocolBuilder();
+      }
+    });
+  }
+
+  [els.protoDomainSelect, els.protoAgeSelect, els.protoMaxTimeSelect, els.protoStrictCheck].forEach((ctrl) => {
+    if (ctrl) {
+      ctrl.addEventListener("change", () => {
+        if (state.protocolBuilderOpen) renderProtocolBuilder();
+      });
+    }
+  });
+
+  if (els.saveGeneratedProtocolBtn) {
+    els.saveGeneratedProtocolBtn.addEventListener("click", () => {
+      const ids = state.generatedProtocolIds || [];
+      if (ids.length === 0) {
+        showToast("No hay pruebas sugeridas para guardar.", "warn");
+        return;
+      }
+      const domLabel = (els.protoDomainSelect && els.protoDomainSelect.value) || "Tamizaje general";
+      const ageOpt =
+        els.protoAgeSelect && els.protoAgeSelect.selectedOptions[0]
+          ? els.protoAgeSelect.selectedOptions[0].textContent
+          : "";
+      const name =
+        els.protoAgeSelect && els.protoAgeSelect.value
+          ? `Protocolo ${domLabel} (${ageOpt})`
+          : `Protocolo ${domLabel}`;
+      createBattery(name, ids);
+      state.protocolBuilderOpen = false;
+      if (els.protocolBuilderPanel) els.protocolBuilderPanel.hidden = true;
+      if (els.toggleProtocolBuilderBtn) {
+        els.toggleProtocolBuilderBtn.setAttribute("aria-expanded", "false");
+        els.toggleProtocolBuilderBtn.classList.remove("btn-compare-active");
+      }
+      showToast(`Protocolo guardado con ${ids.length} instrumentos.`, "ok");
+    });
+  }
 
   els.clearBatteryBtn.addEventListener("click", () => {
     state.batteryIds = [];
@@ -5128,7 +5682,10 @@
     const items = state.batteryIds.map((id) => catalog.instruments[id]).filter(Boolean);
     if (items.length > 0) copyTextWithFeedback(els.copyBatteryBtn, buildBatterySummaryText(items));
   });
-  els.printBatteryBtn.addEventListener("click", () => window.print());
+  els.printBatteryBtn.addEventListener("click", () => {
+    document.querySelectorAll(".export-dropdown[open]").forEach((d) => d.removeAttribute("open"));
+    window.print();
+  });
 
   els.compareResultBtn.addEventListener("click", () => {
     const id = els.compareResultBtn.dataset.instrumentId;
@@ -5229,7 +5786,10 @@
   initPwaSupport();
   renderNotice();
   populateCatalogFilters();
+  populateProtocolBuilderDomains();
   state.compareIds = loadStoredCompareIds();
+  loadRecentIds();
+  loadBatteryNotes();
   loadStoredBatteries();
   renderCompareTray();
   renderBatteryHeaderCount();

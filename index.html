@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=49" />
   <script>
     (function () {
       try {
@@ -162,7 +162,7 @@
               type="search"
               id="searchInput"
               class="search-input"
-              placeholder="Buscar por sigla, nombre, constructo, autor o ciudad (ej. PHQ-9, Arequipa, depresión, Ventura-León)..."
+              placeholder="Buscar por sigla, síntoma, caso, autor o ciudad (ej. PHQ-9, agotamiento docente, insomnio, Arequipa)..."
               aria-label="Buscar instrumento"
             />
             <button type="button" id="toggleFiltersBtn" class="btn btn-secondary btn-sm filters-mobile-toggle" aria-expanded="false" aria-controls="filtersCollapseWrap">
@@ -396,9 +396,15 @@
                 <button type="button" id="copyResultBibtexBtn" class="export-menu-item" role="menuitem" title="Copiar referencia en formato BibTeX (LaTeX / Zotero)">Copiar BibTeX</button>
                 <button type="button" id="downloadResultRisBtn" class="export-menu-item" role="menuitem" title="Descargar archivo RIS (Zotero / Mendeley / EndNote)">Exportar RIS</button>
                 <button type="button" id="copySummaryBtn" class="export-menu-item" role="menuitem">Copiar ficha técnica</button>
+                <button type="button" id="printResultBtn" class="export-menu-item" role="menuitem">Imprimir / Guardar PDF</button>
               </div>
             </details>
           </div>
+        </div>
+
+        <div class="print-doc-header" aria-hidden="true">
+          <span><strong>KhipuPsi</strong> · Ficha Técnica Psicométrica (Perú)</span>
+          <span>Repositorio de Pruebas Psicológicas</span>
         </div>
 
         <div class="result-kpi-row" id="recKpis"></div>
@@ -518,11 +524,19 @@
                 <button type="button" id="exportBatteryBibtexBtn" class="export-menu-item" role="menuitem" title="Descargar referencias en formato BibTeX">Exportar BibTeX</button>
                 <button type="button" id="copyBatteryBtn" class="export-menu-item" role="menuitem">Copiar resumen</button>
                 <button type="button" id="printBatteryBtn" class="export-menu-item" role="menuitem">Imprimir / PDF</button>
+                <button type="button" id="exportBatteriesBackupBtn" class="export-menu-item" role="menuitem" title="Descargar respaldo local de todas tus baterías y notas">Guardar respaldo (.json)</button>
+                <button type="button" id="importBatteriesBackupBtn" class="export-menu-item" role="menuitem" title="Restaurar baterías y notas desde un archivo de respaldo">Importar respaldo (.json)</button>
               </div>
             </details>
+            <input type="file" id="importBatteriesFileInput" accept=".json,application/json" hidden />
             <button type="button" id="copyBatteryLinkBtn" class="btn btn-ghost btn-sm" title="Copiar enlace compartible con los instrumentos de esta batería">Enlace</button>
             <button type="button" id="clearBatteryBtn" class="btn btn-ghost btn-sm" title="Vaciar batería activa">Vaciar</button>
           </div>
+        </div>
+
+        <div class="print-doc-header" aria-hidden="true">
+          <span><strong>KhipuPsi</strong> · Dossier de Batería Psicológica (Perú)</span>
+          <span>Repositorio de Pruebas Psicológicas</span>
         </div>
 
         <div class="battery-manager-bar" aria-label="Gestión de baterías con nombre">
@@ -531,10 +545,59 @@
             <select id="batterySelect" class="battery-select" aria-label="Seleccionar batería guardada"></select>
           </div>
           <div class="battery-manager-actions">
+            <button type="button" id="toggleProtocolBuilderBtn" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="protocolBuilderPanel">✦ Armar protocolo</button>
             <button type="button" id="newBatteryBtn" class="btn btn-outline btn-sm">+ Nueva batería</button>
             <button type="button" id="renameBatteryBtn" class="btn btn-ghost btn-sm">Renombrar</button>
             <button type="button" id="deleteBatteryBtn" class="btn btn-ghost btn-sm" hidden>Eliminar</button>
           </div>
+        </div>
+
+        <!-- ARMADOR AUTOMÁTICO DE PROTOCOLO (v3.0) -->
+        <div id="protocolBuilderPanel" class="protocol-builder-panel" hidden>
+          <div class="protocol-builder-head">
+            <div>
+              <span class="result-tag">Armador automático</span>
+              <h3>Sugerir protocolo para Perú en 3 clics</h3>
+              <p class="rec-meta">Prioriza instrumentos vigentes en población peruana, de acceso libre y constructos complementarios dentro de tu tiempo máximo.</p>
+            </div>
+            <button type="button" id="saveGeneratedProtocolBtn" class="btn btn-primary btn-sm">+ Guardar como batería</button>
+          </div>
+
+          <div class="protocol-controls-grid">
+            <label class="filter-field">
+              <span>Dominio principal</span>
+              <select id="protoDomainSelect"></select>
+            </label>
+            <label class="filter-field">
+              <span>Población</span>
+              <select id="protoAgeSelect">
+                <option value="">Todas las edades</option>
+                <option value="ninos">Niños</option>
+                <option value="adolescentes">Adolescentes</option>
+                <option value="jovenes">Jóvenes / Universitarios</option>
+                <option value="adultos">Adultos</option>
+                <option value="adultos_mayores">Adultos mayores</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Tiempo máximo total</span>
+              <select id="protoMaxTimeSelect">
+                <option value="10">Hasta ~10 min (ultra breve)</option>
+                <option value="15">Hasta ~15 min (breve)</option>
+                <option value="25" selected>Hasta ~25 min (equilibrado)</option>
+                <option value="40">Hasta ~40 min (completo)</option>
+                <option value="60">Hasta ~60 min (extenso)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="thesis-check protocol-strict-check">
+            <input type="checkbox" id="protoStrictCheck" checked />
+            <span>Priorizar solo pruebas vigentes en Perú y acceso libre</span>
+          </label>
+
+          <div id="protoSummaryBar" class="protocol-summary-bar"></div>
+          <div id="protoResultsList" class="protocol-results-list"></div>
         </div>
 
         <div class="battery-stats" id="batteryStats"></div>
@@ -650,7 +713,7 @@
             type="search"
             id="quickSearchInput"
             class="qs-input"
-            placeholder="Buscar prueba (PHQ-9, quechua, Cusco, burnout)…"
+            placeholder="Buscar prueba, síntoma o caso (PHQ-9, insomnio, agotamiento docente, quechua)…"
             autocomplete="off"
           />
           <button type="button" id="quickSearchCloseBtn" class="btn btn-ghost btn-sm" aria-label="Cerrar búsqueda rápida">Esc</button>
@@ -721,6 +784,6 @@
   </div>
 
   <script src="data.js?v=52"></script>
-  <script src="app.js?v=50"></script>
+  <script src="app.js?v=51"></script>
 </body>
 </html>
