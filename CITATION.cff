@@ -9,9 +9,9 @@ authors:
     orcid: "https://orcid.org/0000-0003-0514-9165"
 version: "3.0.0"
 date-released: "2026-12-31"
-license:
-  - MIT
-  - CC-BY-NC-4.0
+# Nota: Zenodo solo acepta un string único en `license` (zenodo/zenodo-rdm#1509).
+# La licencia dual completa (MIT para código + CC BY-NC 4.0 para datos/docs) está en LICENSE y README.md.
+license: "CC-BY-NC-4.0"
 repository-code: "https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas"
 keywords:
   - psicometría
