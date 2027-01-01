@@ -6072,9 +6072,8 @@
     );
   });
   els.copyRepoCitationBtn.addEventListener("click", () => {
-    const year = new Date().getFullYear();
     const total = allInstruments().length;
-    const cite = `KhipuPsi — Repositorio de Pruebas Psicológicas (Perú) (${year}). Selector interactivo de ${total} instrumentos con evidencia psicométrica en población peruana (v3.0). GitHub Pages. https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/`;
+    const cite = `Roman Carranza, J. A. (2026). KhipuPsi — Repositorio de Pruebas Psicológicas del Perú (Versión 3.0.0; ${total} instrumentos) [Conjunto de datos y software]. GitHub. https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas (ORCID: https://orcid.org/0000-0003-0514-9165)`;
     copyTextWithFeedback(els.copyRepoCitationBtn, cite);
   });
 
