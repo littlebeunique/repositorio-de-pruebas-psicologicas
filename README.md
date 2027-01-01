@@ -1,5 +1,7 @@
 # Repositorio de Pruebas Psicológicas — Perú
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25871983.svg)](https://doi.org/10.5281/zenodo.25871983)
+
 Selector web interactivo de **455 instrumentos psicológicos** (`P002`–`P456`) con evidencia psicométrica en población peruana, organizado en 13 dominios (incluye `Forense / Riesgo de violencia`, instrumentos de discapacidad y calidad de vida dentro de `Bienestar psicológico`, y adaptaciones en quechua y aymara).
 
 **Sitio publicado:** https://littlebeunique.github.io/repositorio-de-pruebas-psicologicas/
@@ -60,11 +62,11 @@ Si utilizas este repositorio, su catálogo de instrumentos (web, Excel o CSV) o 
 
 **APA 7:**
 
-> Roman Carranza, J. A. (2026). *KhipuPsi — Repositorio de Pruebas Psicológicas del Perú* (Versión 3.0.0) [Conjunto de datos y software]. GitHub. https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas
+> Roman Carranza, J. A. (2027). *KhipuPsi — Repositorio de Pruebas Psicológicas del Perú* (Versión 3.0.1) [Conjunto de datos y software]. Zenodo. https://doi.org/10.5281/zenodo.25871983
 
 **ORCID del autor:** [0000-0003-0514-9165](https://orcid.org/0000-0003-0514-9165)
 
-*(Una vez vinculado con Zenodo y publicado un Release oficial, se añadirá aquí el DOI permanente.)*
+**DOI permanente (Zenodo):** [https://doi.org/10.5281/zenodo.25871983](https://doi.org/10.5281/zenodo.25871983)
 
 ## Licencia
 

@@ -6073,7 +6073,7 @@
   });
   els.copyRepoCitationBtn.addEventListener("click", () => {
     const total = allInstruments().length;
-    const cite = `Roman Carranza, J. A. (2026). KhipuPsi — Repositorio de Pruebas Psicológicas del Perú (Versión 3.0.0; ${total} instrumentos) [Conjunto de datos y software]. GitHub. https://github.com/littlebeunique/repositorio-de-pruebas-psicologicas (ORCID: https://orcid.org/0000-0003-0514-9165)`;
+    const cite = `Roman Carranza, J. A. (2027). KhipuPsi — Repositorio de Pruebas Psicológicas del Perú (Versión 3.0.1; ${total} instrumentos) [Conjunto de datos y software]. Zenodo. https://doi.org/10.5281/zenodo.25871983 (ORCID: https://orcid.org/0000-0003-0514-9165)`;
     copyTextWithFeedback(els.copyRepoCitationBtn, cite);
   });
 
