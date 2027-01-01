@@ -2381,6 +2381,13 @@
       idTag.textContent = `· ${inst.id}`;
       idTag.title = `${inst.dominio} · ${inst.rangoEdad || ""}`;
       accessMeta.append(accessPill, idTag);
+      if (getInteractiveTest(inst.id)) {
+        const pilotPill = document.createElement("span");
+        pilotPill.className = "catalog-pilot-pill";
+        pilotPill.textContent = "▶ Piloto";
+        pilotPill.title = `Aplicación interactiva piloto disponible para ${inst.sigla}`;
+        accessMeta.appendChild(pilotPill);
+      }
 
       const usoSpan = accessMeta;
 
@@ -6647,113 +6654,11 @@ ${sigHtml}
     });
   }
 
-  // --- PILOTO (rama prueba-piloto): APLICADOR INTERACTIVO EXCLUSIVO BIS-11 (P176) ---
-  const BIS11_OPTIONS = [
-    { label: "Raramente o nunca", short: "Raramente / nunca", value: 1 },
-    { label: "Ocasionalmente", short: "Ocasionalmente", value: 2 },
-    { label: "A menudo", short: "A menudo", value: 3 },
-    { label: "Siempre o casi siempre", short: "Siempre / casi siempre", value: 4 }
-  ];
-
-  const BIS11_SUBSCALES = [
-    {
-      key: "atencional",
-      label: "Impulsividad Atencional",
-      min: 8,
-      max: 32,
-      refMean: 16.7,
-      refSd: 4.1,
-      highCut: 21,
-      lowCut: 12,
-      desc: "Dificultad para sostener la atención, tendencia a la distracción e inestabilidad cognitiva."
-    },
-    {
-      key: "motora",
-      label: "Impulsividad Motora",
-      min: 11,
-      max: 44,
-      refMean: 22.0,
-      refSd: 4.0,
-      highCut: 26,
-      lowCut: 17,
-      desc: "Tendencia a actuar de forma súbita sin medir consecuencias y dificultad para sostener rutinas."
-    },
-    {
-      key: "no_planeada",
-      label: "Impulsividad No Planeada",
-      min: 11,
-      max: 44,
-      refMean: 23.6,
-      refSd: 4.9,
-      highCut: 29,
-      lowCut: 18,
-      desc: "Baja orientación a la planificación futura, menor autocontrol y preferencia por lo inmediato."
-    }
-  ];
-
-  const BIS11_FIRST_ORDER = [
-    { key: "atencion", label: "Atención", parent: "Atencional", min: 5, max: 20 },
-    { key: "inestabilidad", label: "Inestabilidad cognitiva", parent: "Atencional", min: 3, max: 12 },
-    { key: "motora", label: "Motora", parent: "Motora", min: 7, max: 28 },
-    { key: "perseverancia", label: "Perseverancia", parent: "Motora", min: 4, max: 16 },
-    { key: "autocontrol", label: "Autocontrol", parent: "No Planeada", min: 6, max: 24 },
-    { key: "complejidad", label: "Complejidad cognitiva", parent: "No Planeada", min: 5, max: 20 }
-  ];
-
-  const BIS11_ITEMS = [
-    { num: 1, text: "Planifico mis tareas con cuidado.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 2, text: "Hago las cosas sin pensarlas.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 3, text: "Tomo decisiones rápidamente.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 4, text: "Soy despreocupado(a) y me tomo las cosas a la ligera.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 5, text: "No presto atención.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
-    { num: 6, text: "Mis pensamientos van muy rápido (tengo pensamientos acelerados).", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
-    { num: 7, text: "Planifico mis viajes con bastante anticipación.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 8, text: "Tengo autocontrol (me controlo bien).", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 9, text: "Me concentro con facilidad.", reverse: true, subscale: "atencional", firstOrder: "atencion" },
-    { num: 10, text: "Ahorro dinero con regularidad.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
-    { num: 11, text: "Me muevo inquieto(a) en obras de teatro, charlas o conferencias.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
-    { num: 12, text: "Pienso las cosas con cuidado.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 13, text: "Planifico para tener estabilidad laboral o económica.", reverse: true, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 14, text: "Digo las cosas sin pensarlas.", reverse: false, subscale: "no_planeada", firstOrder: "autocontrol" },
-    { num: 15, text: "Me gusta pensar sobre problemas complejos.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
-    { num: 16, text: "Cambio de trabajo con frecuencia.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
-    { num: 17, text: "Actúo por impulso.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 18, text: "Me aburro con facilidad al resolver problemas que requieren pensar.", reverse: false, subscale: "no_planeada", firstOrder: "complejidad" },
-    { num: 19, text: "Actúo impulsivamente en el momento (sin premeditación).", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 20, text: "Soy constante y ordenado(a) al pensar.", reverse: true, subscale: "atencional", firstOrder: "atencion" },
-    { num: 21, text: "Cambio de vivienda o lugar de residencia con frecuencia.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
-    { num: 22, text: "Compro cosas por impulso.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 23, text: "Solo puedo pensar en una cosa a la vez.", reverse: false, subscale: "motora", firstOrder: "perseverancia" },
-    { num: 24, text: "Cambio frecuentemente de pasatiempos o aficiones.", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
-    { num: 25, text: "Gasto o me endeudo más de lo que gano.", reverse: false, subscale: "motora", firstOrder: "motora" },
-    { num: 26, text: "A menudo tengo pensamientos ajenos o distractores cuando estoy pensando.", reverse: false, subscale: "atencional", firstOrder: "inestabilidad" },
-    { num: 27, text: "Me interesa más el presente que el futuro.", reverse: false, subscale: "no_planeada", firstOrder: "complejidad" },
-    { num: 28, text: "Me siento inquieto(a) en el cine, teatro o conferencias.", reverse: false, subscale: "atencional", firstOrder: "atencion" },
-    { num: 29, text: "Me gustan los acertijos o rompecabezas mentales.", reverse: true, subscale: "no_planeada", firstOrder: "complejidad" },
-    { num: 30, text: "Pienso en el futuro (me oriento hacia el futuro).", reverse: true, subscale: "motora", firstOrder: "perseverancia" }
-  ];
-
-  const INTERACTIVE_TESTS = {
-    P176: {
-      id: "P176",
-      sigla: "BIS-11",
-      minScore: 30,
-      maxScore: 120,
-      blockSize: 5,
-      reverseCount: 11,
-      consigna:
-        "Las personas son diferentes en cuanto a la forma en que se comportan y piensan en distintas situaciones. Esta escala evalúa algunas de las formas en que usted actúa y piensa habitualmente. No se detenga demasiado tiempo en ninguna afirmación: responda de manera rápida y honesta.",
-      sourceNote:
-        "Clave psicométrica oficial de Patton, Stanford & Barratt (1995) y bandas referenciales internacionales de Stanford et al. (2009; n = 1,577). Los 11 ítems inversos (1, 7, 8, 9, 10, 12, 13, 15, 20, 29 y 30) se recodifican automáticamente (5 − respuesta).",
-      options: BIS11_OPTIONS,
-      subscales: BIS11_SUBSCALES,
-      firstOrder: BIS11_FIRST_ORDER,
-      items: BIS11_ITEMS
-    }
-  };
+  // --- PILOTO (rama prueba-piloto): APLICADOR INTERACTIVO DE 6 PRUEBAS REALES (libre_directo, no tamizaje) ---
+  const pilotEngine = window.KHIPUPSI_PILOT_ENGINE || null;
 
   function getInteractiveTest(instId) {
-    return (instId && INTERACTIVE_TESTS[instId]) || null;
+    return pilotEngine ? pilotEngine.getSpec(instId) : null;
   }
 
   const testRunnerState = {
@@ -6764,115 +6669,32 @@ ${sigHtml}
     answers: []
   };
 
-  function computeBis11Profile(spec, rawAnswers) {
-    const scoredItems = spec.items.map((item, idx) => {
-      const raw = Number(rawAnswers[idx]) || 1;
-      const scored = item.reverse ? 5 - raw : raw;
-      const opt = spec.options.find((o) => o.value === raw);
-      return { ...item, raw, scored, rawLabel: opt ? opt.label : String(raw) };
-    });
-
-    const total = scoredItems.reduce((acc, it) => acc + it.scored, 0);
-
-    let totalBand = {
-      label: "Rango normativo esperado (52–71)",
-      tone: "is-ok",
-      text: "Puntaje global dentro de los límites normativos de referencia en población adulta (Stanford et al., 2009; media ~62.3 ± 10.3)."
-    };
-    if (total >= 72) {
-      totalBand = {
-        label: "Impulsividad elevada (≥ 72)",
-        tone: "is-danger",
-        text: "Puntaje por encima del umbral referencial (≥ 72; Stanford et al., 2009). Sugiere una tendencia marcada a la conducta impulsiva que conviene explorar en entrevista clínica y contrastar con baremos locales."
-      };
-    } else if (total < 52) {
-      totalBand = {
-        label: "Control elevado / baja impulsividad (30–51)",
-        tone: "is-warn",
-        text: "Puntaje por debajo del rango normativo habitual (< 52; Stanford et al., 2009). Indica un estilo altamente controlado o reflexivo; en contexto clínico conviene explorar posible rigidez o sobreinhibición."
-      };
-    }
-
-    const subscales = spec.subscales.map((sub) => {
-      const score = scoredItems
-        .filter((it) => it.subscale === sub.key)
-        .reduce((acc, it) => acc + it.scored, 0);
-      const pct = Math.round(((score - sub.min) / (sub.max - sub.min)) * 100);
-      const refPct = Math.round(((sub.refMean - sub.min) / (sub.max - sub.min)) * 100);
-      let level = "Normativo";
-      let tone = "is-ok";
-      if (score >= sub.highCut) {
-        level = "Elevado";
-        tone = "is-danger";
-      } else if (score <= sub.lowCut) {
-        level = "Bajo";
-        tone = "is-warn";
-      }
-      return { ...sub, score, pct, refPct, level, tone };
-    });
-
-    const firstOrder = spec.firstOrder.map((fo) => {
-      const score = scoredItems
-        .filter((it) => it.firstOrder === fo.key)
-        .reduce((acc, it) => acc + it.scored, 0);
-      return { ...fo, score };
-    });
-
-    return { total, totalBand, subscales, firstOrder, scoredItems };
+  function isRunnerItemAnswered(spec, answer) {
+    return pilotEngine ? pilotEngine.isItemAnswered(spec, answer) : false;
   }
 
-  function buildBis11ReportText(inst, spec, profile) {
-    const lines = [
-      `KhipuPsi (Piloto) — Informe Psicométrico Orientativo: ${inst.sigla}`,
-      `Instrumento: ${inst.nombre} (${inst.id})`,
-      `Puntaje Total BIS-11: ${profile.total} / ${spec.maxScore} (rango ${spec.minScore}–${spec.maxScore})`,
-      `Banda referencial (Stanford et al., 2009): ${profile.totalBand.label}`,
-      "",
-      "Subescalas de 2.º orden (Patton, Stanford & Barratt, 1995):"
-    ];
-    profile.subscales.forEach((s) => {
-      lines.push(`- ${s.label}: ${s.score} / ${s.max} [${s.level}] (ref. media ${s.refMean} ± ${s.refSd})`);
-    });
-    lines.push("", "Factores de 1.º orden:");
-    profile.firstOrder.forEach((f) => {
-      lines.push(`- ${f.label} (${f.parent}): ${f.score} / ${f.max}`);
-    });
-    lines.push(
-      "",
-      "Clave aplicada: 11 ítems inversos recodificados automáticamente (5 − respuesta): 1, 7, 8, 9, 10, 12, 13, 15, 20, 29, 30.",
-      "Nota ética: Resultado de apoyo orientativo calculado localmente sin persistencia de datos. No constituye diagnóstico clínico; contrastar con entrevista clínica y baremos locales peruanos."
-    );
-    return lines.join("\n");
+  function isRunnerItemPartial(spec, answer) {
+    if (!spec || spec.kind !== "dual" || !answer || typeof answer !== "object") return false;
+    const hasFear = answer.fear !== null && answer.fear !== undefined;
+    const hasAvoid = answer.avoid !== null && answer.avoid !== undefined;
+    return hasFear !== hasAvoid;
   }
 
-  function buildBis11Csv(profile) {
-    const header = "item,subescala_2do_orden,factor_1er_orden,clave,respuesta_bruta_1a4,etiqueta_respuesta,puntaje_corregido";
-    const rows = profile.scoredItems.map((it) => {
-      const safeLabel = `"${String(it.rawLabel).replace(/"/g, '""')}"`;
-      return [
-        it.num,
-        it.subscale,
-        it.firstOrder,
-        it.reverse ? "inverso" : "directo",
-        it.raw,
-        safeLabel,
-        it.scored
-      ].join(",");
-    });
-    return [header, ...rows].join("\n");
+  function countAnswered() {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    return pilotEngine && spec ? pilotEngine.countAnswered(spec, testRunnerState.answers) : 0;
   }
 
-  function buildBis11PrintableHtml(inst, spec, profile) {
+  function findFirstUnansweredIndex() {
+    const spec = getInteractiveTest(testRunnerState.instId);
+    return pilotEngine && spec ? pilotEngine.findFirstUnansweredIndex(spec, testRunnerState.answers) : -1;
+  }
+
+  function buildPilotPrintableHtml(inst, spec, profile) {
     const nowStr = new Date().toLocaleString("es-PE", {
       dateStyle: "long",
       timeStyle: "short"
     });
-    const normPos = Math.max(0, Math.min(100, ((profile.total - spec.minScore) / (spec.maxScore - spec.minScore)) * 100));
-    const subLabelMap = {
-      atencional: "Atencional",
-      motora: "Motora",
-      no_planeada: "No Planeada"
-    };
     const toneColors = {
       "is-ok": { bg: "#ecfdf5", fg: "#047857", border: "#10b981", bar: "#059669" },
       "is-warn": { bg: "#fffbeb", fg: "#b45309", border: "#f59e0b", bar: "#d97706" },
@@ -6880,38 +6702,58 @@ ${sigHtml}
     };
     const mainC = toneColors[profile.totalBand.tone] || toneColors["is-ok"];
 
+    const normHtml = profile.normTrack
+      ? `<div class="norm-box">
+          <div class="norm-head"><span>${escapeHtml(profile.normTrack.title)}</span><span>${escapeHtml(profile.normTrack.valueText)}</span></div>
+          <div class="norm-track" style="background:${profile.normTrack.gradient}">
+            <div class="norm-marker" style="left:${profile.normTrack.posPct.toFixed(1)}%"></div>
+          </div>
+          <div class="norm-ticks">${profile.normTrack.ticks.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
+        </div>`
+      : "";
+
     const subHtml = profile.subscales
       .map((s) => {
         const c = toneColors[s.tone] || toneColors["is-ok"];
+        const refPinHtml =
+          typeof s.refPct === "number" ? `<span class="ref-pin" style="left:${s.refPct}%"></span>` : "";
         return `<div class="sub-card">
           <div class="sub-top">
             <strong>${escapeHtml(s.label)}</strong>
-            <span><strong>${s.score} / ${s.max}</strong> <span class="badge" style="background:${c.bg};color:${c.fg};border-color:${c.border}">${escapeHtml(s.level)}</span></span>
+            <span><strong>${escapeHtml(s.scoreText)}</strong> <span class="badge" style="background:${c.bg};color:${c.fg};border-color:${c.border}">${escapeHtml(s.level)}</span></span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${Math.max(4, s.pct)}%;background:${c.bar}"></div>
-            <span class="ref-pin" style="left:${s.refPct}%"></span>
+            ${refPinHtml}
           </div>
-          <p class="sub-desc">${escapeHtml(s.desc)} (Rango ${s.min}–${s.max} · Media ref. ${s.refMean} ± ${s.refSd}).</p>
+          <p class="sub-desc">${escapeHtml(s.metaText)}</p>
         </div>`;
       })
       .join("");
 
-    const foHtml = profile.firstOrder
-      .map(
-        (f) => `<div class="fo-box"><small>${escapeHtml(f.label)} · ${escapeHtml(f.parent)}</small><strong>${f.score} / ${f.max}</strong></div>`
-      )
-      .join("");
+    const secCols = profile.secondaryGridCols || 3;
+    const secHtml =
+      profile.secondaryCards && profile.secondaryCards.length
+        ? `<h2>${escapeHtml(profile.secondaryHeading || "Indicadores detallados")}</h2>
+           <div class="fo-grid" style="grid-template-columns:repeat(${secCols}, 1fr)">
+             ${profile.secondaryCards
+               .map(
+                 (f) => `<div class="fo-box"><small>${escapeHtml(f.title)}</small><strong>${escapeHtml(f.valueText)}</strong></div>`
+               )
+               .join("")}
+           </div>`
+        : "";
 
-    const rowsHtml = profile.scoredItems
+    const thHtml = profile.auditColumns.map((col) => `<th>${escapeHtml(col)}</th>`).join("");
+    const rowsHtml = profile.auditRows
       .map(
-        (it) => `<tr>
-          <td><strong>${it.num}</strong></td>
-          <td>${escapeHtml(it.text)}</td>
-          <td>${subLabelMap[it.subscale] || it.subscale}</td>
-          <td>${it.raw}</td>
-          <td>${it.reverse ? '<span class="inv">Inverso (5−r)</span>' : "Directo"}</td>
-          <td><strong>${it.scored}</strong></td>
+        (r) => `<tr>
+          <td><strong>${escapeHtml(String(r.num))}</strong></td>
+          <td>${escapeHtml(r.text)}</td>
+          <td>${escapeHtml(r.group)}</td>
+          <td>${escapeHtml(r.raw)}</td>
+          <td>${r.isReverse ? `<span class="inv">${escapeHtml(r.keyTag)}</span>` : escapeHtml(r.keyTag)}</td>
+          <td><strong>${escapeHtml(r.scored)}</strong></td>
         </tr>`
       )
       .join("");
@@ -6920,35 +6762,37 @@ ${sigHtml}
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Informe BIS-11 — KhipuPsi</title>
+  <meta name="color-scheme" content="light" />
+  <title>Informe ${escapeHtml(spec.sigla)} — KhipuPsi</title>
   <style>
+    :root { color-scheme: light; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color: #18212f; background: #ffffff; padding: 24px 28px; line-height: 1.45; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 18px; border-radius: 12px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 13px; }
-    .toolbar button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 0; background: #4f46e5; color: #fff; cursor: pointer; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 18px; border-radius: 12px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 13px; color: #1e1b4b; }
+    .toolbar button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 0; background: #4f46e5; color: #ffffff; cursor: pointer; }
     .page { max-width: 780px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4f46e5; padding-bottom: 12px; margin-bottom: 16px; gap: 12px; }
     .brand { font-size: 12px; font-weight: 800; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.06em; }
     h1 { margin: 3px 0 2px; font-size: 20px; letter-spacing: -0.02em; }
     .meta { margin: 0; font-size: 12px; color: #5a6577; }
     .hero { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; margin-bottom: 14px; }
-    .ring { width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid ${mainC.border}; background: ${mainC.bg}; }
-    .ring b { font-size: 24px; line-height: 1; }
-    .ring small { font-size: 10px; color: #5a6577; font-weight: 700; margin-top: 2px; }
+    .ring { min-width: 84px; height: 84px; padding: 0 8px; border-radius: 50%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid ${mainC.border}; background: ${mainC.bg}; text-align: center; }
+    .ring b { font-size: 20px; line-height: 1.05; color: #18212f; }
+    .ring small { font-size: 9.5px; color: #5a6577; font-weight: 700; margin-top: 2px; }
     .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
     .norm-box { padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 14px; }
-    .norm-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 8px; }
-    .norm-track { position: relative; height: 13px; border-radius: 999px; background: linear-gradient(90deg, #d1fae5 0%, #d1fae5 24.4%, #e0e7ff 24.4%, #e0e7ff 46.7%, #fee2e2 46.7%, #fecaca 100%); border: 1px solid #cbd5e1; }
+    .norm-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 8px; gap: 8px; }
+    .norm-track { position: relative; height: 13px; border-radius: 999px; border: 1px solid #cbd5e1; }
     .norm-marker { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #4f46e5; border: 2px solid #fff; transform: translate(-50%, -50%); }
-    .norm-ticks { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: #64748b; }
+    .norm-ticks { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: #64748b; gap: 6px; }
     h2 { margin: 14px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
     .sub-card { padding: 10px 12px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
-    .sub-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; gap: 8px; }
     .bar-track { position: relative; height: 8px; border-radius: 999px; background: #e2e8f0; margin-bottom: 6px; }
     .bar-fill { height: 100%; border-radius: 999px; }
     .ref-pin { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1e293b; }
     .sub-desc { margin: 0; font-size: 11px; color: #475569; }
-    .fo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .fo-grid { display: grid; gap: 8px; margin-bottom: 14px; }
     .fo-box { padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; }
     .fo-box small { display: block; font-size: 10px; color: #64748b; font-weight: 700; }
     .fo-box strong { font-size: 13px; }
@@ -6981,33 +6825,28 @@ ${sigHtml}
     </div>
 
     <div class="hero">
-      <div class="ring"><b>${profile.total}</b><small>rango 30–120</small></div>
+      <div class="ring"><b>${escapeHtml(profile.heroValue)}</b><small>${escapeHtml(profile.heroSub)}</small></div>
       <div>
         <span class="badge" style="background:${mainC.bg};color:${mainC.fg};border-color:${mainC.border}">${escapeHtml(profile.totalBand.label)}</span>
         <p style="margin:6px 0 0;font-size:12.5px">${escapeHtml(profile.totalBand.text)}</p>
       </div>
     </div>
 
-    <div class="norm-box">
-      <div class="norm-head"><span>Posición en escala continua BIS-11 (Stanford et al., 2009)</span><span>Puntaje: ${profile.total}</span></div>
-      <div class="norm-track"><div class="norm-marker" style="left:${normPos.toFixed(1)}%"></div></div>
-      <div class="norm-ticks"><span>30 · Control elevado</span><span>52 – 71 · Rango normativo</span><span>72 – 120 · Elevada</span></div>
-    </div>
+    ${normHtml}
 
-    <h2>Perfil por subescalas de 2.º orden (línea vertical = media de referencia)</h2>
+    <h2>${escapeHtml(profile.subscaleHeading)}</h2>
     ${subHtml}
 
-    <h2>Desglose en 6 factores de 1.º orden (Patton et al., 1995)</h2>
-    <div class="fo-grid">${foHtml}</div>
+    ${secHtml}
 
     <div class="ethics">
       <strong>Nota metodológica y ética:</strong> ${escapeHtml(spec.sourceNote)} Este documento es únicamente orientativo, no constituye diagnóstico clínico y debe interpretarse junto con entrevista clínica y baremos locales peruanos.
     </div>
 
     <div class="page-break">
-      <h2>Auditoría de respuestas y corrección (30 ítems · 11 ítems inversos recodificados)</h2>
+      <h2>${escapeHtml(profile.auditSummary.replace(/^Ver\s+/i, ""))}</h2>
       <table>
-        <thead><tr><th>#</th><th>Ítem</th><th>Subescala</th><th>Resp.</th><th>Clave</th><th>Pto.</th></tr></thead>
+        <thead><tr>${thHtml}</tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     </div>
@@ -7016,8 +6855,8 @@ ${sigHtml}
 </html>`;
   }
 
-  function openBis11PdfReport(inst, spec, profile) {
-    const html = buildBis11PrintableHtml(inst, spec, profile);
+  function openPilotPdfReport(inst, spec, profile) {
+    const html = buildPilotPrintableHtml(inst, spec, profile);
     const win = window.open("", "_blank", "width=860,height=920");
     if (win) {
       win.document.open();
@@ -7031,36 +6870,23 @@ ${sigHtml}
           // El usuario puede usar el botón manual en la ventana abierta
         }
       }, 280);
-      showToast("Informe listo para guardar en PDF.", "ok");
+      showToast(`Informe ${spec.sigla} listo para guardar en PDF.`, "ok");
     } else {
-      downloadTextFile(html, "KhipuPsi_Informe_BIS11_PDF.html", "text/html;charset=utf-8;");
+      downloadTextFile(html, profile.pdfFilename || `KhipuPsi_Informe_${spec.sigla}_PDF.html`, "text/html;charset=utf-8;");
       showToast("Tu navegador bloqueó la ventana emergente: descargamos el informe imprimible (ábrelo y guarda como PDF).", "warn");
     }
-  }
-
-  function countAnswered() {
-    return testRunnerState.answers.filter((v) => v !== null && v !== undefined).length;
-  }
-
-  function findFirstUnansweredIndex(total) {
-    for (let i = 0; i < total; i += 1) {
-      if (testRunnerState.answers[i] === null || testRunnerState.answers[i] === undefined) {
-        return i;
-      }
-    }
-    return -1;
   }
 
   function openTestRunner(instId) {
     const spec = getInteractiveTest(instId);
     const inst = catalog.instruments[instId];
-    if (!spec || !inst || !els.testRunnerModal) return;
+    if (!spec || !inst || !els.testRunnerModal || !pilotEngine) return;
 
     testRunnerState.instId = instId;
     testRunnerState.phase = "intro";
     testRunnerState.layout = window.innerWidth <= 640 ? "single" : "blocks";
     testRunnerState.page = 0;
-    testRunnerState.answers = new Array(spec.items.length).fill(null);
+    testRunnerState.answers = pilotEngine.createEmptyAnswers(spec);
 
     const iconMeta = getDomainIconMeta(inst.dominio);
     if (els.testRunnerIcon) {
@@ -7068,10 +6894,10 @@ ${sigHtml}
       els.testRunnerIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${iconMeta.svg}</svg>`;
     }
     if (els.testRunnerTitle) {
-      els.testRunnerTitle.textContent = `${inst.sigla} · Escala de Impulsividad de Barratt`;
+      els.testRunnerTitle.textContent = `${spec.sigla} · ${spec.shortTitle}`;
     }
     if (els.testRunnerSubtitle) {
-      els.testRunnerSubtitle.textContent = `Evaluación multidimensional de apoyo clínico · ${spec.items.length} ítems · 3 subescalas`;
+      els.testRunnerSubtitle.textContent = spec.subtitle;
     }
 
     els.testRunnerModal.hidden = false;
@@ -7109,9 +6935,13 @@ ${sigHtml}
   function tryFinishTestRunner() {
     const spec = getInteractiveTest(testRunnerState.instId);
     if (!spec) return;
-    const missingIdx = findFirstUnansweredIndex(spec.items.length);
+    const missingIdx = findFirstUnansweredIndex();
     if (missingIdx !== -1) {
-      showToast(`Falta responder el ítem ${missingIdx + 1}. Te llevamos a él para completar los 30 ítems.`, "warn");
+      const hint =
+        spec.kind === "dual"
+          ? `Falta completar Miedo y/o Evitación en la situación ${missingIdx + 1}. Te llevamos allí.`
+          : `Falta responder el ítem ${missingIdx + 1}. Te llevamos a él para completar los ${spec.items.length} ítems.`;
+      showToast(hint, "warn");
       jumpToItemIndex(missingIdx);
       return;
     }
@@ -7120,10 +6950,68 @@ ${sigHtml}
     if (els.testRunnerBody) els.testRunnerBody.scrollTop = 0;
   }
 
+  function buildDualAxisControls(spec, itemIdx, isSingleMode) {
+    const dualWrap = document.createElement("div");
+    dualWrap.className = "tr-dual-wrap";
+    const ansObj = testRunnerState.answers[itemIdx] || { fear: null, avoid: null };
+
+    spec.dualAxes.forEach((axis) => {
+      const axisBox = document.createElement("div");
+      axisBox.className = "tr-dual-axis";
+
+      const currAxisVal = ansObj[axis.key];
+      const head = document.createElement("div");
+      head.className = "tr-dual-axis-head";
+      const lbl = document.createElement("span");
+      lbl.textContent = axis.label;
+      const st = document.createElement("span");
+      st.className = `tr-dual-axis-state${currAxisVal !== null && currAxisVal !== undefined ? " is-done" : ""}`;
+      if (currAxisVal !== null && currAxisVal !== undefined) {
+        const chosen = axis.options.find((o) => o.value === currAxisVal);
+        st.textContent = chosen ? `✓ ${chosen.label}` : "✓ Marcado";
+      } else {
+        st.textContent = "Pendiente";
+      }
+      head.append(lbl, st);
+
+      const row = document.createElement("div");
+      row.className = "tr-likert-row";
+      axis.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSel = currAxisVal === opt.value;
+        btn.className = `tr-likert-pill is-opt-${optIdx + 1}${isSel ? " is-selected" : ""}`;
+        btn.innerHTML = `<span class="tr-opt-dot" aria-hidden="true"></span><span>${escapeHtml(opt.short)}</span>${isSel ? '<span aria-hidden="true">✓</span>' : ""}`;
+        btn.addEventListener("click", () => {
+          const next = {
+            fear: ansObj.fear,
+            avoid: ansObj.avoid,
+            [axis.key]: opt.value
+          };
+          testRunnerState.answers[itemIdx] = next;
+          if (isSingleMode && next.fear !== null && next.avoid !== null) {
+            if (itemIdx < spec.items.length - 1) {
+              testRunnerState.page = itemIdx + 1;
+            } else if (countAnswered() === spec.items.length) {
+              testRunnerState.phase = "result";
+            }
+          }
+          renderTestRunner();
+        });
+        row.appendChild(btn);
+      });
+
+      axisBox.append(head, row);
+      dualWrap.appendChild(axisBox);
+    });
+
+    return dualWrap;
+  }
+
   function renderTestRunner() {
     const spec = getInteractiveTest(testRunnerState.instId);
     const inst = catalog.instruments[testRunnerState.instId];
-    if (!spec || !inst || !els.testRunnerBody) return;
+    if (!spec || !inst || !els.testRunnerBody || !pilotEngine) return;
 
     const totalItems = spec.items.length;
     const answered = countAnswered();
@@ -7141,15 +7029,10 @@ ${sigHtml}
 
       const kpis = document.createElement("div");
       kpis.className = "tr-intro-kpis";
-      [
-        ["Extensión", "30 ítems"],
-        ["Dimensiones", "3 subescalas"],
-        ["Clave inversa", "11 ítems (R)"],
-        ["Duración aprox.", "5–8 min"]
-      ].forEach(([lbl, val]) => {
+      spec.kpis.forEach(([lbl, val]) => {
         const tile = document.createElement("div");
         tile.className = "tr-intro-kpi";
-        tile.innerHTML = `<small>${lbl}</small><strong>${val}</strong>`;
+        tile.innerHTML = `<small>${escapeHtml(lbl)}</small><strong>${escapeHtml(val)}</strong>`;
         kpis.appendChild(tile);
       });
 
@@ -7161,16 +7044,21 @@ ${sigHtml}
       const modeGrid = document.createElement("div");
       modeGrid.className = "tr-mode-grid";
 
+      const singleKbdDesc =
+        spec.kind === "dual"
+          ? "Enfoque total en 1 situación a la vez (Miedo + Evitación). Ideal para celular."
+          : `Enfoque total en cada afirmación con atajos de teclado 1–${spec.options.length}. Ideal para celular.`;
+
       [
         {
           id: "blocks",
-          title: "Modo Hoja · Bloques de 5 ítems",
-          desc: "Vista de protocolo clínico (6 bloques × 5 ítems). Más rápida para escritorio."
+          title: `Modo Hoja · Bloques de ${spec.blockSize} ítems`,
+          desc: `Vista de protocolo clínico (${totalBlocks} bloques × hasta ${spec.blockSize} ítems). Más rápida para escritorio.`
         },
         {
           id: "single",
           title: "Modo Guiado · 1 ítem a la vez",
-          desc: "Enfoque total en cada afirmación con atajos de teclado 1–4. Ideal para celular."
+          desc: singleKbdDesc
         }
       ].forEach((m) => {
         const card = document.createElement("button");
@@ -7214,7 +7102,7 @@ ${sigHtml}
       return;
     }
 
-    // FASE 2: APLICACIÓN INTERACTIVA (BLOQUES DE 5 O 1×1)
+    // FASE 2: APLICACIÓN INTERACTIVA (BLOQUES O 1×1 · LIKERT 4/5 O DUAL)
     if (testRunnerState.phase === "apply") {
       const pct = Math.round((answered / totalItems) * 100);
       const isBlocks = testRunnerState.layout === "blocks";
@@ -7230,7 +7118,7 @@ ${sigHtml}
       const modeSwitch = document.createElement("div");
       modeSwitch.className = "tr-mode-switch";
       [
-        ["blocks", "Bloques (5)"],
+        ["blocks", `Bloques (${spec.blockSize})`],
         ["single", "1 por pantalla"]
       ].forEach(([modeKey, lbl]) => {
         const b = document.createElement("button");
@@ -7250,10 +7138,9 @@ ${sigHtml}
       fill.style.width = `${Math.max(4, pct)}%`;
       track.appendChild(fill);
 
-      // Mapa navegable de los 30 ítems
       const itemMap = document.createElement("div");
       itemMap.className = "tr-item-map";
-      itemMap.setAttribute("aria-label", "Mapa de los 30 ítems");
+      itemMap.setAttribute("aria-label", `Mapa de los ${totalItems} ítems`);
       const rangeStart = isBlocks ? testRunnerState.page * spec.blockSize : testRunnerState.page;
       const rangeEnd = isBlocks ? Math.min(totalItems - 1, rangeStart + spec.blockSize - 1) : testRunnerState.page;
 
@@ -7261,10 +7148,11 @@ ${sigHtml}
         const dot = document.createElement("button");
         dot.type = "button";
         const isCurr = i >= rangeStart && i <= rangeEnd;
-        const isAns = testRunnerState.answers[i] !== null;
-        dot.className = `tr-map-dot${isCurr ? " is-current" : isAns ? " is-answered" : ""}`;
+        const isAns = isRunnerItemAnswered(spec, testRunnerState.answers[i]);
+        const isPart = !isAns && isRunnerItemPartial(spec, testRunnerState.answers[i]);
+        dot.className = `tr-map-dot${isCurr ? " is-current" : isAns ? " is-answered" : isPart ? " is-partial" : ""}`;
         dot.textContent = String(i + 1);
-        dot.title = `Ir al ítem ${i + 1}${isAns ? " (respondido)" : " (pendiente)"}`;
+        dot.title = `Ir al ítem ${i + 1}${isAns ? " (respondido)" : isPart ? " (falta una dimensión)" : " (pendiente)"}`;
         dot.addEventListener("click", () => jumpToItemIndex(i));
         itemMap.appendChild(dot);
       }
@@ -7277,30 +7165,35 @@ ${sigHtml}
 
         for (let i = rangeStart; i <= rangeEnd; i += 1) {
           const item = spec.items[i];
-          const currVal = testRunnerState.answers[i];
+          const isAns = isRunnerItemAnswered(spec, testRunnerState.answers[i]);
           const card = document.createElement("div");
-          card.className = `tr-block-card${currVal !== null ? " is-answered" : ""}`;
+          card.className = `tr-block-card${isAns ? " is-answered" : ""}`;
 
           const q = document.createElement("p");
           q.className = "tr-block-q";
           q.textContent = `${item.num}. ${item.text}`;
 
-          const row = document.createElement("div");
-          row.className = "tr-likert-row";
-          spec.options.forEach((opt) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            const isSel = currVal === opt.value;
-            btn.className = `tr-likert-pill is-opt-${opt.value}${isSel ? " is-selected" : ""}`;
-            btn.innerHTML = `<span class="tr-opt-dot" aria-hidden="true"></span><span>${escapeHtml(opt.short)}</span>${isSel ? '<span aria-hidden="true">✓</span>' : ""}`;
-            btn.addEventListener("click", () => {
-              testRunnerState.answers[i] = opt.value;
-              renderTestRunner();
+          if (spec.kind === "dual") {
+            card.append(q, buildDualAxisControls(spec, i, false));
+          } else {
+            const currVal = testRunnerState.answers[i];
+            const row = document.createElement("div");
+            row.className = `tr-likert-row${spec.options.length === 5 ? " is-cols-5" : ""}`;
+            spec.options.forEach((opt, optIdx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              const isSel = currVal === opt.value;
+              btn.className = `tr-likert-pill is-opt-${optIdx + 1}${isSel ? " is-selected" : ""}`;
+              btn.innerHTML = `<span class="tr-opt-dot" aria-hidden="true"></span><span>${escapeHtml(opt.short)}</span>${isSel ? '<span aria-hidden="true">✓</span>' : ""}`;
+              btn.addEventListener("click", () => {
+                testRunnerState.answers[i] = opt.value;
+                renderTestRunner();
+              });
+              row.appendChild(btn);
             });
-            row.appendChild(btn);
-          });
+            card.append(q, row);
+          }
 
-          card.append(q, row);
           list.appendChild(card);
         }
 
@@ -7308,49 +7201,57 @@ ${sigHtml}
       } else {
         const idx = testRunnerState.page;
         const item = spec.items[idx];
-        const currVal = testRunnerState.answers[idx];
 
         const instrP = document.createElement("p");
         instrP.className = "tr-instruction";
-        instrP.textContent = "Marca la frecuencia con la que actúas o piensas de esta manera habitualmente:";
+        instrP.textContent = spec.singlePrompt;
 
         const qH4 = document.createElement("h4");
         qH4.className = "tr-question";
         qH4.textContent = `${item.num}. ${item.text}`;
 
-        const optsWrap = document.createElement("div");
-        optsWrap.className = "tr-options";
-        spec.options.forEach((opt, optIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `tr-option is-opt-${opt.value}${currVal === opt.value ? " is-selected" : ""}`;
-          btn.innerHTML = `
-            <span class="tr-option-left">
-              <span class="tr-option-key">${optIdx + 1}</span>
-              <span class="tr-option-label">${escapeHtml(opt.label)}</span>
-            </span>
-            <span class="tr-opt-check" aria-hidden="true">✓</span>
-          `;
-          btn.addEventListener("click", () => {
-            testRunnerState.answers[idx] = opt.value;
-            if (idx < totalItems - 1) {
-              testRunnerState.page = idx + 1;
-              renderTestRunner();
-            } else if (countAnswered() === totalItems) {
-              testRunnerState.phase = "result";
-              renderTestRunner();
-            } else {
-              renderTestRunner();
-            }
+        if (spec.kind === "dual") {
+          const dualControls = buildDualAxisControls(spec, idx, true);
+          const tip = document.createElement("p");
+          tip.className = "tr-kbd-tip";
+          tip.textContent = "Marca primero Miedo/Ansiedad y luego Evitación; al completar ambos ejes avanzará automáticamente.";
+          els.testRunnerBody.append(instrP, qH4, dualControls, tip);
+        } else {
+          const currVal = testRunnerState.answers[idx];
+          const optsWrap = document.createElement("div");
+          optsWrap.className = "tr-options";
+          spec.options.forEach((opt, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `tr-option is-opt-${optIdx + 1}${currVal === opt.value ? " is-selected" : ""}`;
+            btn.innerHTML = `
+              <span class="tr-option-left">
+                <span class="tr-option-key">${optIdx + 1}</span>
+                <span class="tr-option-label">${escapeHtml(opt.label)}</span>
+              </span>
+              <span class="tr-opt-check" aria-hidden="true">✓</span>
+            `;
+            btn.addEventListener("click", () => {
+              testRunnerState.answers[idx] = opt.value;
+              if (idx < totalItems - 1) {
+                testRunnerState.page = idx + 1;
+                renderTestRunner();
+              } else if (countAnswered() === totalItems) {
+                testRunnerState.phase = "result";
+                renderTestRunner();
+              } else {
+                renderTestRunner();
+              }
+            });
+            optsWrap.appendChild(btn);
           });
-          optsWrap.appendChild(btn);
-        });
 
-        const tip = document.createElement("p");
-        tip.className = "tr-kbd-tip";
-        tip.textContent = "Atajo: puedes responder rápidamente usando las teclas 1, 2, 3 o 4.";
+          const tip = document.createElement("p");
+          tip.className = "tr-kbd-tip";
+          tip.textContent = `Atajo: puedes responder rápidamente usando las teclas 1 a ${spec.options.length}.`;
 
-        els.testRunnerBody.append(instrP, qH4, optsWrap, tip);
+          els.testRunnerBody.append(instrP, qH4, optsWrap, tip);
+        }
       }
 
       const isFirstPage = testRunnerState.page === 0;
@@ -7367,7 +7268,7 @@ ${sigHtml}
         els.testRunnerNextBtn.hidden = false;
         if (isLastPage || answered === totalItems) {
           els.testRunnerNextBtn.textContent =
-            answered === totalItems ? "Calcular perfil BIS-11 →" : `Faltan ${totalItems - answered} ítems →`;
+            answered === totalItems ? `Calcular perfil ${spec.sigla} →` : `Faltan ${totalItems - answered} ítems →`;
         } else {
           els.testRunnerNextBtn.textContent = isBlocks ? "Siguiente bloque →" : "Siguiente →";
         }
@@ -7376,19 +7277,21 @@ ${sigHtml}
     }
 
     // FASE 3: PERFIL MULTIDIMENSIONAL Y AUDITORÍA PSICOMÉTRICA
-    const profile = computeBis11Profile(spec, testRunnerState.answers);
+    const profile = pilotEngine.computeProfile(spec, testRunnerState.answers);
+    if (!profile) return;
+
     const panel = document.createElement("div");
     panel.className = "tr-score-panel";
 
-    // Hero Total
+    // Hero Resumen
     const hero = document.createElement("div");
     hero.className = "tr-score-hero";
 
     const ring = document.createElement("div");
     ring.className = `tr-score-ring ${profile.totalBand.tone}`;
     ring.innerHTML = `
-      <span class="tr-score-num">${profile.total}</span>
-      <span class="tr-score-max">rango 30–120</span>
+      <span class="tr-score-num">${escapeHtml(profile.heroValue)}</span>
+      <span class="tr-score-max">${escapeHtml(profile.heroSub)}</span>
     `;
 
     const copy = document.createElement("div");
@@ -7402,30 +7305,29 @@ ${sigHtml}
     hero.append(ring, copy);
     panel.appendChild(hero);
 
-    // Banda normativa continua 30-120
-    const normPos = Math.max(0, Math.min(100, ((profile.total - spec.minScore) / (spec.maxScore - spec.minScore)) * 100));
-    const normBox = document.createElement("div");
-    normBox.className = "tr-norm-box";
-    normBox.innerHTML = `
-      <div class="tr-norm-head">
-        <span>Posición en escala continua BIS-11 (Stanford et al., 2009)</span>
-        <span>Puntaje: ${profile.total}</span>
-      </div>
-      <div class="tr-norm-track">
-        <div class="tr-norm-marker" style="left:${normPos.toFixed(1)}%" title="Tu puntaje: ${profile.total}"></div>
-      </div>
-      <div class="tr-norm-ticks">
-        <span>30 · Control elevado</span>
-        <span>52 – 71 · Rango normativo</span>
-        <span>72 – 120 · Elevada</span>
-      </div>
-    `;
-    panel.appendChild(normBox);
+    // Banda normativa / continua (cuando el instrumento posee índice global)
+    if (profile.normTrack) {
+      const normBox = document.createElement("div");
+      normBox.className = "tr-norm-box";
+      normBox.innerHTML = `
+        <div class="tr-norm-head">
+          <span>${escapeHtml(profile.normTrack.title)}</span>
+          <span>${escapeHtml(profile.normTrack.valueText)}</span>
+        </div>
+        <div class="tr-norm-track" style="background:${profile.normTrack.gradient}">
+          <div class="tr-norm-marker" style="left:${profile.normTrack.posPct.toFixed(1)}%" title="${escapeHtml(profile.normTrack.valueText)}"></div>
+        </div>
+        <div class="tr-norm-ticks">
+          ${profile.normTrack.ticks.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}
+        </div>
+      `;
+      panel.appendChild(normBox);
+    }
 
-    // Perfil de 3 subescalas de 2do orden
+    // Perfil por subescalas
     const subHeading = document.createElement("h4");
     subHeading.className = "tr-section-title";
-    subHeading.textContent = "Perfil por subescalas de 2.º orden (la línea vertical indica la media de referencia)";
+    subHeading.textContent = profile.subscaleHeading;
     panel.appendChild(subHeading);
 
     const subGrid = document.createElement("div");
@@ -7433,39 +7335,42 @@ ${sigHtml}
     profile.subscales.forEach((s) => {
       const card = document.createElement("div");
       card.className = "tr-subscale-card";
+      const refPin = typeof s.refPct === "number" ? `<span class="tr-sub-ref-pin" style="left:${s.refPct}%"></span>` : "";
       card.innerHTML = `
         <div class="tr-sub-top">
           <span class="tr-sub-title">${escapeHtml(s.label)}</span>
           <span class="tr-sub-score">
-            <span>${s.score} / ${s.max}</span>
+            <span>${escapeHtml(s.scoreText)}</span>
             <span class="tool-status-pill ${s.tone}">${escapeHtml(s.level)}</span>
           </span>
         </div>
-        <div class="tr-sub-bar-wrap" title="Media referencial adultos: ${s.refMean} ± ${s.refSd}">
+        <div class="tr-sub-bar-wrap" title="${escapeHtml(s.refTitle || "")}">
           <div class="tr-sub-bar-fill ${s.tone}" style="width:${Math.max(4, s.pct)}%"></div>
-          <span class="tr-sub-ref-pin" style="left:${s.refPct}%"></span>
+          ${refPin}
         </div>
-        <p class="tr-sub-desc">${escapeHtml(s.desc)} (Rango ${s.min}–${s.max} · Media ref. ${s.refMean} ± ${s.refSd}).</p>
+        <p class="tr-sub-desc">${escapeHtml(s.metaText)}</p>
       `;
       subGrid.appendChild(card);
     });
     panel.appendChild(subGrid);
 
-    // Desglose en 6 factores de 1er orden
-    const foHeading = document.createElement("h4");
-    foHeading.className = "tr-section-title";
-    foHeading.textContent = "Desglose en 6 factores de 1.º orden (Patton et al., 1995)";
-    panel.appendChild(foHeading);
+    // Desglose secundario (factores 1er orden, 4 ejes LSAS, 14 estrategias Brief COPE, etc.)
+    if (profile.secondaryCards && profile.secondaryCards.length) {
+      const foHeading = document.createElement("h4");
+      foHeading.className = "tr-section-title";
+      foHeading.textContent = profile.secondaryHeading || "Indicadores detallados";
+      panel.appendChild(foHeading);
 
-    const foGrid = document.createElement("div");
-    foGrid.className = "tr-fo-grid";
-    profile.firstOrder.forEach((fo) => {
-      const tile = document.createElement("div");
-      tile.className = "tr-fo-card";
-      tile.innerHTML = `<small>${escapeHtml(fo.label)} · ${escapeHtml(fo.parent)}</small><strong>${fo.score} / ${fo.max}</strong>`;
-      foGrid.appendChild(tile);
-    });
-    panel.appendChild(foGrid);
+      const foGrid = document.createElement("div");
+      foGrid.className = `tr-fo-grid${profile.secondaryGridCols === 2 ? " is-cols-2" : ""}`;
+      profile.secondaryCards.forEach((fo) => {
+        const tile = document.createElement("div");
+        tile.className = "tr-fo-card";
+        tile.innerHTML = `<small>${escapeHtml(fo.title)}</small><strong>${escapeHtml(fo.valueText)}</strong>`;
+        foGrid.appendChild(tile);
+      });
+      panel.appendChild(foGrid);
+    }
 
     // Acciones del informe
     const actions = document.createElement("div");
@@ -7476,7 +7381,7 @@ ${sigHtml}
     pdfBtn.className = "btn btn-primary btn-sm";
     pdfBtn.textContent = "Descargar informe (PDF)";
     pdfBtn.addEventListener("click", () => {
-      openBis11PdfReport(inst, spec, profile);
+      openPilotPdfReport(inst, spec, profile);
     });
 
     const copyBtn = document.createElement("button");
@@ -7484,7 +7389,7 @@ ${sigHtml}
     copyBtn.className = "btn btn-secondary btn-sm";
     copyBtn.textContent = "Copiar informe";
     copyBtn.addEventListener("click", () => {
-      copyTextWithFeedback(copyBtn, buildBis11ReportText(inst, spec, profile));
+      copyTextWithFeedback(copyBtn, profile.buildReportText(inst));
     });
 
     const csvBtn = document.createElement("button");
@@ -7492,8 +7397,8 @@ ${sigHtml}
     csvBtn.className = "btn btn-outline btn-sm";
     csvBtn.textContent = "Exportar CSV";
     csvBtn.addEventListener("click", () => {
-      downloadTextFile("\uFEFF" + buildBis11Csv(profile), "KhipuPsi_BIS11_respuestas.csv", "text/csv;charset=utf-8;");
-      showToast("Hoja de respuestas BIS-11 exportada en CSV.", "ok");
+      downloadTextFile("\uFEFF" + profile.buildCsv(), profile.csvFilename, "text/csv;charset=utf-8;");
+      showToast(`Hoja de respuestas ${spec.sigla} exportada en CSV.`, "ok");
     });
 
     const repeatBtn = document.createElement("button");
@@ -7503,7 +7408,7 @@ ${sigHtml}
     repeatBtn.addEventListener("click", () => {
       testRunnerState.phase = "intro";
       testRunnerState.page = 0;
-      testRunnerState.answers = new Array(spec.items.length).fill(null);
+      testRunnerState.answers = pilotEngine.createEmptyAnswers(spec);
       renderTestRunner();
     });
 
@@ -7516,38 +7421,31 @@ ${sigHtml}
     actions.append(pdfBtn, copyBtn, csvBtn, repeatBtn, doneBtn);
     panel.appendChild(actions);
 
-    // Tabla de auditoría de corrección (verifica los 11 ítems inversos)
+    // Tabla de auditoría de corrección
     const details = document.createElement("details");
     details.className = "tr-review-details";
     const summary = document.createElement("summary");
-    summary.textContent = "Ver tabla de auditoría de corrección (30 ítems · 11 ítems inversos recodificados)";
+    summary.textContent = profile.auditSummary;
     details.appendChild(summary);
-
-    const subLabelMap = {
-      atencional: "Atencional",
-      motora: "Motora",
-      no_planeada: "No Planeada"
-    };
 
     const auditWrap = document.createElement("div");
     auditWrap.className = "tr-audit-wrap";
-    const rowsHtml = profile.scoredItems
+    const thHtml = profile.auditColumns.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+    const rowsHtml = profile.auditRows
       .map(
-        (it) => `<tr>
-          <td><strong>${it.num}</strong></td>
-          <td>${escapeHtml(it.text)}</td>
-          <td>${subLabelMap[it.subscale] || it.subscale}</td>
-          <td>${it.raw}</td>
-          <td>${it.reverse ? '<span class="tr-inv-badge">Inverso (5−r)</span>' : "Directo"}</td>
-          <td><strong>${it.scored}</strong></td>
+        (r) => `<tr>
+          <td><strong>${escapeHtml(String(r.num))}</strong></td>
+          <td>${escapeHtml(r.text)}</td>
+          <td>${escapeHtml(r.group)}</td>
+          <td>${escapeHtml(r.raw)}</td>
+          <td>${r.isReverse ? `<span class="tr-inv-badge">${escapeHtml(r.keyTag)}</span>` : escapeHtml(r.keyTag)}</td>
+          <td><strong>${escapeHtml(r.scored)}</strong></td>
         </tr>`
       )
       .join("");
     auditWrap.innerHTML = `
       <table class="tr-audit-table">
-        <thead>
-          <tr><th>#</th><th>Ítem</th><th>Subescala</th><th>Resp.</th><th>Clave</th><th>Pto.</th></tr>
-        </thead>
+        <thead><tr>${thHtml}</tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     `;
@@ -7623,10 +7521,10 @@ ${sigHtml}
   if (els.testRunnerRestartBtn) {
     els.testRunnerRestartBtn.addEventListener("click", () => {
       const spec = getInteractiveTest(testRunnerState.instId);
-      if (!spec) return;
+      if (!spec || !pilotEngine) return;
       testRunnerState.phase = "apply";
       testRunnerState.page = 0;
-      testRunnerState.answers = new Array(spec.items.length).fill(null);
+      testRunnerState.answers = pilotEngine.createEmptyAnswers(spec);
       renderTestRunner();
     });
   }
@@ -7639,7 +7537,7 @@ ${sigHtml}
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const spec = getInteractiveTest(testRunnerState.instId);
-    if (!spec || testRunnerState.phase !== "apply" || testRunnerState.layout !== "single") return;
+    if (!spec || spec.kind === "dual" || testRunnerState.phase !== "apply" || testRunnerState.layout !== "single") return;
     const num = Number(e.key);
     if (Number.isInteger(num) && num >= 1 && num <= spec.options.length) {
       e.preventDefault();
@@ -7925,6 +7823,9 @@ ${sigHtml}
   }
 
   window.addEventListener("popstate", () => {
+    if (els.testRunnerModal && !els.testRunnerModal.hidden) {
+      closeTestRunner();
+    }
     isRestoringHistory = true;
     try {
       applyRouteFromUrl(new URLSearchParams(window.location.search));
