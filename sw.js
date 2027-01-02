@@ -1,4 +1,4 @@
-const CACHE_NAME = "pruebas-psi-peru-v3-khipupsi-v68-piloto";
+const CACHE_NAME = "pruebas-psi-peru-v3-khipupsi-v69-piloto";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   "./pilot-tests-pack3.js?v=2",
   "./pilot-tests-pack4.js?v=2",
   "./pilot-tests-pack5.js?v=1",
+  "./pilot-tests-pack6.js?v=1",
   "./app.js?v=57",
   "./favicon.svg",
   "./manifest.webmanifest"
