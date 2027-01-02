@@ -345,7 +345,7 @@
           ...p,
           total: balance,
           heroValue: `${balance > 0 ? "+" : ""}${balance}`,
-          heroSub: "Balance SPANE (−24 a +24)",
+          heroSub: "Balance (−24..+24)",
           totalBand: {
             label,
             tone,
