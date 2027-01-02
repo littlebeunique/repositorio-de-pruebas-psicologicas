@@ -1451,6 +1451,12 @@
 
   const engine = {
     tests: PILOT_TESTS,
+    registerTests(extraMap) {
+      if (!extraMap || typeof extraMap !== "object") return;
+      Object.keys(extraMap).forEach((id) => {
+        PILOT_TESTS[id] = extraMap[id];
+      });
+    },
     getSpec(instId) {
       return (instId && PILOT_TESTS[instId]) || null;
     },

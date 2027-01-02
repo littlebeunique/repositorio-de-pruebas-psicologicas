@@ -7178,7 +7178,7 @@ ${sigHtml}
           } else {
             const currVal = testRunnerState.answers[i];
             const row = document.createElement("div");
-            row.className = `tr-likert-row${spec.options.length === 5 ? " is-cols-5" : ""}`;
+            row.className = `tr-likert-row${spec.options.length >= 5 ? ` is-cols-${spec.options.length}` : ""}`;
             spec.options.forEach((opt, optIdx) => {
               const btn = document.createElement("button");
               btn.type = "button";

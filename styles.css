@@ -7625,7 +7625,7 @@ body.has-compare-tray .toast-stack {
   box-shadow: 0 5px 14px rgba(225, 29, 72, 0.36);
 }
 
-/* Opción 5: Violeta (escalas de 5 alternativas: MOS-SSS, IRI, PANAS) */
+/* Opción 5: Violeta (escalas de 5–7 alternativas) */
 .tr-likert-pill.is-opt-5,
 .tr-option.is-opt-5 {
   background: #ede9fe;
@@ -7652,6 +7652,60 @@ body.has-compare-tray .toast-stack {
   box-shadow: 0 5px 14px rgba(124, 58, 237, 0.36);
 }
 
+/* Opción 6: Turquesa / Cian (escalas de 6–7 alternativas: MHC-SF, MSPSS, ERQ, CFI) */
+.tr-likert-pill.is-opt-6,
+.tr-option.is-opt-6 {
+  background: #cffafe;
+  border-color: #06b6d4;
+  color: #164e63;
+}
+.tr-likert-pill.is-opt-6 .tr-opt-dot,
+.tr-option.is-opt-6 .tr-option-key {
+  background: #0891b2;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-6:hover,
+.tr-option.is-opt-6:hover {
+  background: #a5f3fc;
+  border-color: #0e7490;
+}
+.tr-likert-pill.is-opt-6.is-selected,
+.tr-option.is-opt-6.is-selected,
+[data-theme="dark"] .tr-likert-pill.is-opt-6.is-selected,
+[data-theme="dark"] .tr-option.is-opt-6.is-selected {
+  background: linear-gradient(135deg, #0e7490, #06b6d4);
+  border-color: #155e75;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(8, 145, 178, 0.36);
+}
+
+/* Opción 7: Índigo (escalas de 7 alternativas: MSPSS, ERQ, CFI) */
+.tr-likert-pill.is-opt-7,
+.tr-option.is-opt-7 {
+  background: #e0e7ff;
+  border-color: #6366f1;
+  color: #312e81;
+}
+.tr-likert-pill.is-opt-7 .tr-opt-dot,
+.tr-option.is-opt-7 .tr-option-key {
+  background: #4f46e5;
+  color: #ffffff;
+}
+.tr-likert-pill.is-opt-7:hover,
+.tr-option.is-opt-7:hover {
+  background: #c7d2fe;
+  border-color: #4338ca;
+}
+.tr-likert-pill.is-opt-7.is-selected,
+.tr-option.is-opt-7.is-selected,
+[data-theme="dark"] .tr-likert-pill.is-opt-7.is-selected,
+[data-theme="dark"] .tr-option.is-opt-7.is-selected {
+  background: linear-gradient(135deg, #4338ca, #6366f1);
+  border-color: #3730a3;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.38);
+}
+
 .tr-likert-pill.is-selected .tr-opt-dot,
 .tr-option.is-selected .tr-option-key {
   background: rgba(255, 255, 255, 0.28);
@@ -7669,12 +7723,22 @@ body.has-compare-tray .toast-stack {
   opacity: 1;
 }
 
-/* Rejilla de 5 columnas para escalas Likert 1–5 / 0–4 */
+/* Rejillas adaptativas para escalas Likert de 5, 6 y 7 alternativas */
 .tr-likert-row.is-cols-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
-.tr-likert-row.is-cols-5 .tr-likert-pill {
+.tr-likert-row.is-cols-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tr-likert-row.is-cols-7 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tr-likert-row.is-cols-5 .tr-likert-pill,
+.tr-likert-row.is-cols-6 .tr-likert-pill,
+.tr-likert-row.is-cols-7 .tr-likert-pill {
   padding: 7px 6px;
   font-size: 0.72rem;
 }
@@ -7805,13 +7869,28 @@ body.has-compare-tray .toast-stack {
   border-color: #a78bfa;
   color: #ede9fe;
 }
+[data-theme="dark"] .tr-likert-pill.is-opt-6,
+[data-theme="dark"] .tr-option.is-opt-6 {
+  background: rgba(6, 182, 212, 0.24);
+  border-color: #22d3ee;
+  color: #cffafe;
+}
+[data-theme="dark"] .tr-likert-pill.is-opt-7,
+[data-theme="dark"] .tr-option.is-opt-7 {
+  background: rgba(99, 102, 241, 0.26);
+  border-color: #818cf8;
+  color: #e0e7ff;
+}
 
 @media (max-width: 640px) {
-  .tr-likert-row.is-cols-5 {
+  .tr-likert-row.is-cols-5,
+  .tr-likert-row.is-cols-6,
+  .tr-likert-row.is-cols-7 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tr-likert-row.is-cols-5 .tr-likert-pill:last-child {
+  .tr-likert-row.is-cols-5 .tr-likert-pill:last-child,
+  .tr-likert-row.is-cols-7 .tr-likert-pill:last-child {
     grid-column: 1 / -1;
   }
 
